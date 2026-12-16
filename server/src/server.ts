@@ -183,10 +183,7 @@ import {
   consumePackCredits,
   getAvailablePackCredits,
 } from "./services/scanPackCredits.js";
-import {
-  createPlatformNotification,
-  createUserNotification,
-} from "./services/notificationService.js";
+import { createUserNotification } from "./services/notificationService.js";
 import {
   buildAuditReportHtml,
   renderPdfFromHtml,
@@ -13786,7 +13783,8 @@ function toAuditExportPayload(row: any) {
     visibility_score: Number(row?.visibility_score || 0),
     created_at: row?.created_at || null,
     updated_at: row?.updated_at || null,
-    scan_id: row?.scan_id || null,
+    // audits has no scan_id column (selecting it 500'd every export); the id lives in the result JSON.
+    scan_id: row?.scan_id || parsedResult?.scan_id || parsedResult?.scanId || null,
     result: parsedResult,
     exported_at: new Date().toISOString(),
     system_version: process.env.RELEASE_SHA || process.env.RAILWAY_GIT_COMMIT_SHA || "unknown",
@@ -14029,7 +14027,7 @@ app.get(
       const auditRow = await loadAccessibleAuditWithColumns(
         auditId,
         userId,
-        "a.id, a.url, a.visibility_score, a.result, a.scan_id, a.created_at, a.updated_at",
+        "a.id, a.url, a.visibility_score, a.result, a.created_at, a.updated_at",
         pool,
       );
       if (!auditRow) {
@@ -25340,19 +25338,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               url,
             },
           }).catch(() => { });
-          await createPlatformNotification({
-            eventType: "scheduled_rescan_completed",
-            title: "Background rescan executed",
-            message: `A scheduled rescan completed for ${url}`,
-            metadata: {
-              userId,
-              workspaceId,
-              scheduleId,
-              auditId,
-              url,
-              source: "scheduled_rescan",
-            },
-          }).catch(() => { });
 
           // ── Trend alert: detect score drops ──────────────────────────────
           try {
@@ -25435,19 +25420,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               reason,
             },
           }).catch(() => { });
-          await createPlatformNotification({
-            eventType: "scheduled_rescan_failed",
-            title: "Background rescan failed",
-            message: `A scheduled rescan failed for ${url}`,
-            metadata: {
-              userId,
-              workspaceId,
-              scheduleId,
-              url,
-              reason,
-              source: "scheduled_rescan",
-            },
-          }).catch(() => { });
         },
         onSkipped: async ({ userId, workspaceId, url, scheduleId, reason }) => {
           await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
@@ -25466,19 +25438,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               scheduleId,
               url,
               reason,
-            },
-          }).catch(() => { });
-          await createPlatformNotification({
-            eventType: "scheduled_rescan_skipped",
-            title: "Background rescan skipped",
-            message: `A scheduled rescan was skipped for ${url}`,
-            metadata: {
-              userId,
-              workspaceId,
-              scheduleId,
-              url,
-              reason,
-              source: "scheduled_rescan",
             },
           }).catch(() => { });
         },
@@ -25523,19 +25482,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             },
           }).catch(() => { });
 
-          await createPlatformNotification({
-            eventType: "auto_score_fix_rescan_scheduled",
-            title: "Auto Score Fix verification scheduled",
-            message: `Job ${jobId} scheduled a verification scan for ${url}`,
-            metadata: {
-              userId,
-              workspaceId,
-              jobId,
-              url,
-              runAt,
-              source: "auto_score_fix",
-            },
-          }).catch(() => { });
         },
         onCompleted: async ({
           userId,
@@ -25596,22 +25542,6 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             },
           }).catch(() => { });
 
-          await createPlatformNotification({
-            eventType: "auto_score_fix_rescan_completed",
-            title: "Auto Score Fix verification completed",
-            message: `Job ${jobId} completed post-fix verification for ${url} (${scoreBefore} → ${scoreAfter}).`,
-            metadata: {
-              userId,
-              workspaceId,
-              jobId,
-              auditId,
-              url,
-              scoreBefore,
-              scoreAfter,
-              scoreDelta,
-              source: "auto_score_fix",
-            },
-          }).catch(() => { });
         },
         onFailed: async ({ userId, workspaceId, jobId, url, reason }) => {
           await dispatchWebhooks(userId, workspaceId, "rescan.failed", {

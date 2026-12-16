@@ -207,12 +207,33 @@ export async function createUserNotification(args: {
   }
 }
 
+/**
+ * Event types that were once broadcast as platform notifications by the
+ * rescan / Auto Score Fix loops, carrying one user's URL, ids and scores.
+ * Those broadcasts were removed (two-tenant probe, 16 Dec 2026); rows already
+ * stored are excluded here so no user can read another user's activity.
+ */
+export const USER_SCOPED_EVENT_TYPES = [
+  'scheduled_rescan_completed',
+  'scheduled_rescan_failed',
+  'scheduled_rescan_skipped',
+  'auto_score_fix_rescan_scheduled',
+  'auto_score_fix_rescan_completed',
+] as const;
+
+/** SQL predicate: a platform row every user may see. Expects $USER_SCOPED as a text[] param. */
+const VISIBLE_PLATFORM_ROW = (param: string) =>
+  `(n.scope = 'platform' AND COALESCE(n.event_type, '') <> ALL(${param}::text[]))`;
+
 export async function createPlatformNotification(args: {
   eventType?: NotificationEventType | string;
   title: string;
   message: string;
   metadata?: Record<string, unknown>;
 }): Promise<void> {
+  if ((USER_SCOPED_EVENT_TYPES as readonly string[]).includes(String(args.eventType || ''))) {
+    throw new Error(`createPlatformNotification: ${args.eventType} is user-scoped; use createUserNotification`);
+  }
   const pool = getPool();
   await pool.query(
     `INSERT INTO notifications (user_id, scope, event_type, title, message, metadata)
@@ -262,10 +283,10 @@ export async function listNotificationsForUser(
      FROM notifications n
      LEFT JOIN notification_reads nr
        ON nr.notification_id = n.id AND nr.user_id = $1
-     WHERE n.user_id = $1 OR n.scope = 'platform'
+     WHERE n.user_id = $1 OR ${VISIBLE_PLATFORM_ROW('$3')}
      ORDER BY n.created_at DESC
      LIMIT $2`,
-    [userId, limit]
+    [userId, limit, USER_SCOPED_EVENT_TYPES]
   );
   return rows;
 }
@@ -281,9 +302,9 @@ export async function getUnreadNotificationCount(userId: string): Promise<number
        (
          (n.user_id = $1 AND n.is_read = FALSE)
          OR
-         (n.scope = 'platform' AND nr.notification_id IS NULL)
+         (${VISIBLE_PLATFORM_ROW('$2')} AND nr.notification_id IS NULL)
        )`,
-    [userId]
+    [userId, USER_SCOPED_EVENT_TYPES]
   );
   return Math.max(0, Number(rows[0]?.total || 0));
 }
@@ -291,11 +312,11 @@ export async function getUnreadNotificationCount(userId: string): Promise<number
 export async function markNotificationReadForUser(userId: string, id: string): Promise<boolean> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT id, scope, user_id
-     FROM notifications
-     WHERE id = $1 AND (user_id = $2 OR scope = 'platform')
+    `SELECT n.id, n.scope, n.user_id
+     FROM notifications n
+     WHERE n.id = $1 AND (n.user_id = $2 OR ${VISIBLE_PLATFORM_ROW('$3')})
      LIMIT 1`,
-    [id, userId]
+    [id, userId, USER_SCOPED_EVENT_TYPES]
   );
 
   if (!rows.length) return false;
@@ -335,9 +356,9 @@ export async function markAllNotificationsReadForUser(userId: string): Promise<n
      FROM notifications n
      LEFT JOIN notification_reads nr
        ON nr.notification_id = n.id AND nr.user_id = $1
-     WHERE n.scope = 'platform' AND nr.notification_id IS NULL
+     WHERE ${VISIBLE_PLATFORM_ROW('$2')} AND nr.notification_id IS NULL
      ON CONFLICT (user_id, notification_id) DO NOTHING`,
-    [userId]
+    [userId, USER_SCOPED_EVENT_TYPES]
   );
 
   return Number((userResult.rowCount || 0) + (platformResult.rowCount || 0));

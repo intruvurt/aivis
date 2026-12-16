@@ -83,7 +83,7 @@ function buildExportPayload(row: any) {
     visibility_score: Number(row?.visibility_score || 0),
     created_at: row?.created_at || null,
     updated_at: row?.updated_at || null,
-    scan_id: row?.scan_id || null,
+    scan_id: row?.scan_id || result?.scan_id || result?.scanId || null,
     result,
     exported_at: new Date().toISOString(),
     system_version:
@@ -453,7 +453,7 @@ async function processExportJob(data: ExportJobPayload): Promise<void> {
   const auditRow = await loadAccessibleAuditWithColumns(
     data.auditId,
     data.userId,
-    'a.id, a.url, a.visibility_score, a.result, a.scan_id, a.created_at, a.updated_at',
+    'a.id, a.url, a.visibility_score, a.result, a.created_at, a.updated_at',
     pool,
   );
   if (!auditRow) {

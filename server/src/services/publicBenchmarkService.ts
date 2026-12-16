@@ -225,7 +225,7 @@ export async function getPublicBenchmarkPayload(
       if (!values || values.count === 0) return [];
       return [{
         label,
-        avg_score: Math.round(values.sum / values.count),
+        avg_score: Math.round(values.sum / Math.max(1, values.count)),
         sample_count: values.count,
       }];
     });

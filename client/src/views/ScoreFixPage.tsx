@@ -94,14 +94,14 @@ const blockerRows = [
 
 const deliverables = [
   'Before/after ledger checks: re-audits each fixed page for citation presence, entity clarity, and schema integrity',
-  'Auto-detection of citation decay: tracks when AI systems stop citing your entity',
-  'Auto-detection of entity graph drift: flags missing @id continuity and broken schema links',
+  'Citation decay findings from your audits: shows where AI systems stop citing your entity',
+  'Entity graph findings from your audits: flags missing @id continuity and broken schema links',
   'Evidence delta tracking: compares repair cycle outcomes over time',
   'Automated GitHub PR with entity rewrites tied to ledger evidence IDs',
   'Automated GitHub PR with schema patches, FAQ blocks, and answer-section additions',
   'Structured implementation exports for non-GitHub stacks (WordPress, headless CMS, page builders)',
   'PR regression rollback: auto-flags PRs that lowered your visibility score',
-  'Weekly Visibility Repair Cycle summary, up to 5 auto-PRs/week',
+  'Up to 5 fix PRs per week, each one started by you from an audit',
   '250 one-time repair credits per purchase',
 ];
 
@@ -121,7 +121,7 @@ const proofCards = [
   {
     label: 'After',
     title: 'Maintained and stable',
-    text: 'Ledger watch active. Drift detected within 6 hours. Evidence-linked PR submitted. Score verified post-merge.',
+    text: 'Audit findings turned into an evidence-linked PR. You review and merge it. Score re-checked after merge.',
   },
   {
     label: 'Example lift',
@@ -138,15 +138,15 @@ const proofCards = [
 const faq = [
   {
     q: 'What is Score Fix?',
-    a: 'Score Fix is a continuous evidence repair system for AI visibility. It runs an always-on ledger monitoring loop that detects citation decay, entity graph drift, and schema @id breaks, then generates evidence-linked GitHub PRs to close each gap. It is purchased as a $299 one-time add-on pack with 250 repair credits.',
+    a: 'Score Fix is an evidence repair add-on for AI visibility. You pick an audit and a repository, and Score Fix turns the audit findings (citation decay, entity graph drift, schema @id breaks) into an evidence-linked pull request for you to review and merge. It is purchased as a $299 one-time add-on pack with 250 repair credits.',
   },
   {
-    q: 'What does the ledger watch mode do?',
-    a: 'Every 6 hours, Score Fix evaluates your entity against the Evidence Ledger. It checks whether citations are still present, whether your entity graph is intact, and whether schema integrity is maintained. If the visibility score drops below the configured threshold (default: 70), a repair PR is automatically queued without requiring a manual trigger.',
+    q: 'Does Score Fix watch my site and open PRs on its own?',
+    a: 'Not yet. Today you start each fix from an audit, and Score Fix opens the pull request. Scheduled monitoring that queues fixes automatically is not available yet, and we will say so on this page when it is.',
   },
   {
-    q: 'How many credits does each repair cycle use?',
-    a: 'Each automated GitHub PR costs 10-25 credits depending on fix scope. Simple schema patches cost fewer credits; multi-file entity rewrites with FAQ blocks and answer sections cost more. Your 250 credits typically cover 10-25 full repair PRs from the one-time pack.',
+    q: 'How many credits does each fix use?',
+    a: 'Each fix job costs 10 credits, so the 250 credits in the one-time pack cover up to 25 fix PRs. Credits are refunded if a job fails before any code reaches your repository.',
   },
   {
     q: 'What is the rollback guarantee?',
@@ -209,10 +209,10 @@ const scoreFixJsonLd = {
       '@context': 'https://schema.org',
       '@type': 'Service',
       '@id': `${PAGE_URL}#service`,
-      name: 'Score Fix, Continuous Evidence Repair System',
-      serviceType: '24/7 AI Visibility Maintenance and Automated GitHub PR Remediation',
+      name: 'Score Fix, Evidence Repair Add-on',
+      serviceType: 'AI Visibility Remediation via Evidence-Linked GitHub Pull Requests',
       description:
-        'An always-on evidence repair system for website owners, agencies, and multi-site teams. It monitors the Citation Ledger every 6 hours, detects entity drift and citation decay, and generates evidence-linked GitHub pull requests to help maintain AI answer visibility and brand integrity',
+        'An evidence repair add-on for website owners, agencies, and multi-site teams. It turns audit findings on entity drift and citation decay into evidence-linked GitHub pull requests that the site owner reviews and merges, to help maintain AI answer visibility and brand integrity',
       provider: buildOrganizationRef(),
       areaServed:
         'USA, Canada, UK, Australia, New Zealand, EU, Singapore, Hong Kong, Japan, South Korea, India, and other English-speaking markets',
@@ -849,18 +849,18 @@ export default function ScoreFixPage() {
                 </h2>
                 <p className="mt-3 max-w-4xl text-sm leading-7 ui-accent-text-faint sm:text-base">
                   Score Fix is intentionally overbuilt for a single site. It is recommended when you
-                  manage multiple sites or clients, or when you need 24/7 Brand Integrity and
-                  Protection with automatic fixes focused on competitor gap closure.
+                  manage multiple sites or clients, or when you need evidence-linked fixes focused
+                  on competitor gap closure.
                 </p>
               </div>
               <UpgradeWall
                 feature="Score Fix"
-                description="Activate Score Fix to run the fix workflow: 250 one-time credits, always-on ledger monitoring, citation decay detection, competitor gap closure, and evidence-linked GitHub PRs."
+                description="Activate Score Fix to run the fix workflow: 250 one-time credits, citation decay and entity findings turned into fixes, competitor gap closure, and evidence-linked GitHub PRs."
                 requiredTier="scorefix"
                 icon={<Sparkles className="w-12 h-12 ui-accent-text-strong" />}
                 featurePreview={[
-                  '24/7 ledger watch mode across citation presence, entity integrity, and schema continuity',
-                  'Automatic fixes focused on competitor gap closure and citation decay recovery',
+                  'Fixes for citation presence, entity integrity, and schema continuity from your audits',
+                  'Fix PRs focused on competitor gap closure and citation decay recovery',
                   'Evidence-linked GitHub PRs with regression detection and rollback flags',
                 ]}
               />
@@ -899,8 +899,8 @@ export default function ScoreFixPage() {
                 Score Fix turns audit findings into evidence-linked fixes for teams that need
                 continuous coverage, not occasional cleanup. When the automation pipeline is
                 configured, it can open GitHub pull requests with schema patches, H1 rewrites, FAQ
-                blocks, and structural improvements across active properties. Each fix job costs
-                10-25 credits depending on complexity.
+                blocks, and structural improvements across active properties. Each fix job costs 10
+                credits.
               </p>
 
               <div
@@ -1070,7 +1070,7 @@ export default function ScoreFixPage() {
                 patches, content rewrites, and structural fixes. When the automation pipeline is
                 ready, those packages can be opened as GitHub pull requests. Every change references
                 evidence IDs so you can verify exactly which audit signal drove it. It is designed
-                for teams that need an always-on repair loop, not a one-off cleanup page.
+                for teams that fix issues repeatedly, not a one-off cleanup page.
               </p>
 
               <div className="mt-6 grid gap-3 sm:grid-cols-2">

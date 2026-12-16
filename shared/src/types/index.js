@@ -95,7 +95,7 @@ export const AIVIS_POSITIONING = {
         'Pre-launch AI readiness audit , technical + entity + citation baseline before publish',
         'Post-publish citation verification , confirm whether models actually cite you after launch',
         'Competitive displacement watch , surface where competitors are cited and you are not',
-        'Always-on score repair (Scorefix) , recurring retention loop tied to citation decay',
+        'Score repair PRs (Scorefix) , evidence-linked fixes for citation decay',
     ],
 };
 /* ========================= Tier lookup maps ========================= */
@@ -134,7 +134,7 @@ const TIER_AUDIENCE = {
     alignment: 'solo builders • early founders • no-code creators • production ready audits',
     signal: 'agencies • studios • internal teams • triple-verified citation truth',
     agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
-    scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+    scorefix: 'teams that cannot afford citation decay • CI/CD integration • evidence-linked repair PRs',
 };
 export const TIER_HIERARCHY = {
     observer: 0,

@@ -17,9 +17,11 @@ import type { AutoScoreFixJobInput } from '../services/autoScoreFixService.js';
 
 // Mock DB so we never actually hit Postgres in unit tests
 const mockQueryResults: Record<string, any> = {};
+const executedSql: Array<{ sql: string; params: unknown[] }> = [];
 vi.mock('../services/postgresql.js', () => ({
     getPool: () => ({
         query: vi.fn(async (sql: string, params: unknown[]) => {
+            executedSql.push({ sql, params });
             // Intercept user tier lookup
             if (sql.includes('SELECT tier') && sql.includes('users')) {
                 return { rows: [mockQueryResults.user ?? { tier: 'observer', production_override_token: null }] };
@@ -38,8 +40,9 @@ vi.mock('../services/postgresql.js', () => ({
 }));
 
 // Mock credit consumption to always succeed
+const mockConsume = vi.fn(async () => ({ consumed: true }));
 vi.mock('../services/scanPackCredits.js', () => ({
-    consumePackCredits: vi.fn(async () => ({ consumed: true })),
+    consumePackCredits: (...args: unknown[]) => (mockConsume as any)(...args),
 }));
 
 // Mock AI providers to prevent real network calls
@@ -207,3 +210,27 @@ describe('AutoScoreFixService, mode enforcement', () => {
     });
 });
 
+describe('AutoScoreFixService, review_pr (the paid ScoreFix job)', () => {
+    beforeEach(() => {
+        vi.clearAllMocks();
+        executedSql.length = 0;
+        mockConsume.mockImplementation(async () => ({ consumed: true }));
+    });
+
+    it('charges 10 credits, saves a job on the chosen branch and returns its id', async () => {
+        const { submitAutoScoreFixJob } = await import('../services/autoScoreFixService.js');
+        const jobId = await submitAutoScoreFixJob({ ...BASE_INPUT, repoBranch: 'develop', mode: 'review_pr' });
+        expect(jobId).toBe('job_test_123');
+        expect(mockConsume).toHaveBeenCalledWith('user_001', 10, 'auto_score_fix', expect.any(Object));
+        const insert = executedSql.find((q) => q.sql.includes('INSERT INTO auto_score_fix_jobs'));
+        expect(insert).toBeDefined();
+        expect(insert!.params[7]).toBe('develop');
+    });
+
+    it('does not save a job when credits cannot be charged', async () => {
+        mockConsume.mockImplementation(async () => ({ consumed: false }));
+        const { submitAutoScoreFixJob } = await import('../services/autoScoreFixService.js');
+        await expect(submitAutoScoreFixJob({ ...BASE_INPUT, mode: 'review_pr' })).rejects.toThrow(/Insufficient credits/);
+        expect(executedSql.some((q) => q.sql.includes('INSERT INTO auto_score_fix_jobs'))).toBe(false);
+    });
+});

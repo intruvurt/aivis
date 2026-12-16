@@ -29,6 +29,8 @@ import {
   isTierEligibleForEvidenceCreditPack,
   isTierEligibleForPack,
   grantPackCreditsFromCheckoutSession,
+  grantScoreFixRepairCredits,
+  revokeScoreFixRepairCredits,
 } from '../services/scanPackCredits.js';
 import { settleReferralCreditsIfEligible } from '../services/referralCredits.js';
 import { recordGrowthWorkflowEvent } from '../services/growthEngineService.js';
@@ -1415,6 +1417,14 @@ async function handleCheckoutCompleted(session: any, _client?: StripeWebhookLedg
       [workspaceId, userId, session.customer || null, session.id, session.payment_intent || null, sessionPriceId || null, purchasedAt.toISOString(), expiresAt.toISOString(), session.metadata || {}]
     );
     console.log(`[Checkout Completed] Score Fix entitlement active for user ${userId} until ${expiresAt.toISOString()}`);
+    // The purchase includes 250 repair credits; each Auto Score Fix job costs 10.
+    const grant = await grantScoreFixRepairCredits(
+      { userId, purchaseRef: session.id, provider: 'stripe' },
+      _client as any,
+    );
+    console.log(
+      `[Checkout Completed] Score Fix credits for user ${userId}: granted=${grant.granted} +${grant.creditsAdded}, balance=${grant.totalRemaining}`
+    );
     return;
   }
 
@@ -2078,6 +2088,26 @@ async function handleChargeRefunded(charge: any, _client?: StripeWebhookLedgerCl
 
   if (!piId) return;
 
+  // ScoreFix is a one-time add-on, not a tier: a full refund ends the add-on
+  // and takes back the unspent repair credits, but leaves the subscription alone.
+  if (fullyRefunded) {
+    const scorefixPurchase = await db.query(
+      `UPDATE one_time_purchases
+          SET status = 'refunded', updated_at = NOW()
+        WHERE stripe_payment_intent_id = $1 AND plan_key = 'scorefix' AND status <> 'refunded'
+        RETURNING user_id, stripe_session_id`,
+      [piId],
+    );
+    for (const row of scorefixPurchase.rows || []) {
+      if (!row.user_id || !row.stripe_session_id) continue;
+      const { revoked } = await revokeScoreFixRepairCredits(
+        { userId: String(row.user_id), purchaseRef: String(row.stripe_session_id) },
+        db as any,
+      );
+      console.log(`[Charge Refunded] Score Fix add-on refunded for user=${row.user_id}; revoked ${revoked} unspent credits`);
+    }
+  }
+
   // Look up the payment record tied to this PI
   const result = await db.query(
     `SELECT user_id, tier FROM payments
@@ -2104,7 +2134,7 @@ async function handleChargeRefunded(charge: any, _client?: StripeWebhookLedgerCl
   );
 
   // For one-time purchases (buyout/scorefix), revoke entitlements on full refund
-  if (fullyRefunded && ['buyout', 'scorefix', 'signal'].includes(tierKey)) {
+  if (fullyRefunded && ['buyout', 'signal'].includes(tierKey)) {
     await updateUserTierTransactional(userId, 'observer', null, null, _client);
     console.log(`[Charge Refunded] Revoked tier=${tierKey} for user=${userId} after full refund`);
 

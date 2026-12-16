@@ -11,6 +11,7 @@
 
 import httpFetch from '../lib/httpClient.js';
 import { getPool } from './postgresql.js';
+import { grantScoreFixRepairCredits } from './scanPackCredits.js';
 import { PRICING } from '@aivis/shared-types/server';
 
 // ── Environment ─────────────────────────────────────────────────────────────
@@ -219,6 +220,9 @@ export async function capturePayPalOrder(
         `UPDATE users SET tier = $1, updated_at = NOW() WHERE id = $2`,
         [tier, userId],
       );
+      if (tier === 'scorefix') {
+        await grantScoreFixRepairCredits({ userId, purchaseRef: `paypal:${orderId}`, provider: 'paypal' });
+      }
     }
   }
 
@@ -246,6 +250,10 @@ export async function markPayPalOrderCaptured(
   const row = rows[0];
   if (!row?.user_id || !row.tier) return { updated: false, userId: row?.user_id ?? '', tier: row?.tier ?? '' };
   await pool.query(`UPDATE users SET tier = $1, updated_at = NOW() WHERE id = $2`, [row.tier, row.user_id]);
+  if (row.tier === 'scorefix') {
+    // Idempotent per order, so the capture route and this webhook can both run.
+    await grantScoreFixRepairCredits({ userId: row.user_id, purchaseRef: `paypal:${orderId}`, provider: 'paypal' });
+  }
   return { updated: true, userId: row.user_id, tier: row.tier };
 }
 

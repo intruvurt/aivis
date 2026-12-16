@@ -945,7 +945,7 @@ export const TIER_PAGES_CONFIG: TierPageConfig[] = [
     positioning:
       'continuous citation repair, automated ledger monitoring, citation decay detection, and GitHub PR remediation tied to real evidence gaps',
     audience:
-      'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+      'teams that cannot afford citation decay • CI/CD integration • evidence-linked repair PRs',
     features: generateTierPageFeatures('scorefix'),
     bestFor:
       'Technical teams and agencies that want citation repair to happen automatically when their ledger shows decay,without manual intervention.',

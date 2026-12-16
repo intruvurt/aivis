@@ -2,11 +2,11 @@
  * Score Fix, Continuous Evidence Repair Routes
  *
  * These routes are the execution interface for the Score Fix tier's
- * always-on ledger repair system. All routes require:
+ * evidence repair workflow. All routes require:
  *   authRequired → requireScoreFixTier
  *
  * Routes:
- *   POST /api/scorefix/run        , trigger a repair cycle for a URL
+ *   POST /api/scorefix/run        , 501 until a scheduled repair worker exists
  *   GET  /api/scorefix/ledger-sync, return current ledger drift state
  *   GET  /api/scorefix/pr-status  , return open/merged PR statuses
  */
@@ -22,7 +22,6 @@ import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { pool } from '../services/postgresql.js';
 import { sanitizeStrictInput as sanitizeInput } from '../utils/sanitize.js';
-import { isGitHubAppConfigured, getInstallationForUser } from '../services/githubAppService.js';
 
 const router = Router();
 
@@ -35,61 +34,22 @@ router.use(authRequired, workspaceRequired, requireAnyBillingFeature(['githubAut
 // Trigger an immediate ledger repair cycle for the specified URL.
 // ─────────────────────────────────────────────────────────────────────────────
 router.post('/run', async (req: Request, res: Response) => {
-  const userId = (req as any).userId as string;
-
+  // There is no scheduled ledger-watch worker yet, so this route must not say
+  // a repair was "queued": nothing would ever pick it up. Fixes are real only
+  // through POST /api/auto-score-fix/jobs (audit + repo -> pull request).
   const rawUrl = (req.body?.url as string | undefined) ?? '';
   const url = sanitizeInput(rawUrl.trim());
   if (!url || !/^https?:\/\/.{3,}/.test(url)) {
     return res.status(400).json({ error: 'Valid URL required', code: 'INVALID_URL' });
   }
-
-  try {
-    // Check GitHub App connectivity before queuing
-    if (isGitHubAppConfigured()) {
-      const installation = await getInstallationForUser(userId);
-      if (!installation) {
-        return res.status(400).json({
-          error: 'GitHub App is not installed on your account. Install the AiVIS GitHub App to enable automated PR generation.',
-          code: 'GITHUB_APP_NOT_INSTALLED',
-          install_url: 'https://github.com/apps/aivis-score-fix/installations/new',
-        });
-      }
-    }
-
-    // Count open jobs for this user to respect maxPRsPerWeek
-    const openJobsResult = await pool.query<{ count: string }>(
-      `SELECT COUNT(*) AS count
-       FROM auto_score_fix_jobs
-       WHERE user_id = $1
-         AND status IN ('pending', 'generating', 'creating_pr', 'pending_approval')
-         AND created_at > NOW() - INTERVAL '7 days'`,
-      [userId]
-    );
-    const openJobs = parseInt(openJobsResult.rows[0]?.count ?? '0', 10);
-
-    if (openJobs >= LEDGER_WATCH_CONFIG.maxPRsPerWeek) {
-      return res.status(429).json({
-        error: `Weekly PR limit reached (${LEDGER_WATCH_CONFIG.maxPRsPerWeek} PRs/week). Wait for open PRs to close.`,
-        code: 'WEEKLY_PR_LIMIT',
-        open_jobs: openJobs,
-        max_per_week: LEDGER_WATCH_CONFIG.maxPRsPerWeek,
-      });
-    }
-
-    return res.status(202).json({
-      ok: true,
-      message: 'Repair cycle queued. The ledger watch worker will pick it up within the next interval.',
-      url,
-      config: {
-        autoFixThreshold: LEDGER_WATCH_CONFIG.autoFixThreshold,
-        intervalHours: LEDGER_WATCH_CONFIG.intervalHours,
-        maxPRsPerWeek: LEDGER_WATCH_CONFIG.maxPRsPerWeek,
-      },
-    });
-  } catch (err: any) {
-    console.error('[scorefix/run] Error:', err?.message ?? err);
-    return res.status(500).json({ error: 'Repair cycle queue failed', code: 'QUEUE_FAILED' });
-  }
+  return res.status(501).json({
+    ok: false,
+    code: 'REPAIR_CYCLE_NOT_AVAILABLE',
+    error:
+      'Automatic repair cycles are not available yet. Start a fix from an audit: pick the audit and a repository in the Score Fix wizard, and Score Fix opens a pull request for you to review.',
+    url,
+    use_instead: 'POST /api/auto-score-fix/jobs',
+  });
 });
 
 // ─────────────────────────────────────────────────────────────────────────────

@@ -40,11 +40,36 @@ const STAGE_META: Record<
   DatasetEntryStage,
   { label: string; colour: string; icon: typeof Upload }
 > = {
-  ingested: { label: 'Ingested', colour: 'ui-accent-text-strong', icon: Upload },
-  annotated: { label: 'Annotated', colour: 'ui-accent-text-strong', icon: Tag },
-  synthesized: { label: 'Synthesized', colour: 'text-purple-400', icon: Sparkles },
-  audited: { label: 'Sealed', colour: 'ui-accent-text-strong', icon: ShieldCheck },
+  ingested: { label: 'Added', colour: 'ui-accent-text-strong', icon: Upload },
+  annotated: { label: 'Labelled', colour: 'ui-accent-text-strong', icon: Tag },
+  synthesized: { label: 'AI example', colour: 'text-purple-400', icon: Sparkles },
+  audited: { label: 'Verified', colour: 'ui-accent-text-strong', icon: ShieldCheck },
 };
+
+function originLabel(origin: DatasetEntryOrigin | string | undefined): string {
+  return origin === 'synthetic' ? 'AI example' : 'From your audit or pasted text';
+}
+
+/**
+ * Audit-derived rows used to show only "URL · Recommendation N" as the title,
+ * so the real text in `content` was never visible. Show the content as the
+ * headline and drop exact duplicates (same site and same text).
+ */
+function displayTitle(entry: DatasetEntry): string {
+  const text = (entry.content || '').trim();
+  if (text) return text.length > 220 ? `${text.slice(0, 217)}…` : text;
+  return entry.title || '(no text)';
+}
+
+function dedupeEntries(list: DatasetEntry[]): DatasetEntry[] {
+  const seen = new Set<string>();
+  return list.filter((e) => {
+    const key = `${e.source_url ?? ''}|${(e.content || e.title || '').trim()}`;
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+}
 
 const VERTICAL_META: Record<
   DatasetVertical,
@@ -257,7 +282,7 @@ export default function DatasetStudioPage() {
       if (originFilter) params.set('origin', originFilter);
       const r = await apiFetch(`/api/dataset/entries?${params}`);
       const d = await r.json();
-      if (d.success) setEntries(d.entries ?? []);
+      if (d.success) setEntries(dedupeEntries(d.entries ?? []));
     } catch {
       toast.error('Failed to load entries');
     } finally {
@@ -323,7 +348,7 @@ export default function DatasetStudioPage() {
       const d = await r.json();
       if (d.success) {
         const n = d.entries?.length ?? 0;
-        if (n > 0) toast.success(`${n} synthetic entries created`);
+        if (n > 0) toast.success(`${n} AI examples created`);
         else toast.error('The model returned no usable entries. Nothing was created.');
         loadEntries();
         loadSummaries();
@@ -366,7 +391,7 @@ export default function DatasetStudioPage() {
         const r = await apiFetch(`/api/dataset/audit/${id}`, { method: 'POST' });
         const d = await r.json();
         if (d.success) {
-          toast.success('Entry sealed (hash proof issued)');
+          toast.success('Entry verified');
           loadEntries();
           loadSummaries();
         } else {
@@ -415,7 +440,7 @@ export default function DatasetStudioPage() {
 
   const handleDelete = useCallback(
     async (id: string) => {
-      if (!window.confirm('Delete this entry and its hash proof? This cannot be undone.')) return;
+      if (!window.confirm('Delete this entry? This cannot be undone.')) return;
       setActionLoading(id);
       try {
         const r = await apiFetch(`/api/dataset/entries/${id}`, { method: 'DELETE' });
@@ -441,7 +466,7 @@ export default function DatasetStudioPage() {
     return (
       <UpgradeWall
         feature="Dataset Studio"
-        description="Dataset Studio is unlocked at Signal tier. Collect source text, label it with AI, add clearly marked synthetic examples, and seal each entry with a SHA-256 hash and JSON-LD provenance."
+        description="Dataset Studio is unlocked at Signal tier. Keep your audit recommendations and pasted text in one list, label them with AI, add clearly marked AI examples, and verify entries so you can prove later that they have not changed."
         requiredTier="signal"
         icon={<Database className="w-6 h-6" />}
       />
@@ -459,17 +484,19 @@ export default function DatasetStudioPage() {
           Dataset Studio
         </h1>
         <p className="text-sm text-white/50 mt-1">
-          Build a labelled dataset in four steps: ingest source text, annotate it with AI labels,
-          add synthetic edge cases (always marked as synthetic), then seal each entry with a SHA-256
-          hash of its content and labels plus JSON-LD provenance. Sealing proves an entry has not
-          changed since; it does not fact-check it. Your audits also add their recommendations to
-          Citation Remediation automatically.
+          Your saved audit recommendations and any text you add appear here, grouped in one list.
+          Each entry can be labelled by AI, and each one you verify gets a permanent fingerprint,
+          so you can later prove it has not changed. Verifying does not check whether the text is
+          true. Examples marked “AI example” are generated and never mixed with real text.
         </p>
       </motion.div>
 
       {/* Vertical selector */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {(Object.keys(VERTICAL_META) as DatasetVertical[]).map((v) => {
+        {(Object.keys(VERTICAL_META) as DatasetVertical[]).filter((v) => {
+          // Hide empty categories; keep the one the user is viewing.
+          return v === activeVertical || (summaries[v]?.total_entries ?? 0) > 0;
+        }).map((v) => {
           const meta = VERTICAL_META[v];
           const sum = summaries[v];
           const active = v === activeVertical;
@@ -489,7 +516,7 @@ export default function DatasetStudioPage() {
                 <div className="flex items-center gap-3 mt-3 text-xs text-white/50">
                   <span>{sum.total_entries} entries</span>
                   <span>{sum.by_stage?.audited ?? 0} audited</span>
-                  <span>{sum.by_origin?.synthetic ?? 0} synthetic</span>
+                  <span>{sum.by_origin?.synthetic ?? 0} AI examples</span>
                 </div>
               )}
             </button>
@@ -528,7 +555,7 @@ export default function DatasetStudioPage() {
           className="inline-flex items-center gap-2 rounded-lg bg-[color:var(--accent-primary)] px-4 py-2 text-sm font-medium text-[#06231c] hover:bg-[color:var(--accent-primary-hover)] transition-colors"
         >
           <Upload className="w-4 h-4" />
-          Ingest Entry
+          Add text
           {ingestOpen ? (
             <ChevronDown className="w-3.5 h-3.5" />
           ) : (
@@ -546,7 +573,7 @@ export default function DatasetStudioPage() {
           ) : (
             <Sparkles className="w-4 h-4" />
           )}
-          Synthesize {synthCount}
+          Generate {synthCount} AI examples
         </button>
 
         <button
@@ -555,7 +582,7 @@ export default function DatasetStudioPage() {
           className="inline-flex items-center gap-2 rounded-lg border ui-accent-border-strong px-4 py-2 text-sm font-medium ui-accent-text hover:bg-[color:var(--accent-bg-soft)] transition-colors disabled:opacity-50"
         >
           <ShieldCheck className="w-4 h-4" />
-          Seal all labelled
+          Verify all labelled
         </button>
 
         <button
@@ -655,8 +682,8 @@ export default function DatasetStudioPage() {
           className="rounded border border-white/10 bg-white/[0.03] px-2 py-1.5 text-white"
         >
           <option value="">All origins</option>
-          <option value="real">Real</option>
-          <option value="synthetic">Synthetic</option>
+          <option value="real">From your audit or text</option>
+          <option value="synthetic">AI examples</option>
         </select>
 
         <span className="text-white/40 ml-auto">{entries.length} entries</span>
@@ -683,7 +710,7 @@ export default function DatasetStudioPage() {
               <div className="flex-1 min-w-0">
                 <div className="flex items-center gap-2 mb-1">
                   <StageBadge stage={entry.stage} />
-                  <span className="text-[10px] text-white/30 uppercase">{entry.origin}</span>
+                  <span className="text-[10px] text-white/30">{originLabel(entry.origin)}</span>
                   {entry.human_reviewed && (
                     <CheckCircle2
                       className="w-3.5 h-3.5 ui-accent-text-strong"
@@ -691,9 +718,7 @@ export default function DatasetStudioPage() {
                     />
                   )}
                 </div>
-                <p className="text-sm font-medium text-white truncate">
-                  {entry.title || '(untitled)'}
-                </p>
+                <p className="text-sm text-white line-clamp-2">{displayTitle(entry)}</p>
                 {entry.source_url && (
                   <p className="text-xs text-white/30 truncate">{entry.source_url}</p>
                 )}
@@ -737,7 +762,7 @@ export default function DatasetStudioPage() {
                     onClick={() => handleAudit(entry.id)}
                     disabled={actionLoading === entry.id}
                     className="p-1.5 rounded hover:bg-[color:var(--accent-bg-soft)] ui-accent-text-strong hover:text-[color:var(--accent-text-strong)] transition-colors"
-                    title="Seal with hash proof"
+                    title="Verify this entry"
                   >
                     {actionLoading === entry.id ? (
                       <Loader2 className="w-4 h-4 animate-spin" />
@@ -753,7 +778,7 @@ export default function DatasetStudioPage() {
                       navigator.clipboard.writeText(
                         JSON.stringify(entry.provenance_jsonld, null, 2)
                       );
-                      toast.success('JSON-LD copied');
+                      toast.success("Provenance copied");
                     }}
                     className="p-1.5 rounded hover:bg-white/10 text-white/40 hover:text-white transition-colors"
                     title="Copy JSON-LD"

@@ -17,7 +17,6 @@ import UpgradeWall from '../components/UpgradeWall.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { API_URL } from '../config.js';
-import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { buildWebPageSchema } from '../lib/seoSchema.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
@@ -102,36 +101,43 @@ export default function VisibilityIntelligencePage() {
       setLoading(true);
       setError(null);
       try {
-        const workspaceId = useWorkspaceStore.getState().activeWorkspaceId;
-        if (!workspaceId) {
-          throw new Error('No workspace selected');
-        }
-
-        const [dashboardRes, benchmarksRes, insightsRes] = await Promise.all([
-          apiFetch(
-            `/api/visibility-intelligence/user/visibility/dashboard?workspaceId=${workspaceId}`
-          ),
-          apiFetch(`/api/visibility-intelligence/platform/benchmarks`),
-          apiFetch(`/api/visibility-intelligence/platform/industry-insights?industry=tech`),
+        // This page renders the audit analytics shape (summary, score_history,
+        // schema_insights, seo_diagnostics_summary, ...), which only
+        // /api/analytics returns. The visibility-intelligence dashboard route
+        // returns a different shape with no success/data envelope.
+        const [analyticsRes, insightsRes, proofRes] = await Promise.all([
+          apiFetch(`${API_URL}/api/analytics?range=all`),
+          apiFetch(`${API_URL}/api/public/insights`).catch(() => null),
+          apiFetch(`${API_URL}/api/public/proof`).catch(() => null),
         ]);
 
-        if (!dashboardRes.ok) throw new Error('Failed to load visibility dashboard');
+        if (analyticsRes.status === 401) {
+          throw new Error('Session expired, please sign in again.');
+        }
+        if (!analyticsRes.ok) throw new Error('Could not load your audit analytics.');
 
-        const dashboardJson = await dashboardRes.json();
-        const nextAnalytics = mapAnalyticsApiResponse(dashboardJson);
+        const nextAnalytics = mapAnalyticsApiResponse(await analyticsRes.json());
 
-        const nextBenchmarks = benchmarksRes.ok
-          ? ((await benchmarksRes.json()) as { success?: boolean; data?: any })
-          : null;
+        const nextInsights =
+          insightsRes && insightsRes.ok
+            ? ((await insightsRes.json().catch(() => null)) as {
+                success?: boolean;
+                insights?: PublicInsights;
+              } | null)
+            : null;
 
-        const nextInsights = insightsRes.ok
-          ? ((await insightsRes.json()) as { success?: boolean; insights?: PublicInsights })
-          : null;
+        const nextProof =
+          proofRes && proofRes.ok
+            ? ((await proofRes.json().catch(() => null)) as {
+                success?: boolean;
+                proof?: PublicProof;
+              } | null)
+            : null;
 
         if (cancelled) return;
         setAnalytics(nextAnalytics);
         setPublicInsights(nextInsights?.success ? nextInsights.insights || null : null);
-        setPublicProof(nextBenchmarks?.success ? { avg_improvement: 0 } : null);
+        setPublicProof(nextProof?.success ? nextProof.proof || null : null);
       } catch (err: any) {
         if (!cancelled) setError(err?.message || 'Visibility data unavailable');
       } finally {

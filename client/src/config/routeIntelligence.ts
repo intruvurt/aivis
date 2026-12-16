@@ -834,18 +834,18 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
     path: '/app/dataset',
     guide: {
       title: 'Dataset Studio',
-      section: 'Agency',
+      section: 'Signal',
       summary:
-        'Curate deterministic post batches and semantic fingerprints for anti-duplication control.',
+        'Collect source text into five verticals, label it with AI, add marked synthetic edge cases, and seal entries with a SHA-256 hash plus JSON-LD provenance.',
       nextStep:
-        'Keep kernel/template/entity signatures unique and reroute collisions into regeneration.',
+        'Paste source text (URLs are not fetched), annotate, review the labels, then seal.',
       instructions: [
-        'Build semantic fingerprint per output.',
-        'Block duplicate lattice collisions.',
-        'Export clean batches for publication.',
+        'Ingest: paste the source text; the URL is stored for reference only.',
+        'Annotate: AI labels category, severity, entities and confidence from the text.',
+        'Seal: hashes content and labels so later edits are detectable. It does not fact-check.',
       ],
-      primaryActionPath: '/app/pipeline',
-      primaryActionLabel: 'Back to Pipeline',
+      primaryActionPath: '/app/dataset',
+      primaryActionLabel: 'Open Dataset Studio',
       minTier: 'signal',
     },
   },

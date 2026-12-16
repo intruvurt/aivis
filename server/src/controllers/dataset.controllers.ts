@@ -21,6 +21,8 @@ import {
     deleteEntry,
     getAuditProof,
     getVisibilityHeatIndex,
+    DatasetModelUnavailableError,
+    DatasetInputError,
 } from '../services/datasetPipeline.js';
 import { enqueueVisibilityObservation, getDatasetVisibilityQueue } from '../infra/queues/datasetVisibilityQueue.js';
 
@@ -111,15 +113,21 @@ export async function ingest(req: Request, res: Response) {
         const { vertical, source_url, title, content } = req.body || {};
 
         if (!vertical || !VALID_VERTICALS.has(vertical)) {
-            return res.status(400).json({ error: 'vertical is required and must be one of: ai_governance, incident_response, agentic_interaction' });
+            return res.status(400).json({ error: `vertical is required and must be one of: ${[...VALID_VERTICALS].join(', ')}` });
         }
-        if (!source_url || typeof source_url !== 'string' || source_url.trim().length < 5) {
-            return res.status(400).json({ error: 'source_url is required (min 5 characters)' });
+        // The Studio form says "source URL or content". The server used to
+        // demand a URL, so content-only ingests always failed with 400.
+        const cleanUrl = typeof source_url === 'string' ? source_url.trim().slice(0, 2000) : '';
+        const cleanContent = typeof content === 'string' ? content.trim().slice(0, 50000) : '';
+        if (cleanUrl && !/^https?:\/\/\S+\.\S+/i.test(cleanUrl)) {
+            return res.status(400).json({ error: 'source_url must be an http(s) URL' });
         }
-
-        const cleanUrl = source_url.trim().slice(0, 2000);
-        const cleanTitle = (title || '').trim().slice(0, 500) || cleanUrl;
-        const cleanContent = (content || '').trim().slice(0, 50000);
+        if (!cleanUrl && !cleanContent) {
+            return res.status(400).json({ error: 'Provide a source URL or content' });
+        }
+        const cleanTitle = (typeof title === 'string' ? title.trim().slice(0, 500) : '')
+            || cleanUrl
+            || cleanContent.slice(0, 80);
 
         const entry = await ingestEntry(userId, vertical, cleanUrl, cleanTitle, cleanContent);
         return res.status(201).json({ success: true, entry });
@@ -144,6 +152,8 @@ export async function annotate(req: Request, res: Response) {
     } catch (err: any) {
         console.error('[DatasetController] annotate error:', err?.message);
         if (err.message === 'Entry not found') return res.status(404).json({ error: 'Entry not found' });
+        if (err instanceof DatasetInputError) return res.status(400).json({ error: err.message, code: 'ENTRY_HAS_NO_CONTENT' });
+        if (err instanceof DatasetModelUnavailableError) return res.status(503).json({ error: err.message, code: 'MODEL_UNAVAILABLE', retryable: true });
         return res.status(500).json({ error: 'Annotation failed' });
     }
 }
@@ -159,7 +169,7 @@ export async function synthesize(req: Request, res: Response) {
         if (!vertical || !VALID_VERTICALS.has(vertical)) {
             return res.status(400).json({ error: 'vertical is required' });
         }
-        const entryCount = Math.min(Math.max(1, parseInt(String(count || '10'), 10) || 10), 50);
+        const entryCount = Math.min(Math.max(1, parseInt(String(count || '10'), 10) || 10), 20);
         const seeds = Array.isArray(seed_entry_ids)
             ? seed_entry_ids.filter((id): id is string => typeof id === 'string').slice(0, 5)
             : undefined;
@@ -168,6 +178,7 @@ export async function synthesize(req: Request, res: Response) {
         return res.status(201).json({ success: true, entries, generated: entries.length });
     } catch (err: any) {
         console.error('[DatasetController] synthesize error:', err?.message);
+        if (err instanceof DatasetModelUnavailableError) return res.status(503).json({ error: err.message, code: 'MODEL_UNAVAILABLE', retryable: true });
         return res.status(500).json({ error: 'Synthesis failed' });
     }
 }

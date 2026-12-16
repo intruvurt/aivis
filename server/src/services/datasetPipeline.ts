@@ -11,7 +11,7 @@
 import crypto from 'node:crypto';
 import { pool } from './postgresql.js';
 import { callAIProvider } from './aiProviders.js';
-import { extractJsonArray } from '../lib/jsonUtils.js';
+import { extractJsonArray, extractJsonValue } from '../lib/jsonUtils.js';
 import { PROVIDERS, FREE_PROVIDERS } from './aiProviders.js';
 import type {
     DatasetVertical,
@@ -29,9 +29,71 @@ import { DATASET_VERTICALS } from '@aivis/shared-types/server';
 
 /* ── Helpers ──────────────────────────────────────────────── */
 
-function computeAuditHash(content: string, labels: Record<string, unknown>): string {
-    const payload = JSON.stringify({ content, labels }, Object.keys({ content, labels }).sort());
+/**
+ * JSON with object keys sorted at every depth, so the same content and labels
+ * always hash the same. The old version passed a key whitelist as the
+ * JSON.stringify replacer, which also applied inside `labels` and dropped
+ * every label key, so the hash covered the content only.
+ */
+function canonicalJson(value: unknown): string {
+    if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
+    if (value && typeof value === 'object') {
+        const obj = value as Record<string, unknown>;
+        return `{${Object.keys(obj).sort()
+            .filter((k) => obj[k] !== undefined)
+            .map((k) => `${JSON.stringify(k)}:${canonicalJson(obj[k])}`)
+            .join(',')}}`;
+    }
+    return JSON.stringify(value ?? null);
+}
+
+export function computeAuditHash(content: string, labels: Record<string, unknown>): string {
+    const payload = canonicalJson({ content, labels });
     return crypto.createHash('sha256').update(payload, 'utf8').digest('hex');
+}
+
+/**
+ * Try the paid audit chain in order (then the free models) until one answers.
+ * Returns null when every model fails, so callers can report the failure
+ * instead of storing empty or invented output.
+ */
+async function callDatasetModel(
+    prompt: string,
+    opts: { max_tokens: number; timeoutMs: number; responseFormat: 'json_object' | 'text' },
+    accept: (raw: string) => boolean,
+): Promise<string | null> {
+    const apiKey = process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '';
+    if (!apiKey) return null;
+    const chain = [...PROVIDERS.slice(0, 3), ...FREE_PROVIDERS.slice(0, 1)];
+    for (const p of chain) {
+        try {
+            const raw = await callAIProvider({
+                provider: p.provider,
+                model: p.model,
+                prompt,
+                apiKey,
+                opts: { ...opts, retryOnTimeout: false },
+            });
+            if (raw && accept(raw)) return raw;
+        } catch (err) {
+            console.warn(`[DatasetPipeline] ${p.model} failed:`, (err as Error).message);
+        }
+    }
+    return null;
+}
+
+export class DatasetModelUnavailableError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'DatasetModelUnavailableError';
+    }
+}
+
+export class DatasetInputError extends Error {
+    constructor(message: string) {
+        super(message);
+        this.name = 'DatasetInputError';
+    }
 }
 
 function normalizeText(input: unknown): string {
@@ -39,7 +101,7 @@ function normalizeText(input: unknown): string {
 }
 
 function buildProvenanceJsonLd(
-    entry: { id: string; source_url: string; title: string; vertical: DatasetVertical },
+    entry: { id: string; source_url: string; title: string; vertical: DatasetVertical; origin?: string },
     auditHash: string,
 ): Record<string, unknown> {
     const verticalMeta = DATASET_VERTICALS[entry.vertical];
@@ -47,7 +109,8 @@ function buildProvenanceJsonLd(
         '@context': 'https://schema.org',
         '@type': 'Dataset',
         name: entry.title || `${verticalMeta.name} entry`,
-        description: `Audit-verified ${verticalMeta.name} dataset entry`,
+        // The "audit" step hashes content + labels; it does not check facts.
+        description: `${entry.origin === 'synthetic' ? 'Synthetic (AI-generated)' : 'Source'} ${verticalMeta.name} dataset entry, sealed with a SHA-256 content hash`,
         identifier: entry.id,
         url: entry.source_url || undefined,
         distribution: {
@@ -59,6 +122,7 @@ function buildProvenanceJsonLd(
             { '@type': 'PropertyValue', name: 'auditHash', value: auditHash },
             { '@type': 'PropertyValue', name: 'hashAlgorithm', value: 'sha256' },
             { '@type': 'PropertyValue', name: 'vertical', value: entry.vertical },
+            { '@type': 'PropertyValue', name: 'origin', value: entry.origin || 'real' },
             { '@type': 'PropertyValue', name: 'schemaType', value: verticalMeta.schemaType },
         ],
         dateCreated: new Date().toISOString(),
@@ -517,7 +581,6 @@ export async function generateDatasetEntriesFromAudit(args: {
             source: 'audit_pipeline',
             recommendation_index: idx,
             visibility_score: visibilityScore,
-            citation_probability: Number((visibilityScore / 100).toFixed(4)),
         };
         const dedupeKey = crypto
             .createHash('sha256')
@@ -526,7 +589,9 @@ export async function generateDatasetEntriesFromAudit(args: {
             .slice(0, 64);
 
         return {
-            vertical: 'ai_governance' as DatasetVertical,
+            // Audit recommendations are citation fixes, not AI-governance legal
+            // material. They used to land in ai_governance for every user.
+            vertical: 'citation_remediation' as DatasetVertical,
             title: `${titleBase} · Recommendation ${idx + 1}`,
             content,
             labels,
@@ -565,6 +630,14 @@ export async function annotateEntry(entryId: string, userId: string): Promise<Da
     const entry = rows[0];
     const verticalMeta = DATASET_VERTICALS[entry.vertical as DatasetVertical];
 
+    // Dataset Studio does not fetch URLs. Labelling a bare URL makes the model
+    // guess at content it never saw, so refuse instead of inventing labels.
+    if (String(entry.content || '').trim().length < 40) {
+        throw new DatasetInputError(
+            'This entry has no text to annotate. Paste the source text when ingesting; Dataset Studio does not fetch URLs.',
+        );
+    }
+
     const prompt = `You are a data annotation specialist for the "${verticalMeta.name}" vertical.
 Analyze this content and produce structured labels according to Contextual Integrity standards.
 
@@ -580,25 +653,29 @@ Return ONLY a JSON object with these keys:
 - severity (string): "low" | "medium" | "high" | "critical"
 - key_entities (string): comma-separated key entities mentioned
 - temporal_relevance (string): "historical" | "current" | "emerging"
-- confidence (number 0-1): your confidence in these labels`;
+- confidence (number 0-1): your confidence in these labels
 
-    let labelText: string;
-    try {
-        const providers = PROVIDERS.length > 0 ? PROVIDERS : FREE_PROVIDERS;
-        labelText = await callAIProvider({
-            provider: providers[0]?.provider || 'openrouter',
-            model: providers[0]?.model || 'google/gemma-4-31b-it:free',
-            prompt,
-            apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
-            opts: { max_tokens: 800, timeoutMs: 15_000 },
-        });
-    } catch {
-        // Graceful degradation: mark as annotated with empty labels
-        labelText = '{}';
+Use only what the content states. If a field cannot be determined from the content, use "unknown".`;
+
+    const parseLabels = (raw: string): Record<string, unknown> | null => {
+        const v = extractJsonValue<unknown>(raw) ?? safeParseJson(raw);
+        return v && typeof v === 'object' && !Array.isArray(v) && Object.keys(v).length > 0
+            ? v as Record<string, unknown>
+            : null;
+    };
+    const labelText = await callDatasetModel(
+        prompt,
+        { max_tokens: 800, timeoutMs: 20_000, responseFormat: 'json_object' },
+        (raw) => parseLabels(raw) !== null,
+    );
+    // Previously a failed call stored {} labels with confidence 0.5 and
+    // promoted the entry to "annotated" anyway. Fail loudly instead.
+    const labels = labelText ? parseLabels(labelText) : null;
+    if (!labels) {
+        throw new DatasetModelUnavailableError('Annotation model unavailable. Nothing was changed; try again shortly.');
     }
-
-    const labels = safeParseJson(labelText) || {};
-    const confidence = typeof labels.confidence === 'number' ? labels.confidence : 0.5;
+    const rawConfidence = Number(labels.confidence);
+    const confidence = Number.isFinite(rawConfidence) ? Math.max(0, Math.min(1, rawConfidence)) : 0.5;
 
     const updated = await pool.query(
         `UPDATE dataset_entries
@@ -618,7 +695,7 @@ export async function synthesizeEntries(
     count: number,
     seedEntryIds?: string[],
 ): Promise<DatasetEntry[]> {
-    const clampedCount = Math.min(Math.max(1, count), 50); // Cap per request
+    const clampedCount = Math.min(Math.max(1, count), 20); // Cap per request (output token budget)
     const verticalMeta = DATASET_VERTICALS[vertical];
 
     // Fetch seed entries for context
@@ -649,34 +726,25 @@ Return a JSON array of objects, each with:
 
 Return ONLY the JSON array, no markdown.`;
 
-    let rawResponse: string;
-    try {
-        const providers = PROVIDERS.length > 0 ? PROVIDERS : FREE_PROVIDERS;
-        rawResponse = await callAIProvider({
-            provider: providers[0]?.provider || 'openrouter',
-            model: providers[0]?.model || 'google/gemma-4-31b-it:free',
-            prompt,
-            apiKey: process.env.OPENROUTER_API_KEY || process.env.OPEN_ROUTER_API_KEY || '',
-            opts: { max_tokens: 3000, timeoutMs: 25_000, responseFormat: 'text' },
-        });
-    } catch {
-        return [];
+    // ~150 tokens per entry; 3000 flat truncated anything above ~15 entries.
+    const rawResponse = await callDatasetModel(
+        prompt,
+        { max_tokens: Math.min(5000, 400 + clampedCount * 220), timeoutMs: 45_000, responseFormat: 'text' },
+        (raw) => extractJsonArray(raw).length > 0,
+    );
+    if (!rawResponse) {
+        throw new DatasetModelUnavailableError('Synthesis model unavailable. No entries were created; try again shortly.');
     }
-
-    let parsed: unknown[];
-    try {
-        parsed = extractJsonArray(rawResponse);
-    } catch {
-        return [];
-    }
+    const parsed: unknown[] = extractJsonArray(rawResponse);
 
     const entries: DatasetEntry[] = [];
     for (const item of parsed.slice(0, clampedCount)) {
         if (!item || typeof item !== 'object') continue;
         const obj = item as Record<string, unknown>;
 
-        const title = String(obj.title || 'Synthetic entry').slice(0, 500);
-        const content = String(obj.content || '').slice(0, 5000);
+        const title = String(obj.title || '').trim().slice(0, 500);
+        const content = String(obj.content || '').trim().slice(0, 5000);
+        if (!title || !content) continue;
         const labels = (typeof obj.labels === 'object' && obj.labels) ? obj.labels as Record<string, unknown> : {};
         const tags = Array.isArray(obj.tags) ? obj.tags.filter((t): t is string => typeof t === 'string').slice(0, 10) : [];
 
@@ -714,26 +782,10 @@ export async function auditEntry(entryId: string, userId: string): Promise<Datas
     const labels = typeof entry.labels === 'object' ? entry.labels : {};
     const auditHash = computeAuditHash(entry.content, labels);
     const provenance = buildProvenanceJsonLd(
-        { id: entry.id, source_url: entry.source_url, title: entry.title, vertical: entry.vertical },
+        { id: entry.id, source_url: entry.source_url, title: entry.title, vertical: entry.vertical, origin: entry.origin },
         auditHash,
     );
 
-    // Derive visibility signals from stored retrieval_context or defaults
-    const rc = entry.retrieval_context && typeof entry.retrieval_context === 'object'
-        ? entry.retrieval_context as { query?: string; url?: string; visibility_score?: number; brag_confidence?: number; model_id?: string }
-        : null;
-    const visibilityScore = typeof entry.visibility_score === 'number' ? entry.visibility_score : (rc?.visibility_score ?? 0);
-    const driftIndex = typeof entry.drift_index === 'number' ? entry.drift_index : 0;
-    const citationProbability = typeof entry.citation_probability === 'number'
-        ? entry.citation_probability
-        : Math.round(visibilityScore / 100 * 100) / 100;
-
-    // Citation hash: deterministic fingerprint for this entry at audit time
-    const citationHash = computeCitationHash(
-        entryId,
-        entry.source_url || '',
-        rc?.query || entry.title || entryId,
-    );
 
     // Upsert proof
     const proofResult = await pool.query(
@@ -744,33 +796,16 @@ export async function auditEntry(entryId: string, userId: string): Promise<Datas
         [entryId, auditHash, entry.content, JSON.stringify(labels), JSON.stringify(provenance)],
     );
 
-    // Promote entry to audited stage + write visibility/citation fields
+    // Promote entry to audited stage. Visibility fields are left alone: an
+    // audit hash is not an AI observation. Writing 0 here (and a
+    // dataset_citations row) made every audited entry show up in the heat
+    // index as "dead" with answer-compression numbers derived from zeros.
     await pool.query(
         `UPDATE dataset_entries
-     SET stage = 'audited', audit_hash = $1, provenance_jsonld = $2,
-         visibility_score = $3, drift_index = $4, citation_probability = $5,
-         last_visibility_update = NOW(), updated_at = NOW()
-     WHERE id = $6 AND user_id = $7`,
-        [auditHash, JSON.stringify(provenance), visibilityScore, driftIndex, citationProbability, entryId, userId],
+     SET stage = 'audited', audit_hash = $1, provenance_jsonld = $2, updated_at = NOW()
+     WHERE id = $3 AND user_id = $4`,
+        [auditHash, JSON.stringify(provenance), entryId, userId],
     );
-
-    // Persist citation record (idempotent via unique constraint on citation_hash)
-    await pool.query(
-        `INSERT INTO dataset_citations
-           (dataset_entry_id, user_id, retrieval_event_id, citation_hash, authority_weight, source_url, model_id, vertical)
-         VALUES ($1, $2, $3, $4, $5, $6, $7, $8)
-         ON CONFLICT (citation_hash) DO NOTHING`,
-        [
-            entryId,
-            userId,
-            auditHash,                  // retrieval_event_id = audit_hash for audit-stage citations
-            citationHash,
-            citationProbability,
-            entry.source_url || '',
-            rc?.model_id || null,
-            entry.vertical || null,
-        ],
-    ).catch(() => undefined);
 
     const proof = proofResult.rows[0];
     return {

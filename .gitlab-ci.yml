@@ -89,6 +89,9 @@ stages:
         BASE_SHA="$CI_COMMIT_BEFORE_SHA"
       elif [ "$CI_COMMIT_BRANCH" != "$CI_DEFAULT_BRANCH" ] && git fetch -q origin "$CI_DEFAULT_BRANCH" 2>/dev/null; then
         BASE_SHA="$(git merge-base FETCH_HEAD HEAD)"
+      elif git rev-parse -q --verify HEAD~1 >/dev/null; then
+        # First push of a branch (e.g. main to a new mirror): check the last commit only.
+        BASE_SHA="$(git rev-parse HEAD~1)"
       else
         BASE_SHA="$(git rev-list --max-parents=0 HEAD | tail -n 1)"
       fi
@@ -206,20 +209,24 @@ typecheck:
     - npm --prefix shared run build
     - npm run quality:typecheck
 
+# Server and client tests import @aivis/shared-types from shared/dist, so
+# shared must be built first (a fresh checkout has no dist).
 test-server:
   stage: verify
   extends: .install-workspace
   needs: []
   timeout: 20m
   script:
+    - npm --prefix shared run build
     - npm --prefix server test
 
 test-client:
   stage: verify
-  extends: .install-client
+  extends: .install-all
   needs: []
   timeout: 20m
   script:
+    - npm --prefix shared run build
     # prerenderQuality needs built prerender output; the build job runs it.
     - npm --prefix client test -- --exclude src/seo/prerenderQuality.test.ts
 

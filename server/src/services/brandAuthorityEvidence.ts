@@ -130,6 +130,9 @@ export function buildBrandAuthorityEvidenceRecord(
             citationHash: undefined,
             visibilityRelevance: undefined,
         },
+
+        // Undefined unless a verified prompt link is supplied; absence stays unresolved.
+        promptAttributions: inputs.promptAttributions,
     };
 
     return record;

@@ -1,3 +1,5 @@
+import type { PromptAttributionLink } from '@aivis/shared-types/types/brandAuthorityEvidence';
+
 /**
  * Deterministic crew findings over committed citation evidence.
  *
@@ -62,18 +64,24 @@ export function buildCrewFindings(
 }
 
 /**
- * Brand evidence attribution is used only when it can be linked to the same audit
- * and prompt. brandAuthorityEvidence records have no prompt key today, so until one
- * exists this returns null and no misattribution is ever inferred.
+ * Attribution is used only when exactly one prompt link matches the observation on
+ * scan query, audit, brand and tenant. Missing, ambiguous, mismatched or unresolved
+ * links return null, so nothing is inferred.
  */
 export function resolveAttribution(
-  record: { auditId: string; linkedPromptIds?: string[]; engineStatus?: Record<string, string> },
-  target: { auditId: string; promptId: string; engine: string },
+  record: { promptAttributions?: PromptAttributionLink[] },
+  target: { scanQueryId: string; auditId: string; brandId: string; tenantId: string },
 ): AttributionCheck {
-  if (record.auditId !== target.auditId) return null;
-  if (!record.linkedPromptIds?.includes(target.promptId)) return null;
-  const status = record.engineStatus?.[target.engine];
+  const matches = (record.promptAttributions ?? []).filter(
+    (l) =>
+      l.scanQueryId === target.scanQueryId &&
+      l.auditId === target.auditId &&
+      l.brandId === target.brandId &&
+      l.tenantId === target.tenantId,
+  );
+  if (matches.length !== 1) return null;
+  const status = matches[0].attributionStatus;
   if (status === 'misattributed') return 'misattributed';
-  if (status === 'confirmed' || status === 'partially_confirmed') return 'not_misattributed';
+  if (status === 'verified') return 'not_misattributed';
   return null;
 }

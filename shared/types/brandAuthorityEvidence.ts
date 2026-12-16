@@ -93,10 +93,24 @@ export interface PublicBrandAuthorityEvidence {
     // EXCLUDED: semanticDrift (all fields — Category 3)
 }
 
+/**
+ * Ties one brand's attribution verdict to one exact prompt observation (scan_queries row).
+ * Absent, ambiguous or mismatched links mean "unresolved", never "misattributed".
+ */
+export interface PromptAttributionLink {
+    scanQueryId: string;
+    auditId: string;
+    brandId: string;
+    tenantId: string;
+    attributionStatus: 'verified' | 'misattributed' | 'unresolved';
+    evidenceHash: string;
+}
+
 export interface BrandAuthorityEvidenceRecord {
     auditId: string;
     targetUrl: string;
     auditDate: string;
+    promptAttributions?: PromptAttributionLink[];
     auditorName?: string;
     nextReviewDate?: string;
 

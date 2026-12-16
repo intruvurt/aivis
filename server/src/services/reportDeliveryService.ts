@@ -224,7 +224,7 @@ function buildFilename(url: string, branded: boolean): string {
 async function postJson(target: string, payload: Record<string, any>) {
   const response = await httpFetch(target, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-AiVIS Cite Ledger-Event': 'audit.report.ready' },
+    headers: { 'Content-Type': 'application/json', 'X-AiVIS-Event': 'audit.report.ready' },
     body: JSON.stringify(payload),
     timeoutMs: 10_000,
     attempts: 2,

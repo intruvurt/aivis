@@ -37,7 +37,22 @@ describe('publicBenchmarkService', () => {
 
       if (sql.includes('SELECT result') && sql.includes('FROM all_audits')) {
         return {
-          rows: [{ result: { category_grades: [{ label: 'Schema', score: 51 }] } }],
+          rows: [
+            {
+              result: {
+                category_grades: [
+                  { label: 'Content Depth', score: 40 },
+                  { label: 'Schema & Structured Data', score: 51 },
+                  { label: 'Heading Structure', score: 90 },
+                ],
+              },
+            },
+            {
+              result: {
+                category_grades: [{ label: 'Schema & Structured Data', score: 61 }],
+              },
+            },
+          ],
         };
       }
 
@@ -70,5 +85,11 @@ describe('publicBenchmarkService', () => {
     expect(payload.benchmarks.total_audits).toBe(912);
     expect(payload.benchmarks.source_breakdown.imported_rows).toBe(236);
     expect(payload.benchmarks.methodology).toContain('benchmark_corpus_imports');
+    // Only the ten current categories are averaged, in canonical order; legacy
+    // labels such as 'Heading Structure' are left out.
+    expect(payload.benchmarks.category_averages).toEqual([
+      { label: 'Schema & Structured Data', avg_score: 56, sample_count: 2 },
+      { label: 'Content Depth', avg_score: 40, sample_count: 1 },
+    ]);
   });
 });

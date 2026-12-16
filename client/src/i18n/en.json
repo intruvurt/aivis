@@ -440,7 +440,9 @@
     "cognition": "Audit Cognition View",
     "tip.cognition": "Watch the AI audit pipeline think in real time — entity graph, stage timeline, and commit stream.",
     "benchmarksLive": "Live Benchmark Data",
-    "cohorts": "Cohort Comparison"
+    "cohorts": "Cohort Comparison",
+    "community": "Community",
+    "tip.community": "Find Reddit discussions, review drafts, and check AI citations."
   },
   "settings": {
     "title": "Settings",

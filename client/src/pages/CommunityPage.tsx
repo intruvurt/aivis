@@ -317,7 +317,7 @@ function DiscoverTab({
       <form className={box} onSubmit={discover} aria-label="Find threads">
         <h3 className="text-sm font-semibold text-white">Find threads on Reddit</h3>
         <p className="mt-1 text-xs text-white/55">
-          Quora has no public API, so only Reddit is searched.
+          X discovery is not available yet, so only Reddit is searched.
         </p>
         <div className="mt-3 grid gap-3 md:grid-cols-[1fr_120px_120px]">
           <div>
@@ -899,12 +899,12 @@ function AccountsTab({
 
 type Tab = 'discover' | 'drafts' | 'accounts';
 
-export default function AgentCrewPage() {
+export default function CommunityPage() {
   usePageMeta({
-    title: 'Agent Crew | AiVIS Cite Ledger',
+    title: 'Community | AiVIS Cite Ledger',
     description:
-      'Find discussions, draft evidence-backed replies, approve, publish, and check AI citations.',
-    path: '/app/agent-crew',
+      'Find Reddit discussions, draft evidence-backed replies, approve, publish, and check AI citations.',
+    path: '/app/community',
   });
 
   const [access, setAccess] = useState<CrewAccess | null>(null);
@@ -954,7 +954,7 @@ export default function AgentCrewPage() {
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-6">
         <div className="flex flex-wrap items-center gap-3">
           <Bot className="h-6 w-6 text-cyan-300" aria-hidden />
-          <h1 className="text-2xl font-semibold">Agent Crew</h1>
+          <h1 className="text-2xl font-semibold">Community</h1>
           {access?.feature_status !== 'enabled' && (
             <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-amber-300">
               Closed Beta

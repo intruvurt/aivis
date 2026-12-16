@@ -269,10 +269,10 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         minTier: 'signal',
       },
       {
-        to: '/app/agent-crew',
-        labelKey: 'sidebar.agentCrew',
+        to: '/app/community',
+        labelKey: 'sidebar.community',
         iconName: 'Users',
-        tooltipKey: 'sidebar.tip.agentCrew',
+        tooltipKey: 'sidebar.tip.community',
         minTier: 'signal',
       },
       {
@@ -568,12 +568,12 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
   },
   {
     match: 'exact',
-    path: '/app/agent-crew',
+    path: '/app/community',
     guide: {
-      title: 'Agent Crew Mission Control',
+      title: 'Community',
       section: 'Extensions',
       summary:
-        'Operate Scout, Architect, Publisher, and Auditor workflows with evidence-linked controls.',
+        'Find Reddit discussions, review drafts, publish approved replies, and check AI citations.',
       nextStep:
         'Start with discovery targets, then route approved drafts into publication and citation auditing.',
       instructions: [

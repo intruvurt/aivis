@@ -1976,16 +1976,16 @@ const SettingsPage: React.FC = () => {
               <div className="mt-6 p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10">
                 <h3 className="text-sm font-semibold text-white">Marketing Multi-Agent Toolset</h3>
                 <p className="text-xs text-white/60 mt-2 leading-relaxed">
-                  Agent Crew is currently in closed beta. Open it below to run discovery, draft
+                  Community is currently in closed beta. Open it below to run discovery, draft
                   review, publishing and citation checks.
                 </p>
                 <div className="mt-3 flex flex-wrap gap-2">
                   <a
-                    href="/app/agent-crew"
+                    href="/app/community"
                     className="text-xs px-3 py-1.5 rounded-full border border-white/10 bg-charcoal text-white/75 hover:text-white hover:bg-charcoal-deep transition-colors"
-                    title="Open Agent Crew"
+                    title="Open Community"
                   >
-                    Open Agent Crew
+                    Open Community
                   </a>
                   <a
                     href="/api-docs"

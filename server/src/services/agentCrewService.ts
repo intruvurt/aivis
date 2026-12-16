@@ -176,7 +176,7 @@ export async function listDiscoveryThreads(
 // ── Discovery ─────────────────────────────────────────────────────────────────
 export interface DiscoveryRunParams {
   workflowId: string;
-  providers: Array<'reddit' | 'quora'>;
+  providers: Array<'reddit' | 'x'>;
   keywords: string[];
   minComments: number;
   minAgeHours: number;
@@ -229,9 +229,12 @@ async function fetchRedditThreads(keywords: string[], minComments: number, minAg
   return results;
 }
 
-async function fetchQuoraThreads(_keywords: string[]): Promise<RawThread[]> {
-  // Quora does not offer a public API. We return empty and note the gap.
-  // Future: use a SERP-based fetch via serpService when SERP_API_KEY is set.
+/**
+ * X discovery needs X API access (developer plan and pricing), which is not configured.
+ * Returns no threads; the route reports the provider as unavailable.
+ * X discovery and X publishing are separate permission scopes.
+ */
+async function fetchXThreads(_keywords: string[]): Promise<RawThread[]> {
   return [];
 }
 
@@ -246,7 +249,7 @@ export async function runDiscovery(
 
   const fetchers = params.providers.map((p) => {
     if (p === 'reddit') return fetchRedditThreads(params.keywords, params.minComments, params.minAgeHours);
-    if (p === 'quora') return fetchQuoraThreads(params.keywords);
+    if (p === 'x') return fetchXThreads(params.keywords);
     return Promise.resolve([]);
   });
 

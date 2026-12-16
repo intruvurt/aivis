@@ -81,6 +81,33 @@ router.get('/', async (req: Request, res: Response) => {
   }
 });
 
+// Registered before /:orgId, which otherwise captured "benchmarks" as an org id (500).
+router.get('/benchmarks', async (req: Request, res: Response) => {
+  if (!requireSignal(req, res)) return;
+  try {
+    void recomputeBenchmarks().catch(() => { });
+    const benchmarks = await getAllBenchmarks();
+    return res.json({ success: true, data: benchmarks });
+  } catch {
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
+
+router.get('/benchmarks/compare', async (req: Request, res: Response) => {
+  if (!requireSignal(req, res)) return;
+  try {
+    const url = String(req.query.url || '').trim();
+    const score = parseFloat(String(req.query.score || ''));
+    if (!url || isNaN(score)) {
+      return res.status(400).json({ success: false, error: 'url and score are required' });
+    }
+    const comparison = await compareToBenchmarks(score, url);
+    return res.json({ success: true, data: comparison });
+  } catch {
+    return res.status(500).json({ success: false, error: 'Internal server error' });
+  }
+});
+
 // ── GET /api/orgs/:orgId - Org details ───────────────────────────────────────
 
 router.get('/:orgId', async (req: Request, res: Response) => {
@@ -222,31 +249,5 @@ router.delete('/:orgId/widgets/:tokenId', workspaceRequired, async (req: Request
 });
 
 // ── Industry benchmarks - Signal+ ────────────────────────────────────────────
-
-router.get('/benchmarks', async (req: Request, res: Response) => {
-  if (!requireSignal(req, res)) return;
-  try {
-    void recomputeBenchmarks().catch(() => { });
-    const benchmarks = await getAllBenchmarks();
-    return res.json({ success: true, data: benchmarks });
-  } catch {
-    return res.status(500).json({ success: false, error: 'Internal server error' });
-  }
-});
-
-router.get('/benchmarks/compare', async (req: Request, res: Response) => {
-  if (!requireSignal(req, res)) return;
-  try {
-    const url = String(req.query.url || '').trim();
-    const score = parseFloat(String(req.query.score || ''));
-    if (!url || isNaN(score)) {
-      return res.status(400).json({ success: false, error: 'url and score are required' });
-    }
-    const comparison = await compareToBenchmarks(score, url);
-    return res.json({ success: true, data: comparison });
-  } catch {
-    return res.status(500).json({ success: false, error: 'Internal server error' });
-  }
-});
 
 export default router;

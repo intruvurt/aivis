@@ -91,6 +91,18 @@ async function ensureBenchmarkSchema(): Promise<void> {
     );
   `);
 
+  // The bootstrap schema creates score_improvements without these columns, and
+  // CREATE TABLE IF NOT EXISTS never adds them, so every benchmark write and
+  // /api/orgs/benchmarks failed with "column reliability_drift_before does not exist".
+  await pool.query(`
+    ALTER TABLE score_improvements
+      ADD COLUMN IF NOT EXISTS reliability_drift_before NUMERIC(6,4) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS reliability_drift_after NUMERIC(6,4) DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS evidence_count_before INTEGER DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS evidence_count_after INTEGER DEFAULT 0,
+      ADD COLUMN IF NOT EXISTS normalized_from_legacy BOOLEAN DEFAULT FALSE;
+  `);
+
 
   await pool.query(`
     CREATE INDEX IF NOT EXISTS

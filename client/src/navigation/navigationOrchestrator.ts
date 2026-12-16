@@ -32,6 +32,9 @@ declare global {
 }
 
 let navigationInitialized = false;
+// Set while a guard redirect does a full page load, so the navigate event that
+// load fires is not intercepted (intercepting would only change the address bar).
+let pendingGuardRedirect: string | null = null;
 
 const handleNavigateSuccess = () => {
   trackNavigationEvent('navigatesuccess', {
@@ -167,6 +170,11 @@ async function handleNavigate(event: any): Promise<void> {
 
   const url = new URL(event.destination.url);
 
+  if (pendingGuardRedirect && url.href === pendingGuardRedirect) {
+    pendingGuardRedirect = null;
+    return;
+  }
+
   // Skip external URLs
   if (url.origin !== location.origin) {
     trackNavigationEvent('navigate_external_skip', {
@@ -201,7 +209,9 @@ async function handleNavigate(event: any): Promise<void> {
           });
 
           if (guardResult.redirectTo) {
-            window.location.href = guardResult.redirectTo;
+            const target = new URL(guardResult.redirectTo, location.origin);
+            pendingGuardRedirect = target.href;
+            window.location.assign(target.href);
           }
           return;
         }

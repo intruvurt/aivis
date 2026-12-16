@@ -137,7 +137,7 @@ export default function BadgeEmbedPage() {
                 {/* eslint-disable-next-line react/jsx-no-target-blank */}
                 <a href={clickUrl} target="_blank" rel="dofollow noopener">
                   <img
-                    src={`${svgUrl}&_t=${Date.now()}`}
+                    src={`${svgUrl}${svgUrl.includes('?') ? '&' : '?'}_t=${Date.now()}`}
                     alt="AiVIS visibility score"
                     width={220}
                     height={22}

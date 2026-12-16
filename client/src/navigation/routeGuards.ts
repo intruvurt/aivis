@@ -86,7 +86,8 @@ const tierRestrictedRoutes: Record<string, string[]> = {
 
   // Starter tier and above (authenticated)
   '/dashboard': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
-  '/analyze': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
+  // '/analyze' is not listed: AnalyzeEntryRedirect sends visitors to /scan and
+  // signed-in users to the app, and the homepage footer links to it.
   '/citations': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
   '/reports': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
 };
@@ -94,7 +95,32 @@ const tierRestrictedRoutes: Record<string, string[]> = {
 /**
  * Check if route is publicly accessible
  */
-function isPublicRoute(pathname: string): boolean {
+function normalizeGuardPath(pathname: string): string {
+  if (!pathname || pathname === '/') return '/';
+  return pathname.replace(/\/+$/, '') || '/';
+}
+
+function matchesRouteKey(pathname: string, route: string): boolean {
+  return pathname === route || pathname.startsWith(route + '/');
+}
+
+/**
+ * Paths outside /app that still need a session. The legacy top-level aliases
+ * (/dashboard, /analytics, ...) only redirect into /app, and /billing, /aloe
+ * and /scorefix need a verified account.
+ */
+function needsSessionOutsideApp(pathname: string): boolean {
+  if (Object.keys(tierRestrictedRoutes).some((route) => matchesRouteKey(pathname, route))) {
+    return true;
+  }
+  if (requiresVerification(pathname)) return true;
+  return ['/workspace', '/settings', '/profile', '/team', '/notifications', '/admin'].some(
+    (route) => matchesRouteKey(pathname, route)
+  );
+}
+
+function isPublicRoute(rawPathname: string): boolean {
+  const pathname = normalizeGuardPath(rawPathname);
   // Exact match
   if (publicRoutes.has(pathname)) return true;
 
@@ -107,7 +133,10 @@ function isPublicRoute(pathname: string): boolean {
   // Shared audit reports are public by design (share links, report slugs).
   if (pathname.startsWith('/audits/')) return true;
 
-  return false;
+  // Everything else outside /app is a public page (blog, guide, help, contact,
+  // white paper, trust, press, tier explainers...). The allow-list above went
+  // stale, so visitors clicking those links were sent to sign-in.
+  return resolveRouteVisibility(pathname) === 'public' && !needsSessionOutsideApp(pathname);
 }
 
 /**

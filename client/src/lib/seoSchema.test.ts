@@ -12,7 +12,10 @@ describe('seoSchema - Founder Person & Organization Entity Linkage', () => {
     const sameAs = orgSchema.sameAs as string[];
 
     expect(sameAs).toContain('https://linkedin.com/company/aivis-cite-ledger');
-    expect(sameAs).toContain('https://github.com/dobleduche');
+    expect(sameAs).toContain('https://www.wikidata.org/wiki/Q140074484');
+    // Personal founder profiles must not be on the Organization node.
+    expect(sameAs).not.toContain('https://github.com/dobleduche');
+    expect(sameAs).not.toContain('https://www.reddit.com/user/intruvurt');
   });
 
   it('should build founder Person schema with verified profile links', () => {

@@ -1,3 +1,4 @@
+import ENTITY_FACTS from '../seo/entityFacts.json';
 /**
  * HOMEPAGE SCHEMA GENERATOR, locked to homepage.contract.ts
  *
@@ -154,9 +155,12 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
-    name: 'AiVIS Cite Ledger',
-    alternateName: 'AiVIS | AI Citation Audit Tool',
-    url: BRAND.domain,
+    name: ENTITY_FACTS.name,
+    legalName: ENTITY_FACTS.legalName,
+    alternateName: [...ENTITY_FACTS.alternateName],
+    url: ENTITY_FACTS.url,
+    disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
+    foundingDate: ENTITY_FACTS.foundingDate,
     logo: {
       '@type': 'ImageObject',
       url: `${BASE_URL}/aivis-logo.webp`,

@@ -4,6 +4,7 @@
 // No external dependency required (replaces react-helmet for our needs).
 
 import { useEffect } from 'react';
+import ENTITY_FACTS from '../seo/entityFacts.json';
 import { buildCanonicalUrl } from '../lib/canonical.js';
 
 interface PageMeta {
@@ -240,8 +241,11 @@ function getBaseGraphNodes(params: {
     {
       '@type': 'Organization',
       '@id': organizationId,
-      name: 'AiVIS Cite Ledger',
-      url: BASE_URL,
+      name: ENTITY_FACTS.name,
+      alternateName: [...ENTITY_FACTS.alternateName],
+      url: ENTITY_FACTS.url,
+      disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
+      sameAs: [...ENTITY_FACTS.sameAs],
     },
     {
       '@type': 'WebSite',

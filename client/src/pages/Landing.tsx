@@ -4,6 +4,7 @@ import { usePageMeta } from '../hooks/usePageMeta.js';
 import { generateHomepageMeta } from '../homepage/index.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { landingSchema } from '../seo/schemaRegistry.js';
+import EntityDisambiguation from '../components/seo/EntityDisambiguation.js';
 import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@aivis/shared-types';
 import { BRAND_LOCKUP_ALT, BRAND_LOCKUP_WEBP } from '../lib/brandAssets.js';
 
@@ -606,6 +607,9 @@ export default function Landing() {
     .pg-tag::before{content:'';width:5px;height:5px;border-radius:50%;background:var(--cyan);flex-shrink:0}
     .pg-h2{font-family:var(--fd);font-size:clamp(28px,4vw,44px);font-weight:800;line-height:1.08;letter-spacing:-.028em;margin-bottom:14px}
     .pg-h2 .ac{color:var(--cyan)}
+    .pg-entity-note{margin-top:22px;padding:14px 18px;border:1px solid var(--border);border-radius:var(--r);background:var(--surface);max-width:760px}
+    .pg-entity-note-h{font-family:var(--fd);font-size:15px;font-weight:700;margin-bottom:6px;color:var(--text)}
+    .pg-entity-note-p{font-size:13.5px;line-height:1.7;color:var(--text-muted)}
     .pg-sub{font-size:clamp(14px,1.5vw,16px);color:var(--text-muted);line-height:1.72;max-width:600px}
     .pg-sub a{color:var(--cyan);font-weight:500}
     .pg-sub a:hover{text-decoration:underline}
@@ -1214,6 +1218,14 @@ export default function Landing() {
             operational pipeline deterministically identifies the specific likely cause—not a
             generic list of SEO suggestions.
           </p>
+
+          {/* Entity disambiguation: same text as Organization.disambiguatingDescription */}
+          <EntityDisambiguation
+            as="h3"
+            className="pg-entity-note"
+            headingClassName="pg-entity-note-h"
+            textClassName="pg-entity-note-p"
+          />
 
           {/* Answer-first Q&A blocks, extractable by AI answer engines (mirrors FAQ schema) */}
           <div

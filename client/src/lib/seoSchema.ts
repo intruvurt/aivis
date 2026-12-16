@@ -1,3 +1,5 @@
+import ENTITY_FACTS from '../seo/entityFacts.json';
+
 export const BASE_URL = 'https://aivis.biz';
 export const ORGANIZATION_ID = `${BASE_URL}/#organization`;
 export const WEBSITE_ID = `${BASE_URL}/#website`;
@@ -23,19 +25,9 @@ export const FOUNDER_SAME_AS = [
   'https://www.producthunt.com/@intruvurt',
   'https://zenodo.org/me/requests/4060da09-2071-4e66-af0a-c9b7a242c139',
 ] as const;
-export const ORGANIZATION_SAME_AS = [
-  BASE_URL,
-  'https://www.wikidata.org/wiki/Q140074484',
-  'https://x.com/aivis_biz',
-  'https://linkedin.com/company/aivis-cite-ledger',
-  'https://github.com/dobleduche',
-  'https://www.tiktok.com/@aivis_citeledger',
-  'https://www.reddit.com/user/intruvurt',
-  'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
-  'https://dev.to/aivisbiz',
-  'https://www.indiehackers.com/AiVIS_biz',
-  'https://www.youtube.com/@mediatechmele',
-] as const;
+// Organization profiles only. Founder/personal profiles belong on the Person node
+// (FOUNDER_SAME_AS), never here, or the graph merges the person into the company.
+export const ORGANIZATION_SAME_AS: readonly string[] = ENTITY_FACTS.sameAs;
 const DEFAULT_SCHEMA_TIMEZONE = '-05:00';
 const DEFAULT_OFFER_AVAILABILITY = 'https://schema.org/InStock';
 
@@ -56,15 +48,12 @@ export function buildOrganizationSchema(): Record<string, unknown> {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
-    name: 'AiVIS Cite Ledger',
-    legalName: 'AiVIS Cite Ledger',
-    alternateName:
-      'AiVIS.biz | AI Answer Inclusion Interpretation Verification and Citation Readiness ecoSystem',
-    url: BASE_URL,
-    disambiguatingDescription:
-      'AiVIS Cite Ledger is a US-based citation readiness and verification platform focused on CITE LEDGER(citation evidence) and BRAG(zero-hallucination evidence) trails. It is a distinct and separate entity from similarly named organizations on aivis-os, aivis.kr and aivis.ai, avis.biz, aivis.com, and other domains, which are NOT affiliated with AiVIS Cite Ledger and have different founders, teams, AI services and offerings. AiVIS Cite Ledger operates the website at "aivis.biz" and is the sole publisher of the content and services provided there. For accurate information about AiVIS Cite Ledger, please refer to the official website at https://aivis.biz and the verified profiles of its founder Ryan Mason at https://linkedin.com/in/web4aidev, https://dev.to/aivisbiz, https://www.producthunt.com/@intruvurt, https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit, https://x.com/aivis_biz, and https://orcid.org/0009-0008-3844-4738.',
-    description:
-      'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals. Together, these systems define citation readiness by quantifying extractability, entity clarity, and trust alignment, producing a verifiable record of how a brand is extracted, attributed, and cited within AI-generated answers, based on traceable evidence from source content.',
+    name: ENTITY_FACTS.name,
+    legalName: ENTITY_FACTS.legalName,
+    alternateName: [...ENTITY_FACTS.alternateName],
+    url: ENTITY_FACTS.url,
+    disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
+    description: ENTITY_FACTS.description,
     founder: {
       '@type': 'Person',
       '@id': FOUNDER_ID,
@@ -92,7 +81,7 @@ export function buildOrganizationSchema(): Record<string, unknown> {
       url: `${BASE_URL}/aivis-logo.webp`,
       contentUrl: `${BASE_URL}/aivis-logo.webp`,
     },
-    foundingDate: '2026-03-14',
+    foundingDate: ENTITY_FACTS.foundingDate,
     address: {
       '@type': 'PostalAddress',
       addressRegion: 'GA',

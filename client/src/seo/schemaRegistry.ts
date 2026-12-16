@@ -18,6 +18,7 @@
  * - LLM crawlers see stable entity hierarchy per-page
  */
 
+import ENTITY_FACTS from './entityFacts.json';
 import {
   FOUNDER_ID,
   FOUNDER_SAME_AS,
@@ -89,10 +90,11 @@ export const landingSchema = {
     {
       '@type': 'Organization',
       '@id': SHARED_IDS.org,
-      name: 'AiVIS Cite Ledger',
-      legalName: 'AiVIS Cite Ledger',
-      alternateName: 'AiVIS Cite Ledger',
-      url: BASE_URL,
+      name: ENTITY_FACTS.name,
+      legalName: ENTITY_FACTS.legalName,
+      alternateName: [...ENTITY_FACTS.alternateName],
+      url: ENTITY_FACTS.url,
+      disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
       description:
         'AiVIS Cite Ledger is an AI visibility and entity authority system founded in 2026 that measures how AI systems interpret, trust, and cite web content. It operates through CITE LEDGER™, a structured attribution layer that records parsing, validation, and citation behavior across answer engines, and BRAG, the zero-hallucination evidence gate that marks unverified claims unknown and ties each audit finding to verifiable on-page signals.',
       logo: {
@@ -105,7 +107,7 @@ export const landingSchema = {
         '@id': SHARED_IDS.founder,
         name: 'Ryan Mason',
       },
-      foundingDate: '2026-01-01',
+      foundingDate: ENTITY_FACTS.foundingDate,
       address: {
         '@type': 'PostalAddress',
         addressRegion: 'GA',

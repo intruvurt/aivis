@@ -5,6 +5,11 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
+// Canonical Organization facts shared with index.html and the React schema builders.
+const ENTITY_FACTS = JSON.parse(
+  fs.readFileSync(new URL('../src/seo/entityFacts.json', import.meta.url), 'utf8'),
+);
+
 /* eslint-env node */
 // generated route metadata helpers (removed temporary `no-unused-vars` suppression)
 // Note: `no-useless-escape` is intentionally left enabled to catch
@@ -1918,9 +1923,11 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#organization',
-    name: 'AiVIS Cite Ledger',
-    legalName: 'AiVIS Cite Ledger',
-    url: 'https://aivis.biz',
+    name: ENTITY_FACTS.name,
+    legalName: ENTITY_FACTS.legalName,
+    alternateName: [...ENTITY_FACTS.alternateName],
+    url: ENTITY_FACTS.url,
+    disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
     logo: {
       '@type': 'ImageObject',
       url: 'https://aivis.biz/aivis-logo.webp',
@@ -1930,9 +1937,9 @@ function buildHomepageCoreSchemas(canonicalUrl) {
     },
     description:
       'AiVIS Cite Ledger is an evidence-backed AI answer audit and remediation system that measures how AI models interpret, trust, and cite web content. It uses CITE LEDGER and BRAG to tie each finding to verifiable evidence and corrective actions.',
-    foundingDate: '2026',
+    foundingDate: ENTITY_FACTS.foundingDate,
     founder: {
-      '@id': 'https://aivis.biz/#author',
+      '@id': ENTITY_FACTS.founderId,
     },
     address: {
       '@type': 'PostalAddress',
@@ -1949,19 +1956,7 @@ function buildHomepageCoreSchemas(canonicalUrl) {
       email: 'support@aivis.biz',
       telephone: '+1-706-907-5299',
     },
-    sameAs: [
-      'https://aivis.biz',
-      'https://www.wikidata.org/wiki/Q140074484',
-      'https://www.linkedin.com/company/aivis-cite-ledger',
-      'https://x.com/dobleduche',
-      'https://twitter.com/aivis_biz',
-      'https://www.linkedin.com/in/web4aidev',
-      'https://github.com/dobleduche/brag',
-      'https://bsky.app/profile/intruvurt.bsky.social',
-      'https://www.reddit.com/user/intruvurt',
-      'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
-      'https://relaxstart.com/startup/ai-visibility-intelligence-platform',
-    ],
+    sameAs: [...ENTITY_FACTS.sameAs],
     areaServed: 'Worldwide',
     slogan: 'BRAG Evidence-Linked Scores, Get Cited Fixes',
   };
@@ -2036,9 +2031,11 @@ function buildRouteIdentitySchemas() {
     '@context': 'https://schema.org',
     '@type': 'Organization',
     '@id': 'https://aivis.biz/#organization',
-    name: 'AiVIS Cite Ledger',
-    legalName: 'AiVIS Cite Ledger',
-    url: 'https://aivis.biz',
+    name: ENTITY_FACTS.name,
+    legalName: ENTITY_FACTS.legalName,
+    alternateName: [...ENTITY_FACTS.alternateName],
+    url: ENTITY_FACTS.url,
+    disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,
     logo: {
       '@type': 'ImageObject',
       url: 'https://aivis.biz/aivis-logo.webp',
@@ -2047,9 +2044,9 @@ function buildRouteIdentitySchemas() {
       height: 512,
     },
     founder: {
-      '@id': 'https://aivis.biz/#author',
+      '@id': ENTITY_FACTS.founderId,
     },
-    foundingDate: '2026',
+    foundingDate: ENTITY_FACTS.foundingDate,
     address: {
       '@type': 'PostalAddress',
       addressRegion: 'GA',
@@ -2065,19 +2062,7 @@ function buildRouteIdentitySchemas() {
       email: 'support@aivis.biz',
       telephone: '+1-706-907-5299',
     },
-    sameAs: [
-      'https://aivis.biz',
-      'https://www.wikidata.org/wiki/Q140074484',
-      'https://www.linkedin.com/company/aivis-cite-ledger',
-      'https://x.com/aivis_biz',
-      'https://twitter.com/aivis_biz',
-      'https://github.com/dobleduche/brag',
-      'https://bsky.app/profile/intruvurt.bsky.social',
-      'https://www.reddit.com/user/intruvurt',
-      'https://www.linkedin.com/in/web4aidev',
-      'https://www.producthunt.com/products/aivis-ai-visibility-intelligence-audit',
-      'https://relaxstart.com/startup/ai-visibility-intelligence-platform',
-    ],
+    sameAs: [...ENTITY_FACTS.sameAs],
     areaServed: 'Worldwide',
   };
 

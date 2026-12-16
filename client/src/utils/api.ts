@@ -147,16 +147,6 @@ function clearAnonDenied(key: string): void {
   anonBackoffByKey.delete(key);
 }
 
-function clearAuthStateAfterDenied(): void {
-  try {
-    const state = useAuthStore.getState();
-    state.setToken(null);
-    state.setUser(null);
-  } catch {
-    // Keep response handling deterministic if the auth store is unavailable.
-  }
-}
-
 function buildAnonBackoffResponse(key: string): Response {
   const state = anonBackoffByKey.get(key);
   const retryAfterMs = Math.max(0, (state?.blockedUntilMs || 0) - Date.now());
@@ -291,9 +281,7 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
         }
       }
 
-      // If the token expired, try refreshing once and retry. When refresh fails,
-      // clear the local auth state so background feature pollers stop producing repeated
-      // protected-endpoint 401s with stale credentials.
+      // If the token expired, try refreshing once and retry.
       if (response.status === 401 && hasLocalRefreshSignal(token)) {
         let refreshed = false;
         if (typeof refreshUser === 'function') {
@@ -313,9 +301,10 @@ export async function apiFetch(input: RequestInfo, init: ApiFetchOptions = {}) {
           }
         }
 
-        if (!refreshed && response.status === 401) {
-          clearAuthStateAfterDenied();
-        }
+        // No local sign-out here. When the server really ends the session the
+        // refresh call itself returns 401 and refreshUser clears auth state.
+        // A false result can also mean "another tab is refreshing" or "rate
+        // limited", and clearing auth then signed users out of every tab.
       }
 
       // Recover once from stale workspace context cached in the browser.

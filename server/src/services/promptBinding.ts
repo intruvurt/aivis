@@ -13,11 +13,12 @@ export interface PromptRow {
   scan_id: string;
   query: string;
   brand_id: string | null;
+  scan_domain: string | null;
 }
 
 export async function listScanPrompts(userId: string, scanId: string): Promise<PromptRow[]> {
   const res = await getPool().query(
-    `SELECT sq.id AS scan_query_id, sq.scan_id, sq.query, sq.brand_id
+    `SELECT sq.id AS scan_query_id, sq.scan_id, sq.query, sq.brand_id, sr.domain AS scan_domain
        FROM scan_queries sq
        JOIN scan_runs sr ON sr.id = sq.scan_id
        JOIN audits a ON a.id = sr.audit_id

@@ -75,10 +75,29 @@ export interface MiniAnalyticsData {
   distribution: Array<{ bucket: string; count: number }>;
 }
 
+export interface AnalyticsProgress {
+  /** URL of the most recently audited page, null when there is none. */
+  latestUrl: string | null;
+  /** Pages with 2+ stored audits (first vs latest compared). */
+  pagesWithHistory: number;
+  pagesImproved: number;
+  pagesDeclined: number;
+  /** Mean latest-minus-first score over pagesWithHistory, null when none. */
+  avgScoreChange: number | null;
+  /** Mean change on pages re-audited in the last 7 days, null when none. */
+  weekScoreChange: number | null;
+  weekPagesCompared: number;
+  /** Stored audits of a page that had been audited before. */
+  repeatAudits: number;
+  /** Score Fix pull requests approved or merged, null when unavailable. */
+  fixesApplied: number | null;
+}
+
 export interface AnalyticsData {
   totalAnalyses: number;
   averageScore: number;
   latestScore: number;
+  progress: AnalyticsProgress;
   bestScore: number;
   worstScore: number;
   urlsAudited: number;
@@ -122,6 +141,8 @@ export interface AnalyticsData {
     avgAuthorityAlignmentScore: number;
     avgAnswerPresenceScore: number;
     mentionRatePct: number;
+    queriesTestedTotal: number;
+    mentionsFoundTotal: number;
     auditsWithEvidenceSummary: number;
     avgEvidenceCoveragePercent: number;
     avgEvidenceIntegrityPercent: number;
@@ -183,6 +204,17 @@ export const EMPTY_ANALYTICS_DATA: AnalyticsData = {
   totalAnalyses: 0,
   averageScore: 0,
   latestScore: 0,
+  progress: {
+    latestUrl: null,
+    pagesWithHistory: 0,
+    pagesImproved: 0,
+    pagesDeclined: 0,
+    avgScoreChange: null,
+    weekScoreChange: null,
+    weekPagesCompared: 0,
+    repeatAudits: 0,
+    fixesApplied: null,
+  },
   bestScore: 0,
   worstScore: 0,
   urlsAudited: 0,
@@ -218,6 +250,8 @@ export const EMPTY_ANALYTICS_DATA: AnalyticsData = {
     avgAuthorityAlignmentScore: 0,
     avgAnswerPresenceScore: 0,
     mentionRatePct: 0,
+    queriesTestedTotal: 0,
+    mentionsFoundTotal: 0,
     auditsWithEvidenceSummary: 0,
     avgEvidenceCoveragePercent: 0,
     avgEvidenceIntegrityPercent: 0,
@@ -271,6 +305,12 @@ function toDomain(rawUrl: unknown): string {
   }
 }
 
+function nullableNumber(value: unknown): number | null {
+  if (value === null || value === undefined || value === '') return null;
+  const next = Number(value);
+  return Number.isFinite(next) ? next : null;
+}
+
 function mapRecentTrend(
   scoreHistory: unknown
 ): Array<{ date: string; count: number; avgScore: number }> {
@@ -278,7 +318,9 @@ function mapRecentTrend(
   const list = Array.isArray(scoreHistory) ? scoreHistory : [];
 
   for (const item of list) {
-    const date = String((item as any)?.date || '').trim();
+    // Prefer the year-qualified key: the display label ("Dec 16") has no year,
+    // so grouping by it merges the same day of different years.
+    const date = String((item as any)?.iso_date || (item as any)?.date || '').trim();
     if (!date) continue;
     const score = safeNumber((item as any)?.score, 0);
     const existing = trendByDay.get(date);
@@ -311,9 +353,10 @@ function normalizePlatformAverages(input: unknown): Record<string, number> {
   const canonical: Record<string, number> = {};
   for (const [platform, platformAliases] of Object.entries(aliases)) {
     const candidate = platformAliases
-      .map((alias) => safeNumber(source[alias], NaN))
-      .find((value) => Number.isFinite(value));
-    canonical[platform] = Number.isFinite(candidate as number) ? (candidate as number) : 0;
+      .map((alias) => nullableNumber(source[alias]))
+      .find((value): value is number => value !== null);
+    // A platform with no reported score is left out rather than shown as 0.
+    if (candidate !== undefined) canonical[platform] = candidate;
   }
 
   return canonical;
@@ -329,7 +372,24 @@ export function mapAnalyticsApiResponse(json: unknown): AnalyticsData {
   const summary = data.summary || {};
 
   return {
-    totalAnalyses: safeNumber(summary.total_scans, 0) || safeNumber(summary.total_audits, 0),
+    // total_audits is the lifetime count of completed audits. total_scans is
+    // only metered scan requests from the last 90 days, so it must not win.
+    totalAnalyses: Math.max(
+      safeNumber(summary.total_audits, 0),
+      safeNumber(summary.total_scans, 0)
+    ),
+    progress: {
+      latestUrl:
+        typeof summary.latest_url === 'string' && summary.latest_url ? summary.latest_url : null,
+      pagesWithHistory: safeNumber(summary.pages_with_history, 0),
+      pagesImproved: safeNumber(summary.pages_improved, 0),
+      pagesDeclined: safeNumber(summary.pages_declined, 0),
+      avgScoreChange: nullableNumber(summary.avg_score_change),
+      weekScoreChange: nullableNumber(summary.week_score_change),
+      weekPagesCompared: safeNumber(summary.week_pages_compared, 0),
+      repeatAudits: safeNumber(summary.repeat_audits, 0),
+      fixesApplied: nullableNumber(summary.fixes_applied),
+    },
     averageScore: safeNumber(summary.avg_score, 0),
     latestScore: safeNumber(summary.latest_score, 0),
     bestScore: safeNumber(summary.best_score, 0),
@@ -449,6 +509,8 @@ function mapCitationAndEvidence(input: unknown): AnalyticsData['citationAndEvide
       avgAuthorityAlignmentScore: 0,
       avgAnswerPresenceScore: 0,
       mentionRatePct: 0,
+      queriesTestedTotal: 0,
+      mentionsFoundTotal: 0,
       auditsWithEvidenceSummary: 0,
       avgEvidenceCoveragePercent: 0,
       avgEvidenceIntegrityPercent: 0,
@@ -469,6 +531,8 @@ function mapCitationAndEvidence(input: unknown): AnalyticsData['citationAndEvide
     avgAuthorityAlignmentScore: safeNumber(d.avg_authority_alignment_score, 0),
     avgAnswerPresenceScore: safeNumber(d.avg_answer_presence_score, 0),
     mentionRatePct: safeNumber(d.mention_rate_pct, 0),
+    queriesTestedTotal: safeNumber(d.queries_tested_total, 0),
+    mentionsFoundTotal: safeNumber(d.mentions_found_total, 0),
     auditsWithEvidenceSummary: safeNumber(d.audits_with_evidence_summary, 0),
     avgEvidenceCoveragePercent: safeNumber(d.avg_evidence_coverage_percent, 0),
     avgEvidenceIntegrityPercent: safeNumber(d.avg_evidence_integrity_percent, 0),

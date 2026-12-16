@@ -40,24 +40,26 @@ const CHECK_LABELS: Record<string, string> = {
   meta_description: 'Meta description intent drift',
 };
 
-type PublicInsights = {
-  pct_no_schema?: number;
-  pct_missing_h1?: number;
-  pct_ai_crawler_blocked?: number;
-};
-
-type PublicProof = {
-  avg_improvement?: number;
-};
+const NO_EVIDENCE = 'Insufficient validated evidence collected.';
 
 function signedNumber(value: number): string {
-  if (value > 0) return `+${value}`;
-  if (value < 0) return `${value}`;
+  const rounded = Math.round(value * 10) / 10;
+  if (rounded > 0) return `+${rounded}`;
+  if (rounded < 0) return `${rounded}`;
   return '0';
 }
 
-function clamp(value: number, min: number, max: number): number {
-  return Math.max(min, Math.min(max, value));
+function formatCount(value: number): string {
+  return value.toLocaleString('en-US');
+}
+
+function hostnameOf(rawUrl: string | null): string | null {
+  if (!rawUrl) return null;
+  try {
+    return new URL(rawUrl).hostname.replace(/^www\./, '');
+  } catch {
+    return rawUrl;
+  }
 }
 
 export default function VisibilityIntelligencePage() {
@@ -68,8 +70,6 @@ export default function VisibilityIntelligencePage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [analytics, setAnalytics] = useState<AnalyticsData>(EMPTY_ANALYTICS_DATA);
-  const [publicInsights, setPublicInsights] = useState<PublicInsights | null>(null);
-  const [publicProof, setPublicProof] = useState<PublicProof | null>(null);
 
   const userTier = uiTierFromCanonical(user?.tier || 'observer');
   const hasAccess = hasPlanAccess(userTier, 'alignment');
@@ -77,14 +77,14 @@ export default function VisibilityIntelligencePage() {
   usePageMeta({
     title: 'How AI Sees You Right Now, Live View',
     description:
-      'A live read on how AI understands your business right now, what models get right, what they miss, what is being fixed, and the citation impact to expect.',
+      'A live read on how AI understands your business right now, what models get right, what they miss, what is being fixed, and the measured impact so far.',
     path: '/analytics',
     structuredData: [
       buildWebPageSchema({
         path: '/analytics',
         name: 'Visibility Intelligence | Workspace',
         description:
-          'AI visibility state, interpretation blockers, active remediation activity and projected citation impact.',
+          'AI visibility state, interpretation blockers, remediation activity and measured impact.',
       }),
     ],
   });
@@ -105,11 +105,9 @@ export default function VisibilityIntelligencePage() {
         // schema_insights, seo_diagnostics_summary, ...), which only
         // /api/analytics returns. The visibility-intelligence dashboard route
         // returns a different shape with no success/data envelope.
-        const [analyticsRes, insightsRes, proofRes] = await Promise.all([
-          apiFetch(`${API_URL}/api/analytics?range=all`),
-          apiFetch(`${API_URL}/api/public/insights`).catch(() => null),
-          apiFetch(`${API_URL}/api/public/proof`).catch(() => null),
-        ]);
+        // Every number on this page comes from the signed-in user's own audits.
+        // Platform-wide public stats are not mixed in.
+        const analyticsRes = await apiFetch(`${API_URL}/api/analytics?range=all`);
 
         if (analyticsRes.status === 401) {
           throw new Error('Session expired, please sign in again.');
@@ -118,26 +116,8 @@ export default function VisibilityIntelligencePage() {
 
         const nextAnalytics = mapAnalyticsApiResponse(await analyticsRes.json());
 
-        const nextInsights =
-          insightsRes && insightsRes.ok
-            ? ((await insightsRes.json().catch(() => null)) as {
-                success?: boolean;
-                insights?: PublicInsights;
-              } | null)
-            : null;
-
-        const nextProof =
-          proofRes && proofRes.ok
-            ? ((await proofRes.json().catch(() => null)) as {
-                success?: boolean;
-                proof?: PublicProof;
-              } | null)
-            : null;
-
         if (cancelled) return;
         setAnalytics(nextAnalytics);
-        setPublicInsights(nextInsights?.success ? nextInsights.insights || null : null);
-        setPublicProof(nextProof?.success ? nextProof.proof || null : null);
       } catch (err: any) {
         if (!cancelled) setError(err?.message || 'Visibility data unavailable');
       } finally {
@@ -151,13 +131,9 @@ export default function VisibilityIntelligencePage() {
     };
   }, [token]);
 
-  const trendWindow = useMemo(() => analytics.recentTrend.slice(-7), [analytics.recentTrend]);
-  const scoreDelta = useMemo(() => {
-    if (trendWindow.length < 2) return 0;
-    const first = trendWindow[0].avgScore;
-    const last = trendWindow[trendWindow.length - 1].avgScore;
-    return Math.round(last - first);
-  }, [trendWindow]);
+  const { progress } = analytics;
+  const visibilityScore = analytics.averageScore;
+  const latestHost = hostnameOf(progress.latestUrl);
 
   const topIssues = useMemo(() => {
     const ranked = Object.entries(analytics.seoDiagnosticsSummary || {})
@@ -166,71 +142,42 @@ export default function VisibilityIntelligencePage() {
         fail: Number(counts.fail || 0),
         warn: Number(counts.warn || 0),
       }))
+      .filter((issue) => issue.fail > 0 || issue.warn > 0)
       .sort((a, b) => (b.fail === a.fail ? b.warn - a.warn : b.fail - a.fail))
       .slice(0, 3);
 
     return ranked.map((issue) => CHECK_LABELS[issue.key] || issue.key.replace(/_/g, ' '));
   }, [analytics.seoDiagnosticsSummary]);
 
+  // Only platforms that actually reported a score are averaged.
   const platformAverage = useMemo(() => {
     const values = Object.values(analytics.platformAverages || {}).filter(
       (value) => typeof value === 'number' && Number.isFinite(value)
     ) as number[];
-    if (!values.length) return 0;
+    if (!values.length) return null;
     return Math.round(values.reduce((sum, value) => sum + value, 0) / values.length);
   }, [analytics.platformAverages]);
 
   const confidence = useMemo(() => {
-    if (analytics.totalAnalyses < 3) return 'Low';
+    if (analytics.totalAnalyses < 3 || platformAverage === null) return 'Low';
     if (analytics.schemaInsights.coveragePct >= 65 && platformAverage >= 55) return 'High';
     return 'Medium';
   }, [analytics.totalAnalyses, analytics.schemaInsights.coveragePct, platformAverage]);
 
   const aiSummary = useMemo(() => {
+    if (analytics.urlsAudited === 0) return NO_EVIDENCE;
     const schemaCoverage = Math.round(analytics.schemaInsights.coveragePct || 0);
     if (schemaCoverage < 40) {
-      return 'Your site is interpreted as informative but structurally under-specified, which suppresses citation trust and entity resolution confidence.';
+      return 'Your pages are read as informative but structurally under-specified, which suppresses citation trust and entity resolution confidence.';
     }
-    if (platformAverage >= 60) {
-      return 'Your site is interpreted as a structurally coherent source, but remaining blocker clusters still cap citation probability in competitive prompts.';
+    if (platformAverage !== null && platformAverage >= 60) {
+      return 'Your pages are read as a structurally coherent source, but remaining blocker clusters still cap citation probability in competitive prompts.';
     }
-    return 'Your site is interpreted as partially reliable: content is parseable, but attribution confidence is reduced by weak schema and evidence continuity.';
-  }, [analytics.schemaInsights.coveragePct, platformAverage]);
+    return 'Your pages are read as partially reliable: content is parseable, but attribution confidence is reduced by weak schema and evidence continuity.';
+  }, [analytics.urlsAudited, analytics.schemaInsights.coveragePct, platformAverage]);
 
-  const auditsCompleted = useMemo(() => {
-    return analytics.totalAnalyses;
-  }, [analytics.totalAnalyses]);
-
-  const fixesApplied = useMemo(() => {
-    return analytics.improvementDeltas.filter((item) => Number(item.delta || 0) > 0).length;
-  }, [analytics.improvementDeltas]);
-
-  const rescansTriggered = useMemo(() => {
-    const totalEvents = analytics.dailyActivity.reduce(
-      (sum, day) => sum + Number(day.count || 0),
-      0
-    );
-    return Math.max(0, totalEvents - analytics.urlsAudited);
-  }, [analytics.dailyActivity, analytics.urlsAudited]);
-
-  const projectedDiscoverabilityGain = useMemo(() => {
-    if (publicProof?.avg_improvement && Number.isFinite(publicProof.avg_improvement)) {
-      return clamp(Math.round(publicProof.avg_improvement), 1, 40);
-    }
-    if (!analytics.averageScore) return 0;
-    const deltaPct =
-      ((analytics.latestScore - analytics.averageScore) / analytics.averageScore) * 100;
-    return clamp(Math.round(deltaPct), -40, 40);
-  }, [publicProof?.avg_improvement, analytics.latestScore, analytics.averageScore]);
-
-  const projectedCitationGain = useMemo(() => {
-    const base = analytics.latestScore - analytics.averageScore;
-    const structuralPenalty =
-      Number(publicInsights?.pct_no_schema || 0) * 0.08 +
-      Number(publicInsights?.pct_ai_crawler_blocked || 0) * 0.05;
-    const candidate = Math.round(base * 1.8 - structuralPenalty + 12);
-    return clamp(candidate, -25, 55);
-  }, [analytics.latestScore, analytics.averageScore, publicInsights]);
+  const citation = analytics.citationAndEvidence;
+  const hasMentionEvidence = citation.queriesTestedTotal > 0;
 
   if (!hasAccess) {
     return (
@@ -311,20 +258,33 @@ export default function VisibilityIntelligencePage() {
           <div>
             <p className="text-xs uppercase tracking-[0.18em] text-white/45">Visibility Score</p>
             <div className="mt-2 flex items-end gap-3">
-              <span className="text-5xl font-black text-white tabular-nums">
-                {analytics.latestScore}
-              </span>
-              <span className="mb-1 text-sm font-semibold ui-accent-text">
-                {signedNumber(scoreDelta)} this week
-              </span>
+              <span className="text-5xl font-black text-white tabular-nums">{visibilityScore}</span>
+              {progress.weekScoreChange !== null && (
+                <span className="mb-1 text-sm font-semibold ui-accent-text">
+                  {signedNumber(progress.weekScoreChange)} this week
+                </span>
+              )}
             </div>
+            <p className="mt-2 text-xs text-white/55">
+              Average of the latest audit on each of your {formatCount(analytics.urlsAudited)}{' '}
+              {analytics.urlsAudited === 1 ? 'page' : 'pages'}.
+              {progress.weekScoreChange !== null &&
+                ` Weekly change compares ${formatCount(progress.weekPagesCompared)} ${
+                  progress.weekPagesCompared === 1 ? 'page' : 'pages'
+                } re-audited in the last 7 days.`}
+            </p>
+            {latestHost && (
+              <p className="mt-1 text-xs text-white/55">
+                Latest audit: {latestHost} scored {analytics.latestScore}
+              </p>
+            )}
           </div>
           <div className="rounded-2xl border border-white/12 bg-black/25 px-4 py-3">
             <p className="text-[11px] uppercase tracking-[0.16em] text-white/45">
               North star status
             </p>
             <p className="mt-1 text-sm text-white/80">
-              {analytics.latestScore >= 70
+              {visibilityScore >= 70
                 ? 'Citation-ready baseline with targeted blockers'
                 : 'Citation readiness below competitive threshold'}
             </p>
@@ -344,7 +304,9 @@ export default function VisibilityIntelligencePage() {
           ) : (
             <div className="rounded-xl border border-white/12 bg-white/5 p-3 sm:col-span-3">
               <p className="text-sm text-white/75">
-                No blocker cluster detected yet. Run more audits for stable issue ranking.
+                {analytics.urlsAudited === 0
+                  ? NO_EVIDENCE
+                  : 'No failing or warning checks across your latest audits.'}
               </p>
             </div>
           )}
@@ -365,7 +327,8 @@ export default function VisibilityIntelligencePage() {
             Schema coverage: {Math.round(analytics.schemaInsights.coveragePct || 0)}%
           </span>
           <span className="rounded-full border border-white/15 px-3 py-1 text-white/75">
-            Cross-model average: {platformAverage}/100
+            Cross-model average:{' '}
+            {platformAverage === null ? 'not measured yet' : `${platformAverage}/100`}
           </span>
         </div>
       </section>
@@ -376,49 +339,80 @@ export default function VisibilityIntelligencePage() {
             <Wrench className="h-4 w-4" />
             <p className="text-xs uppercase tracking-[0.16em]">Fixes Applied</p>
           </div>
-          <p className="mt-2 text-3xl font-black text-white tabular-nums">{fixesApplied}</p>
+          <p className="mt-2 text-3xl font-black text-white tabular-nums">
+            {progress.fixesApplied === null ? '–' : formatCount(progress.fixesApplied)}
+          </p>
+          <p className="mt-1 text-xs text-white/55">Score Fix changes you approved or merged</p>
         </article>
         <article className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-soft p-4">
           <div className="flex items-center gap-2 ui-accent-text-soft">
             <Activity className="h-4 w-4" />
             <p className="text-xs uppercase tracking-[0.16em]">Audits Completed</p>
           </div>
-          <p className="mt-2 text-3xl font-black text-white tabular-nums">{auditsCompleted}</p>
+          <p className="mt-2 text-3xl font-black text-white tabular-nums">
+            {formatCount(analytics.totalAnalyses)}
+          </p>
+          <p className="mt-1 text-xs text-white/55">All time, across every page you audited</p>
         </article>
         <article className="rounded-2xl border ui-accent-border-subtle ui-accent-bg-soft p-4">
           <div className="flex items-center gap-2 ui-accent-text-soft">
             <Sparkles className="h-4 w-4" />
-            <p className="text-xs uppercase tracking-[0.16em]">Rescans Triggered</p>
+            <p className="text-xs uppercase tracking-[0.16em]">Re-audits</p>
           </div>
-          <p className="mt-2 text-3xl font-black text-white tabular-nums">{rescansTriggered}</p>
+          <p className="mt-2 text-3xl font-black text-white tabular-nums">
+            {formatCount(progress.repeatAudits)}
+          </p>
+          <p className="mt-1 text-xs text-white/55">Audits of a page you had audited before</p>
         </article>
       </section>
 
       <section className="rounded-3xl border border-white/12 bg-[linear-gradient(120deg,rgba(7,10,16,0.96),rgba(18,26,40,0.96))] p-6">
         <div className="flex items-center gap-2 text-white">
           <TrendingUp className="h-4 w-4 ui-accent-text" />
-          <h2 className="text-lg font-bold">Projected Impact</h2>
+          <h2 className="text-lg font-bold">Measured Impact</h2>
         </div>
         <div className="mt-4 grid gap-4 sm:grid-cols-2">
           <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
-            <p className="text-xs uppercase tracking-[0.14em] text-white/50">Discoverability</p>
-            <p className="mt-2 text-3xl font-black ui-accent-text">
-              {signedNumber(projectedDiscoverabilityGain)}%
+            <p className="text-xs uppercase tracking-[0.14em] text-white/50">
+              Score change on re-audited pages
             </p>
+            {progress.avgScoreChange === null ? (
+              <p className="mt-2 text-sm text-white/70">{NO_EVIDENCE}</p>
+            ) : (
+              <>
+                <p className="mt-2 text-3xl font-black ui-accent-text tabular-nums">
+                  {signedNumber(progress.avgScoreChange)} pts
+                </p>
+                <p className="mt-1 text-xs text-white/55">
+                  First vs latest audit on {formatCount(progress.pagesWithHistory)}{' '}
+                  {progress.pagesWithHistory === 1 ? 'page' : 'pages'}:{' '}
+                  {formatCount(progress.pagesImproved)} up, {formatCount(progress.pagesDeclined)}{' '}
+                  down.
+                </p>
+              </>
+            )}
           </div>
           <div className="rounded-2xl border border-white/12 bg-white/5 p-4">
-            <p className="text-xs uppercase tracking-[0.14em] text-white/50">
-              AI Citation Likelihood
-            </p>
-            <p className="mt-2 text-3xl font-black ui-accent-text">
-              {signedNumber(projectedCitationGain)}%
-            </p>
+            <p className="text-xs uppercase tracking-[0.14em] text-white/50">AI mention rate</p>
+            {hasMentionEvidence ? (
+              <>
+                <p className="mt-2 text-3xl font-black ui-accent-text tabular-nums">
+                  {citation.mentionRatePct}%
+                </p>
+                <p className="mt-1 text-xs text-white/55">
+                  Mentioned in {formatCount(citation.mentionsFoundTotal)} of{' '}
+                  {formatCount(citation.queriesTestedTotal)} AI answers tested in your latest
+                  audits.
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-sm text-white/70">{NO_EVIDENCE}</p>
+            )}
           </div>
         </div>
         <p className="mt-3 text-xs text-white/50">
-          Projection model is derived from visibility trend movement, public improvement benchmarks,
-          and active structural blockers. When evidence is unavailable, projections degrade
-          conservatively.
+          Both figures are measured from your own audit history. Nothing here is projected or
+          estimated.
         </p>
       </section>
 

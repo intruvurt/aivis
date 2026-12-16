@@ -1,9 +1,8 @@
-# NOT USED BY PRODUCTION (checked 2026-12-15): the live Railway service
-# (Lucent-Pictor_ioT) deploys from /railway.json plus dashboard settings, runs
-# one service with WORKER_ROLE=all, and health-checks /api/live. Railway has no
-# [services.*] tables, so the layout below was never deployed. Config as code is
-# deprecated and stops working on 2027-01-01. Kept only because
-# tools/check-production-contract.mjs reads it.
+# NOT USED BY PRODUCTION. Moved here from /railway.toml on 2026-12-16 so Railway
+# never reads it by name. Production is defined in /.railway/railway.ts (Railway
+# IaC): one API service with WORKER_ROLE=all, health check /api/live. Railway has
+# no [services.*] tables, so the layout below was never deployed. Kept only
+# because tools/check-production-contract.mjs reads its variable declarations.
 #
 # Railway multi-service config for AiVIS Cite Ledger.
 #

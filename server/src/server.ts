@@ -5185,19 +5185,41 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     );
     const lifetimeScans = Number(usageResult.rows[0]?.lifetime_scans || 0);
 
-    // All-time audit count (unfiltered by date range - for display)
-    const lifetimeAuditResult = await pool.query(
-      `SELECT COUNT(*)::int AS total FROM audits WHERE user_id = $1`,
+    // Audits completed (scored) that are still stored. The per-tier cleanup
+    // trims old rows, so this alone undercounts heavy users.
+    const storedAuditResult = await pool.query(
+      `SELECT COUNT(*)::int AS total FROM audits
+        WHERE user_id = $1 AND visibility_score IS NOT NULL`,
       [userId],
     );
-    const lifetimeAuditCount = Number(lifetimeAuditResult.rows[0]?.total || 0);
+    const storedAuditCount = Number(storedAuditResult.rows[0]?.total || 0);
 
-    // All-time scan count (unfiltered - for lifetime display)
+    // Scan requests metered in usage_daily. Only 90 days are kept, and audits
+    // billed to a workspace plan or served from cache are not metered here.
     const lifetimeScanResult = await pool.query(
       `SELECT COALESCE(SUM(requests), 0)::int AS total FROM usage_daily WHERE user_id = $1`,
       [userId],
     );
     const lifetimeScanCount = Number(lifetimeScanResult.rows[0]?.total || 0);
+
+    // Lifetime counter maintained by a trigger on audits (patch 073). It is
+    // never trimmed. Missing column (patch not applied yet) falls back to the
+    // stored rows.
+    let lifetimeCounter = 0;
+    try {
+      const counterResult = await pool.query(
+        `SELECT lifetime_audit_count FROM users WHERE id = $1`,
+        [userId],
+      );
+      lifetimeCounter = Number(counterResult.rows[0]?.lifetime_audit_count || 0);
+    } catch {
+      lifetimeCounter = 0;
+    }
+    const lifetimeAuditCount = Math.max(
+      lifetimeCounter,
+      storedAuditCount,
+      lifetimeScanCount,
+    );
 
     const historyResult = await pool.query(
       `SELECT
@@ -5220,6 +5242,7 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
          result->'nist_rmf_profile' AS nist_rmf_profile
        FROM audits
        WHERE user_id = $1
+         AND visibility_score IS NOT NULL
          AND ($2::int IS NULL OR created_at >= NOW() - ($2::int * INTERVAL '1 day'))
        ORDER BY created_at ASC`,
       [userId, days],
@@ -5360,6 +5383,9 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
     // Use ALL audits (not latest-per-url) so the trend reflects the real scan
     // history by day, not just the date each URL was last audited.
     const scoreHistory = audits.map((a) => ({
+      // Year-qualified day key. The display label below has no year, so two
+      // "Dec 16" from different years must not be merged by consumers.
+      iso_date: new Date(a.created_at).toISOString().slice(0, 10),
       date: new Date(a.created_at).toLocaleDateString("en-US", {
         month: "short",
         day: "numeric",
@@ -5407,12 +5433,15 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
         }
       }
     }
+    // null = no audit reported a score for this platform. Reporting 0 here
+    // made a missing platform look like a failing one and dragged the
+    // cross-model average down.
     const platformAverages = Object.fromEntries(
       Object.entries(platformTotals).map(([k, vals]) => [
         k,
         vals.length
           ? Math.round(vals.reduce((a, b) => a + b, 0) / vals.length)
-          : 0,
+          : null,
       ]),
     );
 
@@ -5963,6 +5992,10 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
       avg_cite_ledger_entries: avgOrZero(ledgerEntryCounts),
       avg_validated_findings: avgOrZero(findingCounts),
       total_rejected_claims: rejectedClaimsTotal,
+      // Denominator for mention_rate_pct, so a 0% rate with no queries tested
+      // is not shown as a measured 0%.
+      queries_tested_total: queriesTestedTotal,
+      mentions_found_total: mentionsFoundTotal,
       avg_derived_score: avgOrZero(derivedScores),
       avg_divergence_delta: avgOrZero(divergenceDeltas),
       off_page_dominant_pct:
@@ -6116,12 +6149,89 @@ app.get("/api/analytics", authRequired, async (req: Request, res: Response) => {
       .sort((a, b) => b.stddev - a.stddev)
       .slice(0, 10);
 
+    // ── Measured progress (all URLs, not the top-20 delta list) ─────────
+    // Pages with 2+ stored audits: first vs latest score.
+    let pagesWithHistory = 0;
+    let pagesImproved = 0;
+    let pagesDeclined = 0;
+    let deltaSum = 0;
+    for (const item of urlAggregates) {
+      if (item.audits < 2) continue;
+      const first = firstAuditPerUrl[item.canonicalKey];
+      const firstVal = first ? Number(first.visibility_score) : NaN;
+      const latestVal = Number(item.latestAudit.visibility_score);
+      if (!Number.isFinite(firstVal) || !Number.isFinite(latestVal)) continue;
+      pagesWithHistory += 1;
+      deltaSum += latestVal - firstVal;
+      if (latestVal > firstVal) pagesImproved += 1;
+      else if (latestVal < firstVal) pagesDeclined += 1;
+    }
+    // Raw means (display rounding is the client's job).
+    const avgScoreChange =
+      pagesWithHistory > 0 ? deltaSum / pagesWithHistory : null;
+
+    // Repeat audits: stored audits of a page that had been audited before.
+    const repeatAudits = Math.max(0, audits.length - urlAggregates.length);
+
+    // Change this week: for pages re-audited in the last 7 days, latest score
+    // minus the last score recorded before those 7 days.
+    const weekCutoff = Date.now() - 7 * 24 * 60 * 60 * 1000;
+    const lastBeforeWeek: Record<string, number> = {};
+    const latestInWeek: Record<string, number> = {};
+    for (const a of audits) {
+      const score = Number(a.visibility_score);
+      if (!Number.isFinite(score)) continue;
+      const key = toCanonicalUrlKey(a.url);
+      const ts = new Date(a.created_at).getTime();
+      // audits are ordered by created_at ASC, so the last write wins.
+      if (ts < weekCutoff) lastBeforeWeek[key] = score;
+      else latestInWeek[key] = score;
+    }
+    const weekDeltas = Object.keys(latestInWeek)
+      .filter((key) => key in lastBeforeWeek)
+      .map((key) => latestInWeek[key] - lastBeforeWeek[key]);
+    const weekScoreChange =
+      weekDeltas.length > 0
+        ? weekDeltas.reduce((sum, v) => sum + v, 0) / weekDeltas.length
+        : null;
+
+    // Fixes applied: Score Fix pull requests the user approved or merged.
+    let fixesApplied: number | null = null;
+    try {
+      const fixesResult = await pool.query(
+        `SELECT COUNT(*)::int AS n
+           FROM auto_score_fix_jobs
+          WHERE user_id = $1
+            AND (status = 'approved' OR github_pr_merged_at IS NOT NULL)`,
+        [userId],
+      );
+      fixesApplied = Number(fixesResult.rows[0]?.n || 0);
+    } catch (fixErr: any) {
+      console.warn("[/api/analytics] fixes applied query failed:", fixErr?.message);
+    }
+
+    const latestAuditUrl = latestPerUrlAudits.length
+      ? String(latestPerUrlAudits[latestPerUrlAudits.length - 1].url || "")
+      : null;
+
     return res.json({
       success: true,
       data: {
         summary: {
-          total_audits: lifetimeAuditCount || audits.length,
+          // Lifetime audits completed (see lifetimeAuditCount above).
+          total_audits: Math.max(lifetimeAuditCount, audits.length),
+          audits_stored: storedAuditCount,
+          audits_in_range: audits.length,
           total_scans: lifetimeScanCount || lifetimeScans || audits.length,
+          latest_url: latestAuditUrl,
+          pages_with_history: pagesWithHistory,
+          pages_improved: pagesImproved,
+          pages_declined: pagesDeclined,
+          avg_score_change: avgScoreChange,
+          week_score_change: weekScoreChange,
+          week_pages_compared: weekDeltas.length,
+          repeat_audits: repeatAudits,
+          fixes_applied: fixesApplied,
           scored_urls: latestPerUrlAudits.length,
           avg_score: avgScore,
           best_score: bestScore,

@@ -6955,6 +6955,75 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 072 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 073: users.lifetime_audit_count ──
+          // The per-tier cleanup trims old audit rows and usage_daily keeps only
+          // 90 days, so neither can say how many audits a user has completed in
+          // total. This counter goes up once per audit that reaches a score
+          // (insert with a score, or a pending row that later gets one) and is
+          // never trimmed. The backfill seeds it from the best lower bound we
+          // still have. A counter failure must never block an audit write.
+          try {
+            const inc073: string[] = [
+              `ALTER TABLE users ADD COLUMN IF NOT EXISTS lifetime_audit_count INTEGER NOT NULL DEFAULT 0`,
+              `CREATE OR REPLACE FUNCTION aivis_count_completed_audit() RETURNS trigger
+                 LANGUAGE plpgsql AS $$
+               BEGIN
+                 IF NEW.user_id IS NOT NULL
+                    AND NEW.visibility_score IS NOT NULL
+                    AND (TG_OP = 'INSERT' OR OLD.visibility_score IS NULL) THEN
+                   BEGIN
+                     UPDATE users
+                        SET lifetime_audit_count = lifetime_audit_count + 1
+                      WHERE id = NEW.user_id;
+                   EXCEPTION WHEN others THEN
+                     RAISE WARNING 'lifetime_audit_count update skipped: %', SQLERRM;
+                   END;
+                 END IF;
+                 RETURN NULL;
+               END
+               $$`,
+              `DROP TRIGGER IF EXISTS trg_audits_lifetime_count ON audits`,
+              `CREATE TRIGGER trg_audits_lifetime_count
+                 AFTER INSERT OR UPDATE OF visibility_score ON audits
+                 FOR EACH ROW EXECUTE FUNCTION aivis_count_completed_audit()`,
+              `UPDATE users u
+                  SET lifetime_audit_count = s.n
+                 FROM (
+                   SELECT user_id, MAX(n)::int AS n FROM (
+                     SELECT user_id, COUNT(*)::int AS n
+                       FROM audits
+                      WHERE user_id IS NOT NULL AND visibility_score IS NOT NULL
+                      GROUP BY user_id
+                     UNION ALL
+                     SELECT user_id, COALESCE(SUM(requests), 0)::int AS n
+                       FROM usage_daily
+                      GROUP BY user_id
+                   ) x
+                   GROUP BY user_id
+                 ) s
+                WHERE s.user_id = u.id
+                  AND s.n > u.lifetime_audit_count`,
+            ];
+            const inc073Hash = 'inc073:users_lifetime_audit_count';
+            if (await isPatchVersionApplied(client, inc073Hash)) {
+              console.log(`[DB] Incremental patch 073 skipped, already applied`);
+            } else {
+              let fail073 = 0;
+              for (const stmt of inc073) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 073 stmt failed: ${e?.message}`); fail073++; }
+              }
+              if (fail073 === 0) {
+                await recordPatchVersion(client, inc073Hash);
+                console.log(`[DB] Incremental patch 073 complete: ${inc073.length} statements applied`);
+              } else {
+                console.error(`[DB] Patch 073 NOT recorded: ${fail073} statement(s) failed — will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 073 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           try {
             await ensureProbeLabTables(client);
           } catch (error) {

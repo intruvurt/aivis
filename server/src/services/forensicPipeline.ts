@@ -16,6 +16,15 @@
  */
 
 import { getPool } from './postgresql.js';
+import { runPromptAttributionForScan } from './promptAttributionScan.js';
+import { SIGNAL_AI1 } from './aiProviders.js';
+import { openRouterChat } from '../lib/openRouterChat.js';
+
+/** Model call for attribution checks. Uses the existing OpenRouter chain; output is validated downstream. */
+const openRouterAttributionCall = async ({ model, system, prompt }: { model: string; system: string; prompt: string }): Promise<string> => {
+    const res = await openRouterChat({ model, system, prompt, temperature: 0, maxTokens: 400, timeoutMs: 30_000, title: 'AiVIS attribution check' });
+    return res.content;
+};
 import { computeEvidenceHash, computeLedgerHash, type CiteLedgerInsert } from '../lib/citeLedgerPipeline.js';
 
 // ── Event Type Map ────────────────────────────────────────────────────────────
@@ -273,6 +282,10 @@ class ForensicPipeline {
         await this._computeAndUpsertRegistry(scanId);
         // Detect gaps
         await this._detectGaps(scanId);
+        // Attribution checks for prompts bound to this scan's brand. Best-effort: never blocks completion.
+        void runPromptAttributionForScan(scanId, SIGNAL_AI1.model, openRouterAttributionCall)
+            .then((r) => { if (r.checked || r.failed) console.log(`[attribution] scan=${scanId} checked=${r.checked} failed=${r.failed}`); })
+            .catch((err) => console.warn('[attribution] scan check failed:', err instanceof Error ? err.message : err));
     }
 
     // ── Registry Computation ───────────────────────────────────────────────────

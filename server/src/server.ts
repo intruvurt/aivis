@@ -25901,8 +25901,8 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     // ── Graph RAG Telemetry ─────────────────────────────────────────────────
     await GraphRAGTelemetry.init();
 
-    // ── Agent Crew Orchestrator ─────────────────────────────────────────────
-    AgentCrewOrchestrator.start();
+    // Agent Crew Orchestrator is not started: it registers no agents and nothing
+    // enqueues to it. The live runtime is userAgentService (team worker, started below).
 
     // ── Perplexity Probe Queue Worker ────────────────────────────────────────
     if (redisAvailable && runQueueWorkers) {

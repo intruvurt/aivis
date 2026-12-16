@@ -13,12 +13,18 @@ import { assertScanIdsOwned, assertWorkspaceOwned, CrewEvidenceAccessError } fro
 import { buildCrewFindings, classifyObservation, resolveAttribution } from '../services/crewFindings.js';
 import { validateAgentDeploymentConfig } from '../services/userAgentService.js';
 import { agentBlueprints } from '../agents/blueprints.js';
+import type { PromptAttributionLink } from '@aivis/shared-types/types/brandAuthorityEvidence';
 
 const USER_A = '11111111-1111-4111-8111-111111111111';
 const SCAN_1 = '22222222-2222-4222-8222-222222222222';
 const SCAN_2 = '33333333-3333-4333-8333-333333333333';
 const WS = '44444444-4444-4444-8444-444444444444';
 const P1 = 'prompt-1';
+const TARGET = { scanQueryId: 'q-1', auditId: 'a-1', brandId: 'b-1', tenantId: USER_A };
+const link = (over: Partial<PromptAttributionLink> = {}): PromptAttributionLink => ({
+  scanQueryId: 'q-1', auditId: 'a-1', brandId: 'b-1', tenantId: USER_A,
+  attributionStatus: 'verified', evidenceHash: 'h1', ...over,
+});
 const obs = (over: Partial<Parameters<typeof classifyObservation>[0] & object> = {}) => ({
   promptId: P1,
   model: 'm1',
@@ -62,13 +68,9 @@ describe('crewFindings classification', () => {
     expect(buildCrewFindings(expected, rows)).toEqual(buildCrewFindings(expected, rows));
   });
 
-  it('does not infer misattribution from unlinked brand evidence', () => {
-    // Brand evidence without a prompt link must stay unresolved.
-    expect(resolveAttribution({ auditId: 'a1', engineStatus: { m1: 'misattributed' } }, { auditId: 'a1', promptId: P1, engine: 'm1' })).toBeNull();
-    // Different audit: never linked.
-    expect(resolveAttribution({ auditId: 'a2', linkedPromptIds: [P1], engineStatus: { m1: 'misattributed' } }, { auditId: 'a1', promptId: P1, engine: 'm1' })).toBeNull();
-    // Linked: explicit misattribution is honoured.
-    expect(resolveAttribution({ auditId: 'a1', linkedPromptIds: [P1], engineStatus: { m1: 'misattributed' } }, { auditId: 'a1', promptId: P1, engine: 'm1' })).toBe('misattributed');
+  it('does not infer misattribution from brand evidence with no prompt link (historical)', () => {
+    expect(resolveAttribution({ engineStatus: { m1: 'misattributed' } } as any, TARGET)).toBeNull();
+    expect(resolveAttribution({ promptAttributions: undefined }, TARGET)).toBeNull();
   });
 });
 
@@ -100,5 +102,50 @@ describe('tenant ownership', () => {
     await expect(
       validateAgentDeploymentConfig(agentBlueprints['competitor-monitor'], { targetUrls: ['https://example.com/'], scanIds: [SCAN_1] }, USER_A),
     ).rejects.toBeInstanceOf(CrewEvidenceAccessError);
+  });
+});
+
+describe('prompt-linked attribution acceptance', () => {
+  it('correct brand attribution -> not_misattributed', () => {
+    expect(resolveAttribution({ promptAttributions: [link()] }, TARGET)).toBe('not_misattributed');
+  });
+
+  it('incorrect brand attribution -> misattributed', () => {
+    expect(resolveAttribution({ promptAttributions: [link({ attributionStatus: 'misattributed' })] }, TARGET)).toBe('misattributed');
+  });
+
+  it('unresolved link stays unresolved, never misattributed', () => {
+    expect(resolveAttribution({ promptAttributions: [link({ attributionStatus: 'unresolved' })] }, TARGET)).toBeNull();
+  });
+
+  it('multiple brands in one response: each brand only sees its own link', () => {
+    const record = {
+      promptAttributions: [
+        link({ brandId: 'b-1', attributionStatus: 'verified' }),
+        link({ brandId: 'b-2', attributionStatus: 'misattributed' }),
+      ],
+    };
+    expect(resolveAttribution(record, TARGET)).toBe('not_misattributed');
+    expect(resolveAttribution(record, { ...TARGET, brandId: 'b-2' })).toBe('misattributed');
+    expect(resolveAttribution(record, { ...TARGET, brandId: 'b-3' })).toBeNull();
+  });
+
+  it('same prompt across different scans: a link applies only to its own scan query', () => {
+    const record = { promptAttributions: [link({ scanQueryId: 'q-scan1', attributionStatus: 'misattributed' })] };
+    expect(resolveAttribution(record, { ...TARGET, scanQueryId: 'q-scan1' })).toBe('misattributed');
+    expect(resolveAttribution(record, { ...TARGET, scanQueryId: 'q-scan2' })).toBeNull();
+  });
+
+  it('missing prompt relationship -> unresolved', () => {
+    expect(resolveAttribution({ promptAttributions: [link({ scanQueryId: 'other' })] }, TARGET)).toBeNull();
+  });
+
+  it('cross-tenant evidence reference never applies', () => {
+    expect(resolveAttribution({ promptAttributions: [link({ tenantId: 'other-tenant', attributionStatus: 'misattributed' })] }, TARGET)).toBeNull();
+  });
+
+  it('ambiguous duplicate links are unresolved', () => {
+    const record = { promptAttributions: [link({ attributionStatus: 'verified' }), link({ attributionStatus: 'misattributed', evidenceHash: 'h2' })] };
+    expect(resolveAttribution(record, TARGET)).toBeNull();
   });
 });

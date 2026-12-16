@@ -35,7 +35,15 @@ export default defineRailway(() => {
     replicas: { "us-east4-eqdc4a": 1 },
     networking: { privateNetworkEndpoint: "python-citation-service" },
   });
-  const AiVISCiteLedger = group("AiVIS Cite Ledger", [LucentPictor_ioT, PostgresWVe9, PythonCitationService, Redis, S33S_store]);
+  // Nightly pg_dump to the S33S_store bucket (see ops/backup-cron/README.md).
+  // Variables are unmanaged here; they are Railway reference variables set on the service.
+  const DbBackupCron = service("db-backup-cron", {
+    source: github("intruvurt/aivis", { branch: "main", checkSuites: false }),
+    build: { builder: "DOCKERFILE", dockerfilePath: "ops/backup-cron/Dockerfile", watchPatterns: ["ops/backup-cron/**"] },
+    replicas: { "us-east4-eqdc4a": 1 },
+    deploy: { cronSchedule: "15 7 * * *", restartPolicyType: "NEVER" },
+  });
+  const AiVISCiteLedger = group("AiVIS Cite Ledger", [LucentPictor_ioT, PostgresWVe9, PythonCitationService, Redis, S33S_store, DbBackupCron]);
 
   return project("earnest-upliftment", {
     variables: { managed: false },

@@ -2661,6 +2661,8 @@ export interface EvidenceQualification {
 /**
  * Confidence of an individual result match.
  * exact=3pts, high=2pts, partial=1pt, ambiguous=0, false_positive=-1, false_negative=-2
+ * true_negative = the answer/results did not name the entity and nothing
+ * claimed they did (a clean miss, not a false positive).
  */
 export type MatchConfidence =
   | 'exact'
@@ -2668,7 +2670,8 @@ export type MatchConfidence =
   | 'partial'
   | 'ambiguous'
   | 'false_positive'
-  | 'false_negative';
+  | 'false_negative'
+  | 'true_negative';
 
 export interface QueryEvidence {
   /** The query that was tested */

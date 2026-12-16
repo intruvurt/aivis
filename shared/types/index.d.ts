@@ -1939,7 +1939,7 @@ export interface EvidenceQualification {
  * Confidence of an individual result match.
  * exact=3pts, high=2pts, partial=1pt, ambiguous=0, false_positive=-1, false_negative=-2
  */
-export type MatchConfidence = 'exact' | 'high' | 'partial' | 'ambiguous' | 'false_positive' | 'false_negative';
+export type MatchConfidence = 'exact' | 'high' | 'partial' | 'ambiguous' | 'false_positive' | 'false_negative' | 'true_negative';
 export interface QueryEvidence {
     /** The query that was tested */
     query: string;

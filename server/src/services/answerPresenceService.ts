@@ -47,6 +47,12 @@ const PRODUCT_CATEGORY_MAP: Array<[RegExp, string]> = [
   [/\b(ai mention|brand mention.*ai|llm mention|mentioned (in|by) (ai|chatgpt|perplexity|claude|gemini)|cited (by|in) ai)/i, 'AI citation monitor'],
   [/\b(prompt visibility|llm citation|generative.*citation|citation.*generative|ai.*audit.*cit|cit.*audit.*ai)/i, 'AI citation audit tool'],
   [/\b(ai search.*monitor|brand.*ai.*track|track.*ai.*mention|ai.*discoverability|llm.*visibility|gpt.*visibility)/i, 'AI citation monitor'],
+  // ── Product launch / discovery directories ──
+  // Launch directories (peerpush, Product Hunt style) list products from every
+  // category. Counting the listings made peerpush.com a "project management
+  // tool" / "devops platform" (15 Dec 2026 audit); see the directory pass in
+  // extractProductTopics.
+  [/\b(product launch(es)?|launch (your|a|new) (product|startup|saas|tool)|launch(ed|es)? (today|this week|this month)|launch day|launch platform|launch directory|top launches|featured launch(es)?|upvot(e|es|ed|ing)|indie (makers?|hackers?)|for makers|product hunt|startup directory|product directory|tool directory|saas directory|submit (your )?(product|startup|tool|saas)|list your (product|startup|tool|saas)|discover new (products|tools|startups))/i, 'product launch directory'],
   // ── Media / entertainment / publisher (placed high so media pages don't match marketing patterns) ──
   [/\b(tv show|streaming|episodes?|seasons?|watch now|on air|broadcast network|cable channel|music video|entertainment news|celebrity|reality show)\b/i, 'media entertainment'],
   // ── LLM / prompt engineering tools ──
@@ -351,6 +357,10 @@ const ADVERTISING_SUBORDINATE_CATEGORIES = new Set([
   'digital marketing platform',
 ]);
 
+const DIRECTORY_CATEGORIES = new Set(['product launch directory']);
+/** Directory hits needed before listing categories are treated as noise. */
+const DIRECTORY_MIN_HITS = 3;
+
 export function extractProductTopics(bodyText: string): string[] {
   const hits = new Map<string, number>();
   for (const [re, label] of PRODUCT_CATEGORY_MAP) {
@@ -388,7 +398,21 @@ export function extractProductTopics(bodyText: string): string[] {
     )
     : afterAiSuppress;
 
-  return suppressed
+  // Dominance pass 3: a launch/discovery directory lists products from every
+  // category, so the listings' categories are not the site's own. Once the
+  // page clearly reads as a directory, it leads and listing categories only
+  // survive when they far outweigh the directory signals.
+  const topDirectoryHits = suppressed.find(([label]) => DIRECTORY_CATEGORIES.has(label))?.[1] ?? 0;
+  const ranked = topDirectoryHits >= DIRECTORY_MIN_HITS
+    ? [
+      ...suppressed.filter(([label]) => DIRECTORY_CATEGORIES.has(label)),
+      ...suppressed.filter(([label, count]) =>
+        !DIRECTORY_CATEGORIES.has(label) && count > topDirectoryHits * 2,
+      ),
+    ]
+    : suppressed;
+
+  return ranked
     .slice(0, 3)
     .map(([label]) => label);
 }
@@ -2065,7 +2089,12 @@ async function testOneQuery(
         search_identifier: `ai_simulation:${probe.tier}`,
         presence_layer: 'model' as const,
         mentioned: finalMentioned,
-        match_confidence: finalMentioned ? verifyConfidence : 'false_positive',
+        // A non-mention is a true negative. It is only a false positive when
+        // the probe reported a mention that verification then rejected.
+        match_confidence: finalMentioned
+          ? verifyConfidence
+          : !aiRetrievalSucceeded ? undefined
+            : probe.mentioned ? 'false_positive' : 'true_negative',
         match_method: verifyMethod,
         ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
         citation_strength: finalMentioned ? citationStrength : 0,
@@ -2193,7 +2222,7 @@ async function testOneQuery(
       source: 'web_search_presence',
       search_identifier: 'web_search_presence',
       presence_layer: presenceLayer as 'web_own' | 'thirdparty' | 'web',
-      match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'false_positive' : undefined),
+      match_confidence: mentioned ? bestConfidence : (results.length > 0 ? 'true_negative' : undefined),
       match_method: 'fuzzy' as const,
       mentioned,
       ...(position !== undefined ? { position } : {}),
@@ -2484,6 +2513,10 @@ const SCHEMA_BASE = { present: 75, absent: 55 } as const;
 /** Confidence-point weights for match_confidence values. */
 const CONF_PTS: Record<string, number> = {
   exact: 3, high: 2, partial: 1, ambiguous: 0, false_positive: -1, false_negative: -2,
+  // Same weight non-mentions had when they were labelled false_positive, so
+  // the relabel does not move any score. Whether a clean miss should cost a
+  // point at all is a separate scoring decision.
+  true_negative: -1,
 };
 
 /** Intent-family sort priority — higher = probed first. */
@@ -2817,7 +2850,7 @@ function buildFinalAnswerPresenceResult(
   const modelEvidence = evidence.filter((e) => e.source === 'ai_simulation');
 
   const layerPoints = (evArr: QueryEvidence[]) =>
-    evArr.reduce((sum, e) => sum + (CONF_PTS[e.match_confidence ?? (e.mentioned ? 'high' : 'false_positive')] ?? 0), 0);
+    evArr.reduce((sum, e) => sum + (CONF_PTS[e.match_confidence ?? (e.mentioned ? 'high' : 'true_negative')] ?? 0), 0);
 
   const webMax = webOwnEvidence.length * 3;
   const web_presence_score = webMax > 0

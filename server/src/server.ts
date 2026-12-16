@@ -157,6 +157,7 @@ import {
   toPublicBrandAuthorityEvidence,
 } from "./utils/publicAuditSerialization.js";
 import { clearSessionCookie, getRefreshCookieToken, getRequestAuthToken, setSessionCookie } from "./lib/authSession.js";
+import { isWithinRefreshReuseGrace, resolveRefreshReuseGraceMs } from "./lib/refreshReuse.js";
 import { getRedis } from "./infra/redis.js";
 import { assessCitationStrength } from "./services/citationStrength.js";
 import {
@@ -4917,18 +4918,51 @@ async function releaseRefreshLock(lockKey: string): Promise<void> {
   refreshFallbackLocks.delete(lockKey);
 }
 
-async function markRefreshTokenUsed(jti: string, ttlSeconds: number): Promise<boolean> {
+// Several tabs of the same browser share one refresh cookie. When two of them
+// refresh at nearly the same moment, the slower request still carries the
+// cookie the faster one just rotated. That is a race, not a stolen token: the
+// browser already holds the new cookie. Within this window a reused token is
+// answered with 409 REFRESH_SUPERSEDED and the cookies are left alone, so the
+// tab can simply retry. Outside the window reuse is still treated as replay.
+const REFRESH_REUSE_GRACE_MS = resolveRefreshReuseGraceMs(process.env.REFRESH_REUSE_GRACE_MS);
+const refreshFallbackJtiUsedAt = new Map<string, number>();
+
+type RefreshTokenMarkResult =
+  | { ok: true }
+  | { ok: false; usedAtMs: number };
+
+async function markRefreshTokenUsed(jti: string, ttlSeconds: number): Promise<RefreshTokenMarkResult> {
   const ttl = Math.max(60, ttlSeconds);
+  const now = nowMs();
   const redis = getRedis();
   if (redis) {
-    const ok = await redis.set(`auth:refresh:used:${jti}`, "1", "EX", ttl, "NX");
-    return ok === "OK";
+    const key = `auth:refresh:used:${jti}`;
+    const ok = await redis.set(key, String(now), "EX", ttl, "NX");
+    if (ok === "OK") return { ok: true };
+    // Old markers stored "1"; treat those as used long ago (no grace).
+    const usedAtMs = Number(await redis.get(key).catch(() => null)) || 0;
+    return { ok: false, usedAtMs: usedAtMs > 1 ? usedAtMs : 0 };
   }
-  const now = nowMs();
   pruneFallbackMap(refreshFallbackJtiUsed, now);
-  if ((refreshFallbackJtiUsed.get(jti) || 0) > now) return false;
+  for (const k of refreshFallbackJtiUsedAt.keys()) {
+    if (!refreshFallbackJtiUsed.has(k)) refreshFallbackJtiUsedAt.delete(k);
+  }
+  if ((refreshFallbackJtiUsed.get(jti) || 0) > now) {
+    return { ok: false, usedAtMs: refreshFallbackJtiUsedAt.get(jti) || 0 };
+  }
   refreshFallbackJtiUsed.set(jti, now + ttl * 1000);
-  return true;
+  refreshFallbackJtiUsedAt.set(jti, now);
+  return { ok: true };
+}
+
+async function unmarkRefreshTokenUsed(jti: string): Promise<void> {
+  const redis = getRedis();
+  if (redis) {
+    await redis.del(`auth:refresh:used:${jti}`).catch(() => undefined);
+    return;
+  }
+  refreshFallbackJtiUsed.delete(jti);
+  refreshFallbackJtiUsedAt.delete(jti);
 }
 
 async function enforceRefreshUserSessionRateLimit(sessionKey: string): Promise<{ ok: true } | { ok: false; retryAfterSec: number; code: string }> {
@@ -5001,6 +5035,8 @@ async function applySoftIpRefreshThrottle(req: Request, res: Response): Promise<
 
 app.post("/api/user/refresh", async (req: Request, res: Response) => {
   let lockKey = "";
+  let rotatedJti = "";
+  let rotationCommitted = false;
   try {
     // Session refresh responses must never be cached at any layer.
     res.setHeader("Cache-Control", "no-store, no-cache, must-revalidate");
@@ -5019,7 +5055,14 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
       return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
     }
 
-    const decodedRefresh = verifyRefreshToken(refreshToken);
+    let decodedRefresh: ReturnType<typeof verifyRefreshToken>;
+    try {
+      decodedRefresh = verifyRefreshToken(refreshToken);
+    } catch {
+      // Expired, tampered or malformed refresh token: the session is over.
+      clearSessionCookie(res);
+      return res.status(401).json({ success: false, authenticated: false, token: null, user: null, code: "REFRESH_INVALID" });
+    }
 
     // If we do have a valid access token, require identity parity with refresh token.
     // Expired/invalid access tokens should not block refresh rotation.
@@ -5042,6 +5085,9 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
     lockKey = `auth:refresh:lock:${sessionFingerprint}`;
     const lockAcquired = await acquireRefreshLock(lockKey, 10_000);
     if (!lockAcquired) {
+      // Another tab is rotating this exact token right now. Tell the caller to
+      // retry in a moment; by then its browser holds the rotated cookie.
+      res.setHeader("Retry-After", "1");
       return res.status(429).json({
         success: false,
         authenticated: true,
@@ -5073,7 +5119,18 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
       ? Math.max(60, Math.floor(refreshExp - nowMs() / 1000))
       : 30 * 24 * 60 * 60;
     const marked = await markRefreshTokenUsed(decodedRefresh.jti, refreshTtlSec);
-    if (!marked) {
+    if (!marked.ok && isWithinRefreshReuseGrace(marked.usedAtMs, nowMs(), REFRESH_REUSE_GRACE_MS)) {
+      res.setHeader("Retry-After", "1");
+      return res.status(409).json({
+        success: false,
+        authenticated: true,
+        token: null,
+        user: null,
+        error: "Session was refreshed by another tab",
+        code: "REFRESH_SUPERSEDED",
+      });
+    }
+    if (!marked.ok) {
       clearSessionCookie(res);
       return res.status(401).json({
         success: false,
@@ -5084,6 +5141,8 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
         code: "REFRESH_REPLAY_BLOCKED",
       });
     }
+
+    rotatedJti = decodedRefresh.jti;
 
     const user = await getUserById(decodedRefresh.userId);
     if (!user) {
@@ -5107,6 +5166,7 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
       tier: (effectiveTier || "observer") as string,
     });
     setSessionCookie(res, nextToken);
+    rotationCommitted = true;
 
     return res.json({
       success: true,
@@ -5153,9 +5213,26 @@ app.post("/api/user/refresh", async (req: Request, res: Response) => {
       },
     });
   } catch (err: any) {
-    console.error("[/api/user/refresh]", err.message);
-    clearSessionCookie(res);
-    return res.status(401).json({ success: false, authenticated: false, token: null, user: null });
+    // Token problems are handled above. Anything that lands here is a server
+    // side failure (database, Redis, signing), so keep the session cookies and
+    // let the client try again instead of signing the user out.
+    console.error("[/api/user/refresh]", err?.message);
+    // The old token was marked used but no new cookie went out. Release it,
+    // or the client's retry would look like a replay and end the session.
+    if (rotatedJti && !rotationCommitted) {
+      await unmarkRefreshTokenUsed(rotatedJti);
+    }
+    if (!res.headersSent) {
+      res.setHeader("Retry-After", "5");
+      return res.status(503).json({
+        success: false,
+        authenticated: true,
+        token: null,
+        user: null,
+        error: "Session refresh temporarily unavailable",
+        code: "REFRESH_UNAVAILABLE",
+      });
+    }
   } finally {
     if (lockKey) {
       await releaseRefreshLock(lockKey);

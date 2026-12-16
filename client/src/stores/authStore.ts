@@ -3,6 +3,17 @@ import { create } from 'zustand';
 import config from '../config.js';
 import { buildBearerHeader, normalizeAuthToken } from '../utils/authToken.js';
 import { secureRandomToken } from '../lib/secureRandom.js';
+import {
+  REFRESH_RESULT_KEY,
+  clearSharedRefreshResult,
+  delay,
+  hasWebLocks,
+  parseSharedRefreshResult,
+  readSharedRefreshResult,
+  runWithWebLock,
+  shouldAdoptPeerResult,
+  writeSharedRefreshResult,
+} from './authRefreshCoordinator.js';
 
 /**
  * Per-account client state must not survive a logout: the next account in the
@@ -429,6 +440,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   logout: () => {
     writePersistedToken(null);
+    clearSharedRefreshResult();
     writeRefreshHint(false);
     refreshBlockedAfter401 = false;
     refreshBlockedAfter401Until = 0;
@@ -496,146 +508,155 @@ export const useAuthStore = create<AuthState>((set, get) => ({
       return false;
     }
 
-    refreshUserInFlight = (async () => {
-      let lockOwned = false;
-      try {
-        lockOwned = tryAcquireCrossTabRefreshLock();
-        if (!lockOwned) {
-          await waitForPeerRefreshCompletion();
-          const snapshot = get();
-          if (snapshot.user || snapshot.token) {
-            set({
-              isHydrated: true,
-              isAuthenticated: true,
-            });
-            return true;
-          }
-          lockOwned = tryAcquireCrossTabRefreshLock();
-          if (!lockOwned) {
-            set({
-              isHydrated: true,
-              isAuthenticated: !!snapshot.user || !!snapshot.token,
-            });
-            return false;
-          }
-        }
+    const tokenAtStart = snapshot.token;
 
+    // Take a peer tab's fresh result if there is one, so this tab does not
+    // rotate the shared refresh cookie a second time.
+    const adoptPeerResult = (): boolean => {
+      const peer = readSharedRefreshResult();
+      if (!shouldAdoptPeerResult(peer, tokenAtStart, nowMs())) return false;
+      const peerUser = normalizeAuthUser(peer.user);
+      const current = get();
+      if (current.user && current.user.id !== peer.userId) return false;
+      writePersistedToken(peer.token);
+      writeRefreshHint(true);
+      set({
+        user: peerUser ?? current.user,
+        token: peer.token,
+        isAuthenticated: true,
+        isHydrated: true,
+      });
+      refreshBlockedAfter401 = false;
+      refreshBlockedAfter401Until = 0;
+      lastRefreshFailureAt = 0;
+      return true;
+    };
+
+    const keepSessionAfterTransientFailure = (): false => {
+      const current = get();
+      set({
+        isHydrated: true,
+        isAuthenticated: !!current.user || !!current.token,
+      });
+      lastRefreshFailureAt = nowMs();
+      return false;
+    };
+
+    const performRefresh = async (): Promise<boolean> => {
+      if (adoptPeerResult()) return true;
+
+      // Up to 3 attempts: a 409 (another tab rotated the cookie first) or a
+      // lock-contention 429 is resolved by retrying with the new cookie.
+      for (let attempt = 0; attempt < 3; attempt += 1) {
         const currentToken = get().token;
         const headers: Record<string, string> = {};
         if (currentToken) headers['Authorization'] = `Bearer ${currentToken}`;
 
+        // Do not fall back to the current site origin for refresh.
+        // In production split-domain deployments (aivis.biz + api.aivis.biz),
+        // same-origin fallback can hit static hosting (/api/* => 405/HTML)
+        // and create duplicate auth failures/noise loops.
         const response = await fetchWithTimeout(`${config.API_URL}/api/user/refresh`, {
           method: 'POST',
           headers,
           credentials: 'include',
         });
 
-        // Do not fall back to the current site origin for refresh.
-        // In production split-domain deployments (aivis.biz + api.aivis.biz),
-        // same-origin fallback can hit static hosting (/api/* => 405/HTML)
-        // and create duplicate auth failures/noise loops.
+        if (response.ok) {
+          const data = await response.json().catch(() => null);
+          const nextUser = normalizeAuthUser(data?.user ?? data?.data?.user ?? null);
+          const nextToken =
+            normalizeAuthToken(data?.token ?? data?.data?.token ?? null) ?? currentToken;
 
-        if (!response.ok) {
-          if (response.status === 401) {
-            writePersistedToken(null);
-            writeRefreshHint(false);
-            refreshBlockedAfter401 = true;
-            refreshBlockedAfter401Until = nowMs() + REFRESH_401_BLOCK_MS;
-            clearRefreshRateLimit();
-            set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
-            lastRefreshFailureAt = nowMs();
-            // Redirect to login so the user sees a clear "please sign in again"
-            // state instead of a frozen dashboard with broken API calls.
-            // Use window.location (not router) because the auth store
-            // doesn't have access to the React Router context.
-            // Guard against redirect loops: only redirect if we're not
-            // already on the login page.
-            if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
-              const returnTo = encodeURIComponent(
-                window.location.pathname + window.location.search
-              );
-              window.location.href = `/login?returnTo=${returnTo}`;
-            }
-            return false;
+          if (!data?.success || !nextUser) {
+            // A 2xx without a usable user is a server fault, not a sign-out.
+            return keepSessionAfterTransientFailure();
           }
 
-          if (response.status === 429) {
-            const retryAfterMs = parseRetryAfterMs(response.headers.get('Retry-After'));
-            setRefreshRateLimitedFor(retryAfterMs);
-            const snapshot = get();
-            set({
-              isHydrated: true,
-              isAuthenticated: !!snapshot.user || !!snapshot.token,
-            });
-            lastRefreshFailureAt = nowMs();
-            return false;
-          }
-
-          if (response.status === 403) {
-            const snapshot = get();
-            set({
-              isHydrated: true,
-              isAuthenticated: !!snapshot.user || !!snapshot.token,
-            });
-            lastRefreshFailureAt = nowMs();
-            return false;
-          }
-
-          const snapshot = get();
+          writePersistedToken(nextToken);
           set({
-            isHydrated: true,
-            isAuthenticated: !!snapshot.user || !!snapshot.token,
-          });
-          lastRefreshFailureAt = nowMs();
-          return false;
-        }
-
-        const data = await response.json().catch(() => null);
-        if (!data?.success || !data?.user) {
-          writePersistedToken(null);
-          set({
-            user: null,
-            token: null,
-            isAuthenticated: false,
+            user: nextUser,
+            token: nextToken,
+            isAuthenticated: true,
             isHydrated: true,
           });
-          lastRefreshFailureAt = nowMs();
-          return false;
-        }
-
-        const nextUser = normalizeAuthUser(data?.user ?? data?.data?.user ?? null);
-        const nextToken =
-          normalizeAuthToken(data?.token ?? data?.data?.token ?? null) ?? currentToken;
-
-        writePersistedToken(nextToken);
-
-        set({
-          user: nextUser,
-          token: nextToken,
-          isAuthenticated: !!nextUser || !!nextToken,
-          isHydrated: true,
-        });
-
-        if (nextUser || nextToken) {
           writeRefreshHint(true);
           refreshBlockedAfter401 = false;
           refreshBlockedAfter401Until = 0;
           clearRefreshRateLimit();
+          lastRefreshFailureAt = 0;
+          if (nextToken) {
+            writeSharedRefreshResult({ at: nowMs(), token: nextToken, userId: nextUser.id, user: nextUser });
+          }
+          return true;
         }
 
-        lastRefreshFailureAt = 0;
+        const body = (await response.json().catch(() => null)) as { code?: string } | null;
+        const code = String(body?.code || '');
 
-        return !!nextUser || !!nextToken;
+        if (response.status === 401) {
+          writePersistedToken(null);
+          writeRefreshHint(false);
+          clearSharedRefreshResult();
+          refreshBlockedAfter401 = true;
+          refreshBlockedAfter401Until = nowMs() + REFRESH_401_BLOCK_MS;
+          clearRefreshRateLimit();
+          set({ user: null, token: null, isAuthenticated: false, isHydrated: true });
+          lastRefreshFailureAt = nowMs();
+          // Redirect to login so the user sees a clear "please sign in again"
+          // state instead of a frozen dashboard with broken API calls.
+          // Use window.location (not router) because the auth store
+          // doesn't have access to the React Router context.
+          // Guard against redirect loops: only redirect if we're not
+          // already on the login page.
+          if (typeof window !== 'undefined' && !window.location.pathname.startsWith('/login')) {
+            const returnTo = encodeURIComponent(window.location.pathname + window.location.search);
+            window.location.href = `/login?returnTo=${returnTo}`;
+          }
+          return false;
+        }
+
+        const isRace =
+          (response.status === 409 && code === 'REFRESH_SUPERSEDED') ||
+          (response.status === 429 && code === 'REFRESH_LOCKED');
+        if (isRace && attempt < 2) {
+          // Another tab rotated (or is rotating) the cookie. Its result is
+          // usually already shared; otherwise retry with the new cookie.
+          await delay(Math.min(2000, parseRetryAfterMs(response.headers.get('Retry-After'))) + attempt * 250);
+          if (adoptPeerResult()) return true;
+          continue;
+        }
+
+        if (response.status === 429 && !isRace) {
+          setRefreshRateLimitedFor(parseRetryAfterMs(response.headers.get('Retry-After')));
+        }
+        return keepSessionAfterTransientFailure();
+      }
+      return keepSessionAfterTransientFailure();
+    };
+
+    refreshUserInFlight = (async () => {
+      try {
+        if (hasWebLocks()) {
+          return await runWithWebLock(performRefresh);
+        }
+
+        // Fallback for browsers without the Web Locks API.
+        let lockOwned = false;
+        try {
+          lockOwned = tryAcquireCrossTabRefreshLock();
+          if (!lockOwned) {
+            await waitForPeerRefreshCompletion();
+            if (adoptPeerResult()) return true;
+            lockOwned = tryAcquireCrossTabRefreshLock();
+          }
+          return await performRefresh();
+        } finally {
+          if (lockOwned) releaseCrossTabRefreshLock();
+        }
       } catch {
-        const snapshot = get();
-        set({
-          isHydrated: true,
-          isAuthenticated: !!snapshot.user || !!snapshot.token,
-        });
-        lastRefreshFailureAt = nowMs();
-        return false;
+        return keepSessionAfterTransientFailure();
       } finally {
-        if (lockOwned) releaseCrossTabRefreshLock();
         refreshUserInFlight = null;
       }
     })();
@@ -682,3 +703,16 @@ export default useAuthStore;
 export const selectUser = (s: AuthState) => s.user;
 export const selectIsAuthed = (s: AuthState) => s.isAuthenticated;
 export const selectLogout = (s: AuthState) => s.logout;
+
+// When another tab refreshes the session, pick up its new access token here
+// too, so this tab does not hit 401 and rotate the refresh cookie again.
+if (typeof window !== 'undefined') {
+  window.addEventListener('storage', (event: StorageEvent) => {
+    if (event.key !== REFRESH_RESULT_KEY || !event.newValue) return;
+    const peer = parseSharedRefreshResult(event.newValue);
+    if (!peer) return;
+    const current = useAuthStore.getState();
+    if (!current.user || current.user.id !== peer.userId || current.token === peer.token) return;
+    useAuthStore.setState({ token: peer.token, isAuthenticated: true });
+  });
+}

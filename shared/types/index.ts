@@ -3864,6 +3864,8 @@ export interface AuthorityCheckResponse {
     backlink_count: number;
     content_breakdown: Record<ContentNature, number>;
     items: AuthorityCitationItem[];
+    /** The platform's own search failed this run; results, if any, came from fallback web search. */
+    search_incomplete?: boolean;
   }>;
   overall: {
     authority_index: number;
@@ -4397,6 +4399,8 @@ export interface BrandMentionScanResponse {
   brand: string;
   domain: string;
   sources_checked: string[];
+  /** Sources that could not be searched; each message is safe to show users. */
+  sources_failed?: Array<{ source: string; message: string }>;
   mentions: BrandMentionRow[];
   scanned_at: string;
   persisted: number;

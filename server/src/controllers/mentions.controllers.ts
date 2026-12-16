@@ -155,6 +155,7 @@ export async function runMentionScan(req: Request, res: Response) {
       brand: result.brand,
       domain: result.domain,
       sources_checked: result.sources_checked,
+      sources_failed: result.sources_failed,
       mentions: result.mentions,
       query_blocks: queryBlocks,
       entity_aliases: result.entity_aliases,

@@ -656,6 +656,19 @@ export default function BrandIntegrityPage() {
         {/* Results */}
         {scanResult && (
           <div ref={resultsRef} className="mb-10">
+            {scanResult.sources_failed && scanResult.sources_failed.length > 0 && (
+              <div
+                role="status"
+                className="mb-6 p-4 rounded-xl border border-amber-500/30 bg-amber-500/10 text-amber-200 text-sm space-y-1"
+              >
+                {scanResult.sources_failed.map((f) => (
+                  <p key={f.source} className="flex items-center gap-2">
+                    <AlertTriangle className="w-4 h-4 flex-shrink-0" />
+                    {f.message}
+                  </p>
+                ))}
+              </div>
+            )}
             {/* Summary stats */}
             <div className="grid grid-cols-2 lg:grid-cols-4 gap-4 mb-6">
               <div className="rounded-xl border border-slate-700 bg-slate-900 p-4">

@@ -1,9 +1,10 @@
 // server/src/services/platformDirectSearch.ts
 // Direct free-API integrations for platforms that expose public JSON endpoints.
-// No API keys required. Used by authority check to bypass DDG/Bing scraping
+// No API keys required, except Reddit (see redditSearchClient). Used by authority check to bypass DDG/Bing scraping
 // for Reddit, Hacker News, GitHub, Stack Overflow, Wikipedia, Medium, and Product Hunt.
 
 import type { AuthorityPlatform } from '@aivis/shared-types';
+import { searchRedditPosts } from './redditSearchClient.js';
 
 export type PlatformRow = { title: string; snippet: string; href: string };
 
@@ -55,36 +56,18 @@ function truncate(text: string, max: number): string {
   return text.slice(0, max - 1) + '…';
 }
 
-// ── Reddit: /search.json (public, no key) ───────────────────────────────
-
-interface RedditSearchResponse {
-  data?: {
-    children?: Array<{
-      data: {
-        title: string;
-        selftext?: string;
-        permalink: string;
-        subreddit_name_prefixed?: string;
-        score?: number;
-        num_comments?: number;
-      };
-    }>;
-  };
-}
+// ── Reddit: OAuth API via redditSearchClient ─────────────────────────────
+// Throws RedditSearchError when Reddit could not be searched, so callers can
+// tell "not searched" apart from "no results".
 
 async function searchReddit(query: string, limit = 12): Promise<PlatformRow[]> {
-  const url = `https://www.reddit.com/search.json?q=${encodeURIComponent(query)}&sort=relevance&limit=${limit}&type=link`;
-  const data = await fetchJson<RedditSearchResponse>(url);
-  if (!data?.data?.children) return [];
-  return data.data.children.map((child) => {
-    const d = child.data;
-    const snippet = truncate(
-      [d.subreddit_name_prefixed, d.selftext?.replace(/\s+/g, ' ')].filter(Boolean).join(' - '),
-      300,
-    );
+  const posts = await searchRedditPosts(query, { sort: 'relevance', time: 'all', limit });
+  return posts.map((d) => {
+    const sub = d.subreddit ? `r/${d.subreddit}` : '';
+    const snippet = truncate([sub, d.selftext.replace(/\s+/g, ' ')].filter(Boolean).join(' - '), 300);
     return {
       title: d.title,
-      snippet: snippet || d.subreddit_name_prefixed || '',
+      snippet: snippet || sub,
       href: `https://www.reddit.com${d.permalink}`,
     };
   });

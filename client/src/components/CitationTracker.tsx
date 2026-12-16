@@ -1419,6 +1419,12 @@ export default function CitationTracker({
                       Backlinks {platform.backlink_count}
                     </span>
                   </div>
+                  {platform.search_incomplete && (
+                    <p role="status" className="mb-2 text-xs text-amber-200">
+                      This source could not be searched directly this time, so results may be
+                      incomplete.
+                    </p>
+                  )}
                   <div className="space-y-2">
                     {platform.items.slice(0, 5).map((item, index) => (
                       <div
@@ -1695,6 +1701,17 @@ export default function CitationTracker({
                       </div>
                     )}
                   </div>
+                )}
+
+                {mentionResult.sources_failed && mentionResult.sources_failed.length > 0 && (
+                  <p
+                    role="status"
+                    className="rounded-xl border border-amber-400/30 bg-amber-400/10 p-3 text-xs text-amber-200"
+                  >
+                    {mentionResult.sources_failed.length === 1
+                      ? 'One source could not be searched this time, so some mentions may be missing. Try again in a few minutes.'
+                      : `${mentionResult.sources_failed.length} sources could not be searched this time, so some mentions may be missing. Try again in a few minutes.`}
+                  </p>
                 )}
 
                 {/* Source breakdown cards */}

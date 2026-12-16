@@ -47,7 +47,7 @@ Compress-Archive -Path manifest.json,popup.html,popup.js,icon16.png,icon32.png,i
   - Optional hosts (`https://*/*`, localhost): only requested when the user sets a different API base (self-hosted or local dev).
 - **Remote code**: No (all code is in the package).
 - **Data usage**: tick "Website content" and "Web history" (the page URL is sent) and "Authentication information" (API key stored locally). Certify: not sold, not used for unrelated purposes, not used for credit decisions.
-- **Privacy policy URL**: https://aivis.biz/privacy. It should say that the extension sends the current page URL and signals to AiVIS when the user clicks an action, and stores the API key locally. Add that paragraph before submitting if it is missing.
+- **Privacy policy URL**: https://aivis.biz/privacy (section 1.6 covers the extension).
 
 ## 5. Distribution and submit
 

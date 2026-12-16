@@ -202,10 +202,13 @@ function IntegrationsHubContent() {
     const next = await Promise.all(
       checks.map(async (item) => {
         try {
+          // The OpenAPI spec is public and served with "Access-Control-Allow-Origin: *",
+          // which browsers refuse for credentialed requests: fetch it without them.
+          const isPublicSpec = item.key === 'openapi-spec';
           const res = await fetch(baseApi(item.path), {
             method: item.method,
-            headers,
-            credentials: 'include',
+            headers: isPublicSpec ? undefined : headers,
+            credentials: isPublicSpec ? 'omit' : 'include',
           });
 
           const body = await res.json().catch(() => ({}));

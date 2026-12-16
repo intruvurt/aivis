@@ -55,3 +55,38 @@ describe('internal route visibility boundary', () => {
     expect(publicBlocked.redirectTo).toBe('/');
   });
 });
+
+describe('public pages outside /app', () => {
+  const anon = {
+    auth: { isAuthenticated: false, isHydrated: true, user: null },
+    workspace: { activeWorkspaceId: null },
+  };
+
+  it.each([
+    '/blog',
+    '/blog/',
+    '/guide',
+    '/help/',
+    '/contact',
+    '/white-paper/',
+    '/trust',
+    '/press/',
+    '/insights',
+    '/observer-tier/',
+    '/badge/',
+    '/analyze',
+    '/compare/aivis-vs-semrush',
+  ])('lets a visitor open %s', async (path) => {
+    const result = await checkRouteGuards(new URL('https://aivis.biz' + path), anon as any);
+    expect(result.allowed).toBe(true);
+  });
+
+  it.each(['/app/scan', '/dashboard', '/billing', '/settings', '/workspace/ws_1'])(
+    'still sends a visitor at %s to sign in',
+    async (path) => {
+      const result = await checkRouteGuards(new URL('https://aivis.biz' + path), anon as any);
+      expect(result.allowed).toBe(false);
+      expect(result.reason).toBe('authentication_required');
+    }
+  );
+});

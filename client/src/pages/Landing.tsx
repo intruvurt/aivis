@@ -1106,7 +1106,7 @@ export default function Landing() {
                 API Docs
               </Link>
               <a
-                href="/api/v1/openapi.json"
+                href="https://api.aivis.biz/api/v1/openapi.json"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="src"

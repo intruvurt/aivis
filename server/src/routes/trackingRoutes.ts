@@ -179,11 +179,21 @@ router.get('/runs/:runId/insights', injectTenantContext, async (req: Request, re
  * optionally boosted by live SERP signals (Knowledge Panels, Featured Snippets).
  */
 router.get('/runs/:runId/entity-clarity', injectTenantContext, async (req: Request, res: Response) => {
-    const clarityData = await getEntityClarityWithSERP(
-        (req as any).user?.id as string,
-        String(req.params.runId),
-        (req as any).user?.tier as string,
-    );
+    let clarityData;
+    try {
+        clarityData = await getEntityClarityWithSERP(
+            (req as any).user?.id as string,
+            String(req.params.runId),
+            (req as any).user?.tier as string,
+        );
+    } catch (err: any) {
+        // Same contract as the sibling /runs/:runId routes: a run the caller
+        // does not own is "access denied", not an unhandled 500.
+        if (String(err?.message || '').startsWith('Unauthorized')) {
+            return res.status(403).json({ error: 'Access denied' });
+        }
+        throw err;
+    }
     if (!clarityData) return res.status(404).json({ error: 'Data not yet available' });
     return res.json(clarityData);
 });

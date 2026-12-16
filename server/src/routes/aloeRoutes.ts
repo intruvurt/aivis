@@ -647,6 +647,31 @@ router.get('/pages/:pageId', async (req: Request, res: Response) => {
   }
 });
 
+/**
+ * user_settings was read and written here but never created by any schema
+ * step, so every PUT /api/aloe/settings 500'd and toggles never saved.
+ * Created on first use (idempotent); rows go with the user on account deletion.
+ */
+let userSettingsTableReady: Promise<void> | null = null;
+function ensureUserSettingsTable(): Promise<void> {
+  if (!userSettingsTableReady) {
+    userSettingsTableReady = tenantQuery(
+      `CREATE TABLE IF NOT EXISTS user_settings (
+         user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+         aloe_settings JSONB NOT NULL DEFAULT '{}'::jsonb,
+         updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+       )`,
+      [],
+    )
+      .then(() => undefined)
+      .catch((err: unknown) => {
+        userSettingsTableReady = null;
+        throw err;
+      });
+  }
+  return userSettingsTableReady;
+}
+
 /* ─── GET /api/aloe/settings ─────────────────────────────────────── */
 /**
  * Returns the user's ALOE auto-optimization settings.
@@ -661,6 +686,7 @@ router.get('/settings', async (req: Request, res: Response) => {
     let settings: AloeSettings = defaultAloeSettings();
 
     try {
+      await ensureUserSettingsTable();
       const row = await tenantQuery(`SELECT aloe_settings FROM user_settings WHERE user_id = $1 LIMIT 1`, [uid])
         .then((r: any) => r.rows[0] || null);
 
@@ -706,6 +732,7 @@ router.put('/settings', async (req: Request, res: Response) => {
     return res.status(400).json({ success: false, error: 'No valid settings provided' });
   }
 
+  await ensureUserSettingsTable();
   await tenantQuery(
     `INSERT INTO user_settings (user_id, aloe_settings, updated_at)
      VALUES ($1, $2::jsonb, NOW())

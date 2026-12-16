@@ -736,7 +736,7 @@ router.get('/data-export', authRequired, async (req: any, res) => {
     const workspaceId = wsRows[0]?.id || null;
 
     const [userRow, audits, competitors, citations, usage, sessions, apiKeys, webhooks, rescans, branding] = await Promise.all([
-      pool.query('SELECT id, email, name, tier, created_at, email_verified FROM users WHERE id = $1', [userId]),
+      pool.query('SELECT id, email, name, tier, created_at, is_verified AS email_verified FROM users WHERE id = $1', [userId]),
       // Workspace-scoped: audits filtered by both user_id AND workspace_id
       workspaceId
         ? pool.query('SELECT id, url, visibility_score, created_at FROM audits WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC LIMIT 500', [userId, workspaceId])

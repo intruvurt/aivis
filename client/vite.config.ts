@@ -100,7 +100,8 @@ export default defineConfig(async ({ mode }) => {
       port: 3001,
       strictPort: true,
       proxy: {
-        '/api': {
+        // Regex key: a plain '/api' prefix also caught the /api-docs page.
+        '^/api/': {
           target: 'https://aivis.biz',
           changeOrigin: true,
           secure: false,

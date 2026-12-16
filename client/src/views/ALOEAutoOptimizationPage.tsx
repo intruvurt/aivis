@@ -11,12 +11,14 @@ interface AloeSettings {
   auto_deploy_edge: boolean;
   weekly_retest: boolean;
   deployment_mode: 'safe' | 'assisted' | 'autonomous';
-  notifications: {
-    email_on_fix: boolean;
-    email_on_gap_detected: boolean;
-    email_weekly_digest: boolean;
-  };
+  // Flat keys, matching GET/PUT /api/aloe/settings on the server.
+  notify_citation_loss: boolean;
+  notify_competitor_overtake: boolean;
+  notify_new_opportunity: boolean;
 }
+
+type AloeNotificationKey =
+  'notify_citation_loss' | 'notify_competitor_overtake' | 'notify_new_opportunity';
 
 const DEPLOYMENT_MODES: {
   id: AloeSettings['deployment_mode'];
@@ -112,11 +114,9 @@ const DEFAULT_SETTINGS: AloeSettings = {
   auto_deploy_edge: false,
   weekly_retest: true,
   deployment_mode: 'safe',
-  notifications: {
-    email_on_fix: true,
-    email_on_gap_detected: true,
-    email_weekly_digest: false,
-  },
+  notify_citation_loss: true,
+  notify_competitor_overtake: true,
+  notify_new_opportunity: true,
 };
 
 export default function ALOEAutoOptimizationPage() {
@@ -131,7 +131,9 @@ export default function ALOEAutoOptimizationPage() {
     apiFetch('/api/aloe/settings')
       .then((r) => r.json())
       .then((res) => {
-        if (!cancelled) setSettings(res?.settings ?? res ?? DEFAULT_SETTINGS);
+        // Merge over defaults so a partial or older payload can never leave a
+        // field undefined (that crashed the page with "Page failed to load").
+        if (!cancelled) setSettings({ ...DEFAULT_SETTINGS, ...(res?.settings ?? {}) });
       })
       .catch(() => {})
       .finally(() => {
@@ -147,11 +149,12 @@ export default function ALOEAutoOptimizationPage() {
     setSaved(false);
     setError(null);
     try {
-      await apiFetch('/api/aloe/settings', {
+      const res = await apiFetch('/api/aloe/settings', {
         method: 'PUT',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(updated),
       });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
       setSaved(true);
       setTimeout(() => setSaved(false), 2500);
     } catch {
@@ -167,11 +170,7 @@ export default function ALOEAutoOptimizationPage() {
     save(next);
   };
 
-  const updateNotif = (patch: Partial<AloeSettings['notifications']>) => {
-    const next = { ...settings, notifications: { ...settings.notifications, ...patch } };
-    setSettings(next);
-    save(next);
-  };
+  const updateNotif = (key: AloeNotificationKey, value: boolean) => update({ [key]: value });
 
   return (
     <AppPageFrame
@@ -293,24 +292,24 @@ export default function ALOEAutoOptimizationPage() {
               <span className="text-sm font-semibold text-[#ffe5c1]">Notifications</span>
             </div>
             <ToggleRow
-              label="Email on Fix Applied"
-              desc="Receive a notification whenever ALOE automatically applies a fix."
-              value={settings.notifications.email_on_fix}
-              onChange={(v) => updateNotif({ email_on_fix: v })}
+              label="Citation lost"
+              desc="Alert me when a page stops being cited for a tracked query."
+              value={settings.notify_citation_loss}
+              onChange={(v) => updateNotif('notify_citation_loss', v)}
               saving={saving}
             />
             <ToggleRow
-              label="Email on New Gap Detected"
-              desc="Get alerted when the engine detects a new citation gap."
-              value={settings.notifications.email_on_gap_detected}
-              onChange={(v) => updateNotif({ email_on_gap_detected: v })}
+              label="Competitor overtakes me"
+              desc="Alert me when a competitor is cited where I used to be."
+              value={settings.notify_competitor_overtake}
+              onChange={(v) => updateNotif('notify_competitor_overtake', v)}
               saving={saving}
             />
             <ToggleRow
-              label="Weekly Digest"
-              desc="Weekly summary of score changes, fixes applied, and new gaps found."
-              value={settings.notifications.email_weekly_digest}
-              onChange={(v) => updateNotif({ email_weekly_digest: v })}
+              label="New opportunity"
+              desc="Alert me when a new citation gap I can fix is found."
+              value={settings.notify_new_opportunity}
+              onChange={(v) => updateNotif('notify_new_opportunity', v)}
               saving={saving}
             />
           </section>

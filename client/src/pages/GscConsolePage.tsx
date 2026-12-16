@@ -143,6 +143,14 @@ export default function GscConsolePage() {
   const checkConnection = useCallback(async () => {
     try {
       const res = await apiFetch('/api/integrations/gsc/properties');
+      // 404 NOT_CONNECTED (or any error) means no Google account is linked yet.
+      // apiFetch does not throw on HTTP errors, so check before reading the body.
+      if (!res.ok) {
+        setProperties([]);
+        setSelectedProperty(null);
+        setConnectionStatus({ connected: false });
+        return;
+      }
       const data = await res.json();
 
       const props = Array.isArray(data?.properties) ? data.properties : [];

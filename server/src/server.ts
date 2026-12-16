@@ -3593,8 +3593,7 @@ async function buildPublicAuditShareFeed(limit: number): Promise<{
        COALESCE(a.visibility_score, 0)::float8 AS score,
        a.created_at,
        a.result,
-       pr.slug,
-       pr.share_path
+       pr.slug
      FROM public_report_links pr
      INNER JOIN audits a ON a.id = pr.audit_id
      WHERE pr.is_active = TRUE
@@ -14550,10 +14549,12 @@ app.get(
 app.get(
   "/api/audits/:id",
   authRequired,
-  async (req: Request, res: Response) => {
+  async (req: Request, res: Response, next: NextFunction) => {
     try {
       const userId = (req as any).user?.id;
       const auditId = String((req.params as any).id || "").trim();
+      // GET /api/audits/share-events is registered later in this file.
+      if (auditId === "share-events") return next();
       if (!userId) return res.status(401).json({ error: "Unauthorized" });
       if (!isUuidV4(auditId)) {
         return res.status(400).json({ error: "Invalid audit id" });

@@ -1,4 +1,4 @@
-import { Router, Request, Response } from 'express';
+import { Router, Request, Response, NextFunction } from 'express';
 import {
     ensureHomepageAutorunSessionQueued,
     getAuditSessionById,
@@ -129,11 +129,19 @@ router.get('/audit/session/:id', async (req: Request, res: Response) => {
 // Query:
 // - at_ms: scrub cursor in milliseconds from session start
 // - window_ms: optional emitted window, e.g. 3000 for trailing 3s
-router.get('/audit/session/:id/replay', async (req: Request, res: Response) => {
+const SESSION_ID_RE = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+
+router.get('/audit/session/:id/replay', async (req: Request, res: Response, next: NextFunction) => {
     try {
         const id = String(req.params.id || '').trim();
+        // "latest" has its own handler below; this route was registered first
+        // and sent "latest" to a uuid query, which 500'd every latest replay.
+        if (id === 'latest') return next();
         if (!id) {
             return res.status(400).json({ ok: false, code: 'SESSION_ID_REQUIRED' });
+        }
+        if (!SESSION_ID_RE.test(id)) {
+            return res.status(404).json({ ok: false, code: 'SESSION_NOT_FOUND' });
         }
 
         const atRaw = req.query.at_ms;

@@ -276,7 +276,7 @@ const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
     alignment: 'solo builders • early founders • no-code creators • production ready audits',
     signal: 'agencies • studios • internal teams • triple-verified citation truth',
     agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
-    scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+    scorefix: 'teams that cannot afford citation decay • CI/CD integration • evidence-linked repair PRs',
 };
 
 export function getTierDisplayName(tier: CanonicalTier | LegacyTier): string {

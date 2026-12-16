@@ -580,7 +580,7 @@ const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
   ['Team seats', ...DISPLAY_TIER_ORDER.map((tier) => String(TIER_LIMITS[tier].maxTeamMembers))],
   ['White-label reports', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasWhiteLabel)],
   [
-    'Continuous ledger repair',
+    'Ledger repair PRs',
     ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasContinuousLedgerRepair),
   ],
   [

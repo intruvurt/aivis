@@ -339,7 +339,7 @@ const PRICING_CARDS: Array<{
       `${CANONICAL_PRICING.scorefix.credits} repair credits`,
       'Evidence-linked GitHub PRs',
       'Batch remediation workflows',
-      'Continuous ledger repair',
+      'Post-merge score re-check',
     ],
     misses: [],
     cta: 'Get Score Fix',

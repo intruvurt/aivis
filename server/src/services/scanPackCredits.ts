@@ -463,3 +463,150 @@ export async function grantEvidenceCreditPackFromCheckoutSession(args: {
   return executeTransaction(run);
 }
 
+
+// ── ScoreFix repair credits ──────────────────────────────────────────────────
+// A ScoreFix purchase ($299 one-time) comes with 250 repair credits. Each
+// Auto Score Fix job costs AUTO_SCORE_FIX_CREDIT_COST (10). Before this grant
+// existed the purchase only unlocked the feature, so every new buyer hit
+// INSUFFICIENT_CREDITS on their first job.
+
+export const SCOREFIX_REPAIR_CREDITS = 250;
+
+function grantRequestIdForScoreFix(purchaseRef: string): string {
+  return `scorefix:grant:${purchaseRef}`;
+}
+
+/**
+ * Grant the ScoreFix repair credits for one purchase. Idempotent per
+ * purchaseRef (Stripe checkout session id, or `paypal:<orderId>`), so webhook
+ * replays and the capture route + webhook racing never double-grant.
+ */
+export async function grantScoreFixRepairCredits(args: {
+  userId: string;
+  purchaseRef: string;
+  provider: 'stripe' | 'paypal';
+  credits?: number;
+}, client?: any): Promise<{ granted: boolean; creditsAdded: number; totalRemaining: number }> {
+  const purchaseRef = String(args.purchaseRef || '').trim();
+  if (!args.userId || !purchaseRef) {
+    throw new Error('grantScoreFixRepairCredits requires userId and purchaseRef');
+  }
+  const creditsToAdd = roundCredits(args.credits ?? SCOREFIX_REPAIR_CREDITS);
+  const requestId = grantRequestIdForScoreFix(purchaseRef);
+
+  const run = async (db: any) => {
+    const existing = await db.query(
+      `SELECT id FROM credit_ledger WHERE user_id = $1 AND request_id = $2 LIMIT 1`,
+      [args.userId, requestId],
+    );
+    if (existing.rows.length > 0) {
+      return { granted: false, creditsAdded: 0, totalRemaining: await getCreditLedgerBalance(args.userId, db) };
+    }
+
+    // Balance is max(ledger, scan_pack_credits) and consumption debits both,
+    // so a grant has to credit both or it can be hidden by the other side.
+    await db.query(
+      `INSERT INTO scan_pack_credits (user_id, credits_remaining)
+       VALUES ($1, $2)
+       ON CONFLICT (user_id)
+       DO UPDATE SET credits_remaining = ROUND((scan_pack_credits.credits_remaining + EXCLUDED.credits_remaining)::numeric, 2),
+                     updated_at = NOW()`,
+      [args.userId, creditsToAdd],
+    );
+    await appendCreditLedgerEvent({
+      userId: args.userId,
+      type: 'grant',
+      delta: creditsToAdd,
+      source: args.provider === 'stripe' ? 'stripe' : 'system',
+      requestId,
+      metadata: {
+        purchase_type: 'scorefix',
+        provider: args.provider,
+        purchase_ref: purchaseRef,
+        credits: creditsToAdd,
+      },
+      client: db,
+    });
+
+    const totalRemaining = await getCreditLedgerBalance(args.userId, db);
+    await db.query(
+      `INSERT INTO credit_usage_ledger (user_id, delta_credits, balance_after, reason, metadata)
+       VALUES ($1, $2, $3, $4, $5)`,
+      [
+        args.userId,
+        creditsToAdd,
+        totalRemaining,
+        'scorefix_purchase',
+        JSON.stringify({ purpose: 'scorefix_purchase', provider: args.provider, purchaseRef, amount: creditsToAdd }),
+      ],
+    );
+
+    createUserNotification({
+      userId: args.userId,
+      eventType: 'credit_added',
+      title: 'ScoreFix credits added',
+      message: `${creditsToAdd} repair credits added from your ScoreFix purchase.`,
+      metadata: { creditsAdded: creditsToAdd, totalRemaining, purchaseRef },
+    }).catch((err: unknown) => {
+      console.warn('[scanPackCredits] scorefix credit notification failed (non-fatal):', (err as any)?.message || err);
+    });
+
+    return { granted: true, creditsAdded: creditsToAdd, totalRemaining };
+  };
+
+  if (client) return run(client);
+  return executeTransaction(async (tx: any) => run(tx));
+}
+
+/**
+ * Take back what is left of a ScoreFix grant after a full refund. Credits
+ * already spent on jobs are not clawed back below zero. Idempotent per
+ * purchaseRef.
+ */
+export async function revokeScoreFixRepairCredits(args: {
+  userId: string;
+  purchaseRef: string;
+}, client?: any): Promise<{ revoked: number }> {
+  const purchaseRef = String(args.purchaseRef || '').trim();
+  if (!args.userId || !purchaseRef) return { revoked: 0 };
+
+  const run = async (db: any) => {
+    const grant = await db.query(
+      `SELECT delta FROM credit_ledger WHERE user_id = $1 AND request_id = $2 LIMIT 1`,
+      [args.userId, grantRequestIdForScoreFix(purchaseRef)],
+    );
+    if (!grant.rows.length) return { revoked: 0 };
+    const refundRequestId = `scorefix:refund:${purchaseRef}`;
+    const already = await db.query(
+      `SELECT id FROM credit_ledger WHERE user_id = $1 AND request_id = $2 LIMIT 1`,
+      [args.userId, refundRequestId],
+    );
+    if (already.rows.length) return { revoked: 0 };
+
+    const granted = roundCredits(Number(grant.rows[0].delta || 0));
+    const balance = await getCreditLedgerBalance(args.userId, db);
+    const removable = roundCredits(Math.min(balance, granted));
+    if (removable <= 0) return { revoked: 0 };
+
+    await db.query(
+      `UPDATE scan_pack_credits
+          SET credits_remaining = ROUND((GREATEST(credits_remaining - $2, 0))::numeric, 2),
+              updated_at = NOW()
+        WHERE user_id = $1`,
+      [args.userId, removable],
+    );
+    await appendCreditLedgerEvent({
+      userId: args.userId,
+      type: 'refund',
+      delta: -removable,
+      source: 'stripe',
+      requestId: refundRequestId,
+      metadata: { purchase_type: 'scorefix', purchase_ref: purchaseRef, granted, revoked: removable },
+      client: db,
+    });
+    return { revoked: removable };
+  };
+
+  if (client) return run(client);
+  return executeTransaction(async (tx: any) => run(tx));
+}

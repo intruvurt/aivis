@@ -66,8 +66,11 @@ export const AUTO_SCORE_FIX_FEE_PERCENT = 0;
  * maxPRsPerWeek       , hard cap on auto-generated PRs per user per week;
  *                        prevents runaway spend and merge noise
  */
+// No scheduled loop reads intervalHours or autoFixThreshold yet, so
+// continuousMonitoring stays false until a watch worker exists. Only
+// maxPRsPerWeek is enforced today.
 export const LEDGER_WATCH_CONFIG = {
-  continuousMonitoring: true,
+  continuousMonitoring: false,
   intervalHours: 6,
   autoFixThreshold: 70,
   maxPRsPerWeek: 5,
@@ -76,12 +79,16 @@ export const LEDGER_WATCH_CONFIG = {
 /**
  * AutoFix execution mode, must be explicitly escalated to production_pr.
  *
- * dry_run     , generate fix plan + diff preview, no VCS write. Default.
- * staging_pr  , create PR on a staging/preview branch; no main-branch write.
+ * dry_run      , generate fix plan + diff preview, no VCS write. Default.
+ * review_pr    , open a pull request against the branch the user picked in
+ *                the ScoreFix wizard. Nothing is merged: the user reviews and
+ *                merges the PR in their own repo. This is the paid ScoreFix
+ *                job the /api/auto-score-fix/jobs route submits.
+ * staging_pr   , create PR on a staging/preview branch; no main-branch write.
  * production_pr, create PR targeting the actual base branch.
  *                 Requires alignment+ tier AND a manual override token.
  */
-export type AutoFixMode = 'dry_run' | 'staging_pr' | 'production_pr';
+export type AutoFixMode = 'dry_run' | 'review_pr' | 'staging_pr' | 'production_pr';
 
 /** Minimum tier required to escalate to production_pr */
 export const PRODUCTION_PR_MIN_TIER = 'alignment' as const;

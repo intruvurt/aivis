@@ -472,6 +472,9 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
       encryptedToken: storedToken?.encrypted || '',
       screenshotMode,
       auditEvidence: serverAuditEvidence as any,
+      // Must be explicit: the service defaults to dry_run, which saves no job,
+      // opens no PR and returns a JSON plan string instead of a job id.
+      mode: 'review_pr',
     });
 
     return res.status(202).json({

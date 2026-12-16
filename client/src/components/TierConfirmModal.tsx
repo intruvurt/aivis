@@ -64,10 +64,9 @@ const TIER_META: Record<
     headline: 'Continuous remediation layer.',
     outcome:
       'Close citation gaps automatically. Evidence-linked fixes shipped straight to your repo as GitHub PRs.',
-    body: 'Automated, evidence-linked remediation cycles with recurring credits and GitHub PR workflows for always-on repair.',
+    body: 'Evidence-linked remediation with 250 repair credits and GitHub PR workflows you start from an audit.',
     unlocks: [
-      '6-hour ledger watch-mode loop',
-      'Auto-generated GitHub PRs (up to 5/week)',
+      'Evidence-linked GitHub PRs from your audits (up to 5/week)',
       '250 one-time repair credits',
       'Citation decay detection & entity graph repair',
     ],

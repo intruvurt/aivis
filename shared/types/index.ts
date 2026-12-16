@@ -141,7 +141,7 @@ export const AIVIS_POSITIONING = {
     'Pre-launch AI readiness audit , technical + entity + citation baseline before publish',
     'Post-publish citation verification , confirm whether models actually cite you after launch',
     'Competitive displacement watch , surface where competitors are cited and you are not',
-    'Always-on score repair (Scorefix) , recurring retention loop tied to citation decay',
+    'Score repair PRs (Scorefix) , evidence-linked fixes for citation decay',
   ] as const,
 } as const;
 
@@ -206,7 +206,7 @@ const TIER_AUDIENCE: Readonly<Record<CanonicalTier, string>> = {
   alignment: 'solo builders • early founders • no-code creators • production ready audits',
   signal: 'agencies • studios • internal teams • triple-verified citation truth',
   agency: 'digital agencies • VaaS operators • consultancies managing multi-client AI visibility',
-  scorefix: 'teams that cannot afford citation decay • CI/CD integration • always-on ledger repair',
+  scorefix: 'teams that cannot afford citation decay • CI/CD integration • evidence-linked repair PRs',
 };
 
 export const TIER_HIERARCHY: Readonly<Record<CanonicalTier | LegacyTier, number>> = {
@@ -355,7 +355,7 @@ export interface TierLimits {
   hasEvidenceLinkedPRs: boolean;
   /** ScoreFix-exclusive: continuous background ledger scanning + drift detection */
   hasContinuousLedgerRepair: boolean;
-  /** ScoreFix-exclusive: 6-hour watch-mode loop with auto-fix threshold */
+  /** ScoreFix-exclusive: reserved for a 6-hour watch loop (not built yet; no worker reads it) */
   hasLedgerWatchMode: boolean;
   /** ScoreFix-exclusive: delta tracking across repair cycles */
   hasEvidenceDeltaTracking: boolean;

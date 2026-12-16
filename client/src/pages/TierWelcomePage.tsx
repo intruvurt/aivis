@@ -120,11 +120,10 @@ const TIER_WELCOME: Record<string, TierWelcomeConfig> = {
   scorefix: {
     badge: 'Score Fix',
     badgeColor: 'border-orange-400/30 bg-orange-400/10 text-orange-300',
-    headline: 'Continuous remediation is active.',
+    headline: 'Score Fix is active.',
     subline:
-      'Automated ledger repair, citation decay detection, and GitHub PR workflows are now running.',
+      'Pick an audit and a repository, and Score Fix opens an evidence-linked pull request for you to review.',
     unlocks: [
-      { icon: Zap, label: '6-hour watch-mode loop', detail: 'Always-on ledger monitoring' },
       { icon: Shield, label: 'Auto PR generation', detail: 'Evidence-linked GitHub remediation' },
       {
         icon: BarChart2,

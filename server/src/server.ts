@@ -495,7 +495,7 @@ import {
   startTrialExpiryLoop,
   stopTrialExpiryLoop,
 } from "./services/trialService.js";
-import { startTaskWorker } from "./services/agentTaskService.js";
+import { settleScheduledAuditTasks, startTaskWorker } from "./services/agentTaskService.js";
 import { startUserAgentWorker } from "./services/userAgentService.js";
 import { startAuditWorkerLoop, stopAuditWorkerLoop } from "./workers/auditWorker.js";
 import { startDomainAuditWorker } from "./workers/domainAuditWorker.js";
@@ -25510,6 +25510,22 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           scheduleId,
           auditId,
         }) => {
+          // Finish any BIX "schedule audit" task waiting on this audit.
+          if (auditId) try {
+            const { rows: savedRows } = await getPool().query(
+              `SELECT visibility_score FROM audits WHERE id = $1 LIMIT 1`,
+              [auditId],
+            );
+            const savedScore = Number(savedRows[0]?.visibility_score);
+            await settleScheduledAuditTasks({
+              userId,
+              scheduleId,
+              url,
+              outcome: { kind: "completed", auditId, score: Number.isFinite(savedScore) ? savedScore : null },
+            });
+          } catch (settleErr: any) {
+            console.warn(`[rescan] BIX task settle failed (non-fatal):`, settleErr?.message);
+          }
           await dispatchWebhooks(userId, workspaceId, "rescan.completed", {
             schedule_id: scheduleId,
             audit_id: auditId,
@@ -25592,6 +25608,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           }
         },
         onFailed: async ({ userId, workspaceId, url, scheduleId, reason }) => {
+          await settleScheduledAuditTasks({
+            userId,
+            scheduleId,
+            url,
+            outcome: { kind: "failed", reason: String(reason || "") },
+          }).catch((settleErr: any) =>
+            console.warn(`[rescan] BIX task settle failed (non-fatal):`, settleErr?.message),
+          );
           await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
             schedule_id: scheduleId,
             url,
@@ -25612,6 +25636,14 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           }).catch(() => { });
         },
         onSkipped: async ({ userId, workspaceId, url, scheduleId, reason }) => {
+          await settleScheduledAuditTasks({
+            userId,
+            scheduleId,
+            url,
+            outcome: { kind: "skipped", reason: String(reason || "") },
+          }).catch((settleErr: any) =>
+            console.warn(`[rescan] BIX task settle failed (non-fatal):`, settleErr?.message),
+          );
           await dispatchWebhooks(userId, workspaceId, "rescan.failed", {
             schedule_id: scheduleId,
             url,

@@ -113,3 +113,21 @@ describe('BIX schedule_rescan task', () => {
     expect(finalStatus().status).toBe('completed');
   });
 });
+
+describe('BIX schedule_audits task', () => {
+  it('does not mark the task completed when it only queued the audit', async () => {
+    handlers.push({ match: /INSERT INTO scheduled_rescans/, rows: [{ id: 'sched-1' }] });
+    queue('schedule_audits', { urls: ['aivis.biz'], tier: 'signal' });
+    await processNextTask();
+    expect(finalStatus().status).toBeUndefined();
+    const upsert = calls.find((c) => /INSERT INTO scheduled_rescans/.test(c.sql))!;
+    // The user asked for an audit now: an unchanged page must not be skipped.
+    expect(upsert.sql).toMatch(/last_change_fingerprint = NULL/);
+    const saved = calls.find((c) => /UPDATE agent_tasks SET result = \$1 WHERE id = \$2/.test(c.sql))!;
+    expect(JSON.parse(String(saved.params[0]))).toMatchObject({
+      urls: ['https://aivis.biz/'],
+      pending_schedule_ids: ['sched-1'],
+      audits: [],
+    });
+  });
+});

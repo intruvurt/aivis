@@ -170,6 +170,7 @@ async function executeScheduleAudits(task: AgentTask): Promise<Record<string, un
 
   const pool = getPool();
   const scheduled: string[] = [];
+  const scheduleIds: string[] = [];
   const workspaceId = await taskWorkspaceId(task);
 
   for (const url of urls) {
@@ -179,17 +180,31 @@ async function executeScheduleAudits(task: AgentTask): Promise<Record<string, un
 
     // One-off audit: the scheduler disables 'once' rows after the first run.
     // Never overwrite an existing recurring schedule for the same URL.
-    await pool.query(
+    // The user asked for an audit now, so clear the change fingerprint: with
+    // it kept, an unchanged page was "skipped" and no audit was ever saved,
+    // while BIX had already told the user the task was complete.
+    const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO scheduled_rescans (user_id, workspace_id, url, frequency, next_run_at)
        VALUES ($1, $2, $3, 'once', NOW())
        ON CONFLICT (user_id, COALESCE(workspace_id, '00000000-0000-0000-0000-000000000000'::uuid), url)
-       DO UPDATE SET next_run_at = NOW(), enabled = TRUE, updated_at = NOW()`,
+       DO UPDATE SET next_run_at = NOW(), enabled = TRUE, updated_at = NOW(),
+                     last_change_fingerprint = NULL, last_change_snapshot = NULL
+       RETURNING id`,
       [task.user_id, workspaceId, normalized],
     );
     scheduled.push(normalized);
+    if (rows[0]?.id) scheduleIds.push(String(rows[0].id));
   }
 
-  return { scheduled_count: scheduled.length, urls: scheduled };
+  return {
+    scheduled_count: scheduled.length,
+    urls: scheduled,
+    // Settled one by one by settleScheduledAuditTasks as the audits finish.
+    pending_schedule_ids: scheduleIds,
+    pending_urls: scheduled,
+    audits: [],
+    failures: [],
+  };
 }
 
 async function executeScheduleRescan(task: AgentTask): Promise<Record<string, unknown>> {
@@ -413,6 +428,20 @@ export async function processNextTask(): Promise<boolean> {
         ),
       ]);
 
+      // Queued audits are not done until each audit is saved. Keep the task
+      // running; settleScheduledAuditTasks completes or fails it later.
+      if (task.task_type === 'schedule_audits') {
+        await pool.query(`UPDATE agent_tasks SET result = $1 WHERE id = $2`, [JSON.stringify(result), task.id]);
+        pushToUser(task.user_id, 'job.queued', {
+          invocationId: task.id,
+          state: 'running',
+          message: `Audit queued for ${(result.urls as string[]).join(', ')}`,
+          taskType: task.task_type,
+          timestamp: new Date().toISOString(),
+        });
+        return true;
+      }
+
       // Mark completed
       await pool.query(
         `UPDATE agent_tasks SET status = 'completed', result = $1, completed_at = NOW()
@@ -433,7 +462,7 @@ export async function processNextTask(): Promise<boolean> {
       await createUserNotification({
         userId: task.user_id,
         eventType: 'agent_task_completed',
-        title: `Task completed: ${friendlyTaskName(task.task_type)}`,
+        title: friendlyTaskDoneTitle(task.task_type),
         message: friendlyTaskResult(task.task_type, result),
         metadata: { task_id: task.id, task_type: task.task_type },
       });
@@ -482,10 +511,18 @@ function friendlyTaskName(type: AgentTaskType): string {
   return names[type] || type;
 }
 
+function friendlyTaskDoneTitle(type: AgentTaskType): string {
+  // A citation test task only creates the test; it does not run it.
+  if (type === 'run_citation_test') return 'Citation test ready to run';
+  return `Task completed: ${friendlyTaskName(type)}`;
+}
+
 function friendlyTaskResult(type: AgentTaskType, result: Record<string, unknown>): string {
   switch (type) {
-    case 'schedule_audits':
-      return `Scheduled ${result.scheduled_count ?? 0} URL(s) for auditing.`;
+    case 'schedule_audits': {
+      const audits = Array.isArray(result.audits) ? result.audits.length : 0;
+      return `${audits} of ${result.scheduled_count ?? 0} audit${result.scheduled_count === 1 ? '' : 's'} saved. Open Reports to see ${audits === 1 ? 'it' : 'them'}.`;
+    }
     case 'scan_mentions':
       return `Found ${result.total_mentions ?? 0} mentions for "${result.brand ?? ''}" across ${result.sources_checked ?? 0} sources.`;
     case 'add_competitor':
@@ -493,10 +530,145 @@ function friendlyTaskResult(type: AgentTaskType, result: Record<string, unknown>
     case 'schedule_rescan':
       return `Rescan scheduled for ${result.url ?? ''} (${result.frequency ?? 'weekly'}).`;
     case 'run_citation_test':
-      return `Citation test created for "${result.query ?? ''}". View results on the Citations page.`;
+      return `Citation test created for "${result.query ?? ''}". It has not run yet: open the Citations page to run it and see results.`;
     default:
       return 'Task completed successfully.';
   }
+}
+
+/* ────────────────────────────────────────────────────────────────────────────
+ * Queued audits: settle BIX tasks from the scheduled audit loop
+ * ──────────────────────────────────────────────────────────────────────────── */
+
+export type ScheduledAuditOutcome =
+  | { kind: 'completed'; auditId: string; score?: number | null }
+  | { kind: 'failed'; reason: string }
+  | { kind: 'skipped'; reason: string };
+
+/** Plain wording for why a queued audit produced no report. */
+export function queuedAuditFailureText(outcome: Exclude<ScheduledAuditOutcome, { kind: 'completed' }>): string {
+  const reason = outcome.reason.toLowerCase();
+  if (reason.includes('scrape_unavailable') || reason.includes('scrape')) return 'The page could not be loaded, so no audit was saved.';
+  if (reason.includes('plan')) return 'Your plan does not include background audits, so no audit was saved.';
+  if (reason.includes('invalid')) return 'The address is not a public web page, so no audit was saved.';
+  if (outcome.kind === 'skipped') return 'The page had not changed since its last audit, so no new audit was saved.';
+  return 'The audit could not finish, so no audit was saved.';
+}
+
+/**
+ * Called by the scheduled audit loop for every finished, failed or skipped
+ * row. Moves the matching BIX "schedule audits" tasks forward and finishes
+ * them only when every URL has a saved audit or a stated failure.
+ */
+export async function settleScheduledAuditTasks(params: {
+  userId: string;
+  scheduleId: string;
+  url: string;
+  outcome: ScheduledAuditOutcome;
+}): Promise<number> {
+  const pool = getPool();
+  const { rows } = await pool.query<AgentTask>(
+    `SELECT * FROM agent_tasks
+      WHERE user_id = $1 AND task_type = 'schedule_audits' AND status = 'running'
+        AND result -> 'pending_schedule_ids' ? $2`,
+    [params.userId, params.scheduleId],
+  );
+
+  let settled = 0;
+  for (const task of rows) {
+    const result = { ...(task.result || {}) } as Record<string, any>;
+    const pendingIds: string[] = Array.isArray(result.pending_schedule_ids) ? result.pending_schedule_ids : [];
+    const ids = pendingIds.filter((id) => id !== params.scheduleId);
+    if (ids.length === pendingIds.length) continue;
+    result.pending_schedule_ids = ids;
+    result.pending_urls = (Array.isArray(result.pending_urls) ? result.pending_urls : []).filter((u: string) => u !== params.url);
+    result.audits = Array.isArray(result.audits) ? result.audits : [];
+    result.failures = Array.isArray(result.failures) ? result.failures : [];
+
+    if (params.outcome.kind === 'completed') {
+      result.audits.push({ url: params.url, audit_id: params.outcome.auditId, score: params.outcome.score ?? null });
+    } else {
+      result.failures.push({ url: params.url, reason: queuedAuditFailureText(params.outcome) });
+    }
+
+    const done = ids.length === 0;
+    const succeeded = result.audits.length > 0;
+    const status = done ? (succeeded ? 'completed' : 'failed') : 'running';
+    const error = done && !succeeded ? result.failures.map((f: any) => `${f.url}: ${f.reason}`).join(' ').slice(0, 500) : null;
+
+    const upd = await pool.query(
+      `UPDATE agent_tasks
+          SET result = $1, status = $2::varchar, error = $3,
+              completed_at = CASE WHEN $2::varchar = 'running' THEN NULL ELSE NOW() END
+        WHERE id = $4 AND status = 'running'`,
+      [JSON.stringify(result), status, error, task.id],
+    );
+    if (!upd.rowCount) continue;
+    settled++;
+
+    if (params.outcome.kind === 'completed') {
+      const score = params.outcome.score;
+      await createUserNotification({
+        userId: task.user_id,
+        eventType: 'agent_task_completed',
+        title: `Audit saved: ${params.url}`,
+        message: `${Number.isFinite(Number(score)) && score !== null ? `Score ${score}. ` : ''}The report is in Reports.`,
+        metadata: { task_id: task.id, task_type: task.task_type, audit_id: params.outcome.auditId, url: params.url },
+      }).catch(() => undefined);
+    } else {
+      await createUserNotification({
+        userId: task.user_id,
+        eventType: 'agent_task_failed',
+        title: `Audit not saved: ${params.url}`,
+        message: queuedAuditFailureText(params.outcome),
+        metadata: { task_id: task.id, task_type: task.task_type, url: params.url },
+      }).catch(() => undefined);
+    }
+
+    if (done) {
+      pushToUser(task.user_id, succeeded ? 'result.available' : 'failed', {
+        invocationId: task.id,
+        state: succeeded ? 'completed' : 'failed',
+        message: succeeded
+          ? friendlyTaskResult('schedule_audits', result)
+          : 'No audit was saved. Open the task list for the reason.',
+        taskType: task.task_type,
+        timestamp: new Date().toISOString(),
+      });
+    }
+  }
+  return settled;
+}
+
+/** How long a queued audit may wait before BIX reports it as not run. */
+export const QUEUED_AUDIT_DEADLINE_MS = 30 * 60 * 1000;
+
+/**
+ * Fail queued-audit tasks whose audits never ran (for example when the
+ * background audit loop is not running), so BIX never shows them as pending
+ * forever or implies a result exists.
+ */
+export async function failStaleQueuedAuditTasks(now = Date.now()): Promise<number> {
+  const pool = getPool();
+  const cutoff = new Date(now - QUEUED_AUDIT_DEADLINE_MS).toISOString();
+  const { rows } = await pool.query<AgentTask>(
+    `UPDATE agent_tasks
+        SET status = 'failed', completed_at = NOW(),
+            error = 'The audit did not run within 30 minutes, so no report was saved. Start it from the audit page instead.'
+      WHERE task_type = 'schedule_audits' AND status = 'running' AND started_at < $1
+      RETURNING *`,
+    [cutoff],
+  );
+  for (const task of rows) {
+    await createUserNotification({
+      userId: task.user_id,
+      eventType: 'agent_task_failed',
+      title: 'Queued audit did not run',
+      message: 'No report was saved. Start the audit from the audit page instead.',
+      metadata: { task_id: task.id, task_type: task.task_type },
+    }).catch(() => undefined);
+  }
+  return rows.length;
 }
 
 /* ────────────────────────────────────────────────────────────────────────────
@@ -509,9 +681,17 @@ export function startTaskWorker(): void {
   console.log('[AgentTaskService] Starting background task worker');
   consecutiveErrors = 0;
   backoffUntil = 0;
+  let lastStaleSweep = 0;
   workerInterval = setInterval(() => {
     // Skip processing during backoff cooldown
     if (new Date().getTime() < backoffUntil) return;
+
+    if (Date.now() - lastStaleSweep > 5 * 60 * 1000) {
+      lastStaleSweep = Date.now();
+      void failStaleQueuedAuditTasks().catch((err) =>
+        console.warn('[AgentTaskService] Stale queued-audit sweep failed:', err?.message || err),
+      );
+    }
 
     void processNextTask()
       .then(() => { consecutiveErrors = 0; backoffUntil = 0; })

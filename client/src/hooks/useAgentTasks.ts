@@ -37,7 +37,11 @@ export function taskLabel(type: string): string {
   return TASK_LABELS[type] || type;
 }
 
-export function statusMeta(status: string): { label: string; color: string } {
+export function statusMeta(status: string, taskType?: string): { label: string; color: string } {
+  // A queued audit stays "running" until its report is saved.
+  if (taskType === 'schedule_audits' && status === 'running') {
+    return { label: 'Waiting for audit', color: 'text-cyan-300' };
+  }
   return STATUS_META[status] || { label: status, color: 'text-white/50' };
 }
 

@@ -697,9 +697,18 @@ const AnalyzePage: React.FC = () => {
     return searchParams.get('autostart') === '1' || requestedUrl.trim().length > 0;
   }, [searchParams]);
 
+  // A new autostart request (BIX "audit x.com" while this page is already
+  // open) must run again; the one-shot guard otherwise ignored it.
+  const lastAutostartKeyRef = useRef<string | null>(null);
   useEffect(() => {
     const requestedUrl = searchParams.get('url');
     if (!requestedUrl) return;
+    const key = searchParams.toString();
+    if (lastAutostartKeyRef.current !== null && lastAutostartKeyRef.current !== key) {
+      autostartFiredRef.current = false;
+      setDidAutostart(false);
+    }
+    lastAutostartKeyRef.current = key;
     setUrl(requestedUrl);
   }, [searchParams]);
 

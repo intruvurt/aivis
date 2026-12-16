@@ -49,6 +49,8 @@ export interface AssistantActionPayload {
   target_url?: string;
   open_wizard?: boolean;
   audit_id?: string;
+  /** start_audit: the address the audit page will audit. */
+  url?: string;
   /** Target-resolution gate outcome (needs_input / needs_confirmation). */
   target_resolution?: {
     status: 'needs_input' | 'needs_confirmation' | 'confirmed' | 'invalid';

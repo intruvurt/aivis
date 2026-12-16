@@ -501,6 +501,21 @@ export async function processDueRescans(
           `UPDATE scheduled_rescans SET enabled = FALSE, updated_at = NOW() WHERE id = $1`,
           [row.id]
         );
+        // Report it: this used to switch the row off silently, so anything
+        // waiting on the audit (a BIX task) never heard that it would not run.
+        if (hooks?.onFailed) {
+          try {
+            await hooks.onFailed({
+              userId: row.user_id,
+              workspaceId: row.workspace_id,
+              url: row.url,
+              scheduleId: row.id,
+              reason: 'plan does not include scheduled audits',
+            });
+          } catch {
+            /* reporting must not stop the loop */
+          }
+        }
         continue;
       }
 

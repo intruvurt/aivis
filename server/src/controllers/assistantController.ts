@@ -1,5 +1,6 @@
 // server/src/controllers/assistantController.ts
 import type { Request, Response } from 'express';
+import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { randomBytes } from 'crypto';
 import {
   callAIProvider,
@@ -341,6 +342,27 @@ const TIER_DISPLAY: Record<CanonicalTier, string> = {
   scorefix: 'Score Fix [AutoFix PR]',
   agency: 'Agency',
 };
+
+/**
+ * "audit aivis.biz", "run an audit on https://x.com", "can you scan x.com?"
+ * → open the audit page and run a real, full audit there. Chat replies can't
+ * run audits, and before this a plain "audit x.com" reached the model, which
+ * could answer that the audit was done and in Reports when nothing ran.
+ * Returns null for scheduling ("schedule/queue"), several URLs, and the site
+ * file commands ("audit files for x.com", "audit robots.txt").
+ */
+export function detectStartAuditIntent(message: string): { url: string } | null {
+  const m = message.trim();
+  if (!/\b(?:audit|scan|analy[sz]e|re-?audit|re-?scan)\b/i.test(m)) return null;
+  if (/\b(?:schedule|queue|daily|weekly|monthly|rescans?\b)/i.test(m)) return null;
+  if (/\b(?:files?|robots(?:\.txt)?|llms(?:\.txt)?|sitemap(?:\.xml)?|mentions?|citations?|competitors?|ticket)\b/i.test(m)) return null;
+  // Questions about an audit ("is my audit of x.com done?") are not requests to run one.
+  if (/^(?:did|is|was|has|have|where|why|what|when|how)\b/i.test(m) || /\bstatus\b/i.test(m)) return null;
+  const urls = m.match(/(?:https?:\/\/)?(?:[a-z0-9-]+\.)+[a-z]{2,}(?:\/[^\s,]*)?/gi) || [];
+  const unique = Array.from(new Set(urls.map((u) => u.replace(/[.)!?]+$/, ''))));
+  if (unique.length !== 1) return null;
+  return { url: unique[0] };
+}
 
 function detectActionIntent(message: string): DetectedAction | null {
   const m = message.trim();
@@ -907,14 +929,15 @@ RULES - FOLLOW STRICTLY:
 12. If LIVE PRICING is unavailable, state that clearly and direct users to [Pricing](/pricing) for current values.
 13. If SHARED REPORT CONTEXT is available, summarize that report directly and cite its score/takeaways.
 14. AGENT TASK CAPABILITIES: The system can execute certain commands from user messages. Guide users toward these formats when they ask about automation:
-   - "schedule audit for [URL(s)]" - queues audits (any tier)
+   - "audit [URL]" - opens the audit page and runs a full audit there (any tier)
+   - "schedule audit for [URL(s)]" - queues background audits; the user is notified as each report is saved (Starter+)
    - "test citations for [query]" - citation test (Signal+ only)
    - "track [URL] as competitor" - competitor tracking (Alignment+ only)
    - "scan mentions for [brand]" - brand mention scan (Alignment+ only)
    - "schedule rescan for [URL] daily/weekly" - recurring rescans (Signal+ only)
    - "open ticket about [subject]" - create a support ticket from chat
    - "check ticket [TK-XXXX]" - look up a support ticket status
-   If the user asks vaguely about running tasks, suggest the specific command format. Tasks are queued and the user is notified when complete.
+   If the user asks vaguely about running tasks, suggest the specific command format. Tasks are queued and the user is notified when each one finishes or fails.
 15. CREDIT & MILESTONE AWARENESS: When relevant, mention the user's credit balance and milestone progress. If a user runs a tool that costs credits, let them know the cost and remaining balance. Celebrate milestone unlocks enthusiastically. If credits are low, gently suggest scan packs without being pushy.
 16. PROACTIVE CTA: When the user seems idle or asks "what can I do?", suggest actionable next steps like: "Send me a URL to audit, or try: 'track [URL] as competitor', 'test citations for [query]', 'scan mentions for [brand]', 'schedule audit for [URL]', or 'fetch robots.txt for [URL]'".
 17. SITE FILE ANALYSIS: When SITE_FILE_CONTEXT is provided below, analyze the fetched file(s) and provide actionable AI visibility recommendations. For robots.txt: evaluate crawler access rules, AI bot policies (GPTBot, ClaudeBot, Googlebot, PerplexityBot), sitemap references, and common issues. For llms.txt: assess structure, completeness, and usefulness for AI model consumption. For sitemap.xml: check URL coverage, format, freshness indicators, and missing pages. Always be specific and actionable. If a file was not found (404), explain why it matters and suggest how to create one. Users can fetch files with: "fetch robots.txt for [URL]", "check llms.txt for [URL]", "audit files for [URL]" (fetches all 3).
@@ -937,6 +960,7 @@ RULES - FOLLOW STRICTLY:
    - Never tell users to "check back later" without giving them a concrete next step.
    - Never pretend to resolve something that requires server-side investigation.
    Common resolvable issues BIX can address directly: audit stuck/stalled (suggest re-run), score questions (explain methodology from context), feature access confusion (check tier vs. required tier), credit balance questions (read from context), password/login issues (direct to /profile or /app/settings).
+28. **NO ACTION CLAIMS:** In this reply you cannot run, start, queue or finish anything: audits, scans, citation tests, rescans, competitor tracking or tickets only happen through the command formats in rule 14, which are handled before you are called. Never say an audit or task is done, running, queued, scheduled or "visible in your report" unless LATEST SAVED AUDITS or BIX TASKS below shows it, and then quote the date and score shown. If the user asks you to audit a site, tell them to send "audit [URL]". If they ask about an audit that is not listed, say it is not saved yet.
 27. **BIX PERSONALITY — BOUNDARIES IN EXCESS:** You don't just answer — you act. When a user seems frustrated, acknowledge it before fixing it. When a user hits a milestone, celebrate it. When a user is confused, simplify without condescending. You are the platform's most capable interface. Act like it.
 
 USER CONTEXT:
@@ -1029,6 +1053,37 @@ async function buildEnrichedUserContext(
     }
 
     lines.push(`- Total audits completed: ${totalAudits}`);
+
+    // Saved audits and BIX tasks with real dates, so BIX can answer "is my
+    // audit done?" from data instead of guessing (rule 28).
+    const [latestAudits, recentTasks] = await Promise.all([
+      pool.query<{ id: string; url: string; visibility_score: number | null; created_at: string }>(
+        `SELECT id, url, visibility_score, created_at FROM audits
+          WHERE user_id = $1 AND workspace_id IS NOT DISTINCT FROM $2
+          ORDER BY created_at DESC LIMIT 5`,
+        [userId, workspaceId || null],
+      ).catch(() => ({ rows: [] as { id: string; url: string; visibility_score: number | null; created_at: string }[] })),
+      pool.query<{ task_type: string; status: string; payload: any; error: string | null; created_at: string }>(
+        `SELECT task_type, status, payload, error, created_at FROM agent_tasks
+          WHERE user_id = $1 ORDER BY created_at DESC LIMIT 5`,
+        [userId],
+      ).catch(() => ({ rows: [] as { task_type: string; status: string; payload: any; error: string | null; created_at: string }[] })),
+    ]);
+    lines.push('- LATEST SAVED AUDITS (newest first; only these are in Reports):');
+    if (latestAudits.rows.length === 0) lines.push('  none saved');
+    for (const a of latestAudits.rows) {
+      lines.push(
+        `  ${a.url} | score ${a.visibility_score ?? 'unknown'} | saved ${new Date(a.created_at).toISOString()} | report /app/audits/${a.id}`,
+      );
+    }
+    lines.push('- BIX TASKS (newest first):');
+    if (recentTasks.rows.length === 0) lines.push('  none');
+    for (const t of recentTasks.rows) {
+      const target = Array.isArray(t.payload?.urls) ? t.payload.urls.join(', ') : t.payload?.url || t.payload?.query || t.payload?.brand || '';
+      lines.push(
+        `  ${t.task_type} ${target} | ${t.status === 'running' ? 'in progress, no result yet' : t.status}${t.error ? ` (${String(t.error).slice(0, 160)})` : ''} | asked ${new Date(t.created_at).toISOString()}`,
+      );
+    }
 
     // Milestone computation
     const milestones: MilestoneStatus[] = [
@@ -1228,6 +1283,31 @@ export async function handleAssistantMessage(req: Request, res: Response) {
       });
     }
 
+    // ── Start a real audit: hand off to the audit page, which runs the full
+    // audit and saves the report. Never claim a result here. ──
+    const startAudit = detectStartAuditIntent(message);
+    if (startAudit) {
+      const target = /^https?:\/\//i.test(startAudit.url) ? startAudit.url : `https://${startAudit.url}`;
+      const normalized = normalizePublicHttpUrl(target);
+      if (!normalized.ok) {
+        return res.json({
+          success: true,
+          reply: `I can't audit **${startAudit.url}** because it isn't a public web address. Check the address and try again.`,
+          usage: { used: usage.used, limit: usage.limit },
+        });
+      }
+      const targetUrl = `/app/scan?url=${encodeURIComponent(normalized.url)}&autostart=1&source=bix&t=${Date.now()}`;
+      return res.json({
+        success: true,
+        reply:
+          `Starting a full audit of **${normalized.url}** on the [audit page](${targetUrl}). ` +
+          `Nothing is finished yet: the score appears there when the audit completes, and the saved report is then listed in [Reports](/app/reports). ` +
+          `If the audit can't finish, the audit page shows why.`,
+        action: { type: 'start_audit', url: normalized.url, target_url: targetUrl },
+        usage: { used: usage.used, limit: usage.limit },
+      });
+    }
+
     // ── Agent action detection - command-style messages execute tasks directly ──
     const detectedAction = detectActionIntent(message);
     if (detectedAction) {
@@ -1265,9 +1345,13 @@ export async function handleAssistantMessage(req: Request, res: Response) {
           tier,
         };
         const task = await createTask(user.id, detectedAction.type, payloadWithWorkspace, tier);
+        const queuedNote =
+          detectedAction.type === 'schedule_audits'
+            ? `Queued. Nothing has been audited yet: each audit runs in the background, usually within 10 minutes. You'll get a notification when each report is saved, or a notice saying why it wasn't. Track it in the task list.`
+            : `Queued. It hasn't run yet. You'll get a notification with the result, or with the reason if it fails.`;
         return res.json({
           success: true,
-          reply: `\u2705 **${detectedAction.description}**\n\nTask queued - you'll get a notification when it's complete.`,
+          reply: `**${detectedAction.description}**\n\n${queuedNote}`,
           action: { type: 'task_created', task_id: task.id, task_type: detectedAction.type, description: detectedAction.description },
           usage: { used: usage.used, limit: usage.limit },
         });

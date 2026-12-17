@@ -596,7 +596,10 @@ Disallow: /verify-email
 # Sub-sitemaps (for large-scale URL discovery):
 Sitemap: https://aivis.biz/sitemap-index.xml
 
-# AI crawlers, allow full access
+# Search and AI crawlers, allow full access
+User-agent: Googlebot
+Allow: /
+
 User-agent: GPTBot
 Allow: /
 

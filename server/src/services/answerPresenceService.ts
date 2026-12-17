@@ -2052,30 +2052,42 @@ async function testOneQuery(
       );
 
       const modelEntries = Object.entries(probe.models);
-      const brandMentionsInResults = modelEntries.filter(([, m]) => m.entity_cited).length;
       const citationStrength = probe.citation_probability;
 
       const aiRetrievalSucceeded = probe.successful_models > 0;
       const aiCategoryMatched = aiRetrievalSucceeded;
 
       // ── Verification layer: don't trust probe.mentioned directly ─────────────
-      // probeQueryViaAI can return false positives if a model paraphrases or
-      // mentions a related entity. verifyModelMention adds word-boundary pattern
-      // matching (and a hook for LLM-as-Judge in the future).
+      // A model "cites" the entity when its answer contains the name, which is
+      // also true of a refusal ("I don't have evidence that a product named SEO
+      // Control...") or a definition of the phrase. Each citing model's own
+      // answer is checked. Before 17 Dec 2026 only the first citing answer was
+      // checked, so seocontrol.app counted a refusal as a mention and showed it
+      // as the evidence, and a real Perplexity answer after a refusal was lost.
       let finalMentioned = false;
       let verifyConfidence: MatchConfidence = 'false_positive';
       let verifyMethod: QueryEvidence['match_method'] = 'fuzzy';
+      let verifiedSnippet: string | undefined;
+      const verifiedLabels = new Set<string>();
 
       if (probe.mentioned && aiRetrievalSucceeded) {
-        const verification = await verifyModelMention(
-          probe.snippet ?? '',
-          brandName,
-          entityAliases ?? [],
-          targetDomain,
-        );
-        finalMentioned = verification.mentioned;
-        verifyConfidence = verification.confidence;
-        verifyMethod = verification.method;
+        for (const [label, m] of modelEntries) {
+          if (m.status !== 'ok' || !m.entity_cited || !m.answer) continue;
+          const verification = await verifyModelMention(
+            m.answer,
+            brandName,
+            entityAliases ?? [],
+            targetDomain,
+          );
+          if (!verification.mentioned) continue;
+          verifiedLabels.add(label);
+          if (!finalMentioned) {
+            finalMentioned = true;
+            verifyConfidence = verification.confidence;
+            verifyMethod = verification.method;
+            verifiedSnippet = m.answer.slice(0, 240);
+          }
+        }
 
         // URL-grounded override: Perplexity/Gemini return cited_sources.
         // If the brand's own domain appears there, that's higher signal than
@@ -2086,6 +2098,8 @@ async function testOneQuery(
           verifyMethod = 'url';
         }
       }
+      const snippet = verifiedSnippet ?? probe.snippet;
+      const brandMentionsInResults = verifiedLabels.size || (finalMentioned ? 1 : 0);
 
       const aiDomainMatched = finalMentioned;
       const aiEvidenceReliability = !queryValid ? EVIDENCE_RELIABILITY.RESOLUTION_FAIL
@@ -2107,7 +2121,7 @@ async function testOneQuery(
           : !aiRetrievalSucceeded ? undefined
             : probe.mentioned ? 'false_positive' : 'true_negative',
         match_method: verifyMethod,
-        ...(probe.snippet !== undefined ? { snippet: probe.snippet } : {}),
+        ...(snippet !== undefined ? { snippet } : {}),
         citation_strength: finalMentioned ? citationStrength : 0,
         results_inspected: probe.successful_models,
         brand_mentions_in_results: finalMentioned ? brandMentionsInResults : 0,
@@ -2120,10 +2134,10 @@ async function testOneQuery(
         // null = that model did not answer.
         model_results: modelEntries.map(([label, m]) => ({
           label,
-          cited: m.status === 'ok' ? m.entity_cited : null,
+          cited: m.status === 'ok' ? verifiedLabels.has(label) : null,
         })),
-        sentiment: finalMentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
-        accuracy_pass: finalMentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
+        sentiment: finalMentioned ? classifySentiment(snippet ?? '') : 'neutral',
+        accuracy_pass: finalMentioned ? evaluateAccuracy(snippet, valueSignals) : false,
         qualification: {
           queryValid,
           entityResolvable: entityResolvable ?? true,
@@ -2320,7 +2334,7 @@ async function testOneQuery(
  * verification. Currently only the snippet is available.
  */
 const NO_INFO_RE =
-  /\b(?:i (?:do not|don't) have (?:enough |any )?(?:verified |reliable |specific )?(?:information|details|data)|i(?:'m| am) not (?:familiar|aware)|(?:no|not enough) (?:verified |reliable )?(?:information|details) (?:about|on)|i (?:could not|couldn't|cannot|can't) find (?:any )?(?:information|details)|without access to (?:a )?verified)/i;
+  /\b(?:i (?:do not|don't) have (?:enough |any )?(?:verified |reliable |specific |current |public )?(?:information|details|data|evidence|records?|knowledge)|i(?:'m| am) not (?:familiar|aware)|(?:no|not enough) (?:verified |reliable )?(?:information|details|evidence) (?:about|on|that)|i (?:could not|couldn't|cannot|can't) (?:find|verify|confirm)|i (?:do not|don't) know (?:of )?(?:a|any|the) (?:specific )?(?:product|company|tool|service|app)|please (?:provide|share) (?:a |the )?(?:product |website |vendor )?(?:link|url|name|website)|without access to (?:a )?verified)/i;
 const PRODUCT_CONTEXT_RE =
   /\b(?:apps?|tools?|platforms?|services?|software|products?|subscriptions?|pricing|priced|plans?|company|startup|brand|website|site|extension|saas|founded|launched|offers?|users?|customers?)\b|\$\s?\d/i;
 
@@ -2342,6 +2356,12 @@ export function brandMentionRejection(text: string, brandName: string, domain = 
   const words = brandName.trim().split(/\s+/).filter(Boolean);
   const plainPhrase = words.length >= 2 && words.every((w) => /^[A-Za-z]+$/.test(w) && !/[a-z][A-Z]/.test(w));
   if (plainPhrase && !PRODUCT_CONTEXT_RE.test(t)) return 'generic_phrase';
+  // A product name keeps its capitals; "an SEO control/review" is the phrase
+  // (seocontrol.app, 17 Dec 2026: counted as a mention of "SEO Control").
+  if (plainPhrase) {
+    const exact = new RegExp(`(^|[^A-Za-z])${words.join('\\s+')}(?![A-Za-z/])`);
+    if (!exact.test(t)) return 'generic_phrase';
+  }
   return null;
 }
 

@@ -2076,12 +2076,19 @@ function buildJavaScriptDetection(params: {
   };
 }
 
-async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResult> {
+/**
+ * fetchMs: time for the GET and its body only. The rest of this function
+ * parses the page and fetches robots.txt, the sitemap, llms.txt and other
+ * site files, which is not page load. seocontrol.app (17 Dec 2026) failed R01
+ * "Page loads within 3 seconds" with 4,725 ms measured around all of it.
+ */
+async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResult & { fetchMs?: number }> {
   console.log(`[Scraper] HTTP fetch fallback for ${url}`);
   const controller = new AbortController();
   const t = setTimeout(() => controller.abort(), timeoutMs);
 
   try {
+    const fetchStart = Date.now();
     const res = await fetch(url, {
       signal: controller.signal,
       headers: {
@@ -2094,7 +2101,8 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
     });
 
     const html = await res.text();
-    console.log(`[Scraper] Fetch got ${html.length} chars from ${url}`);
+    const fetchMs = Date.now() - fetchStart;
+    console.log(`[Scraper] Fetch got ${html.length} chars from ${url} in ${fetchMs} ms`);
 
     const data = parseHtml(html, url);
 
@@ -2102,7 +2110,7 @@ async function fetchFallback(url: string, timeoutMs: number): Promise<ScrapeResu
     // cross-site redirect, e.g. peerpush.net -> peerpush.com).
     await refreshSiteFiles(new URL(url), data);
 
-    return { url, data };
+    return { url, data, fetchMs };
   } finally {
     clearTimeout(t);
   }
@@ -2449,7 +2457,7 @@ export async function scrapeWebsite(inputUrl: string, opts?: ScrapeWebsiteOption
       thinHttpResult = result;
       // Time for one plain GET of the page, the closest thing this pipeline has
       // to what an AI crawler experiences. Used as page_load_ms (see below).
-      if (measuredHttpFetchMs === null) measuredHttpFetchMs = new Date().getTime() - stepStart;
+      if (measuredHttpFetchMs === null) measuredHttpFetchMs = result.fetchMs ?? new Date().getTime() - stepStart;
       const wordCount = result.data.wordCount || 0;
       const usable = isScrapeResultUsable(result);
       pipelineSteps.push({

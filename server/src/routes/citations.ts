@@ -2,6 +2,7 @@ import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
+import { requireTier } from '../middleware/tierGate.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { incrementUsage } from '../middleware/incrementUsage.js';
 import {
@@ -64,8 +65,11 @@ const requireAlignmentOrHigher = requireAnyBillingFeature(['competitorRetrievalA
 // further limited to 2 tests per week and 4 in total in startCitationTest.
 const requireSignal = requireAnyBillingFeature(['tripleCheckPipeline', 'multiModelConsensus', 'apiAccess']);
 
-// Paid tiers only (Alignment+): granular authority/citation/backlink checker
-router.post('/authority-check', requireAlignmentOrHigher, usageGate, incrementUsage, authorityGranularCheck);
+// Domain Rating (granular authority/citation/backlink checker): every paid tier.
+// Observers (free) and unauthenticated users are blocked. Plan limits still
+// apply through usageGate and incrementUsage.
+const requirePaidTier = requireTier('starter');
+router.post('/authority-check', requirePaidTier, usageGate, incrementUsage, authorityGranularCheck);
 router.get('/identity', requireAlignmentOrHigher, getCitationIdentity);
 
 // Prompt Intelligence query generation (Alignment+)

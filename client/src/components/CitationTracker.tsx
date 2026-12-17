@@ -838,7 +838,9 @@ export default function CitationTracker({
       }
       if (response.status === 403) {
         const errorData = await response.json().catch(() => ({}));
-        setError(errorData.error || 'Citation query generation requires the Alignment plan or higher.');
+        setError(
+          errorData.error || 'Citation query generation requires the Alignment plan or higher.'
+        );
         return;
       }
       if (!response.ok) {

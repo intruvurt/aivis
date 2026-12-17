@@ -581,7 +581,9 @@ const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
   [
     'Citation tests per month',
     ...DISPLAY_TIER_ORDER.map((tier) =>
-      meetsMinimumTier(tier, 'alignment') ? String(TIER_LIMITS[tier].maxCitationTestsPerMonth) : false
+      meetsMinimumTier(tier, 'alignment')
+        ? String(TIER_LIMITS[tier].maxCitationTestsPerMonth)
+        : false
     ),
   ],
   ['MCP Server (AI agents)', false, true, true, true, true, true],

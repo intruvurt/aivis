@@ -19,6 +19,7 @@ import {
 import { useTranslation } from 'react-i18next';
 import { useAuthStore } from '../stores/authStore.js';
 import { useWorkspaceStore } from '../stores/workspaceStore.js';
+import SiteSwitcher from './SiteSwitcher.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
@@ -282,6 +283,7 @@ export default function AppTopBar({ onMenuClick }: AppTopBarProps) {
 
       {/* Right - actions */}
       <div className="relative ml-auto flex items-center gap-1.5 max-[390px]:gap-1">
+        <SiteSwitcher />
         <button
           type="button"
           onClick={() => navigate('/app/team')}

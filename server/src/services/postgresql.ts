@@ -1165,6 +1165,16 @@ export async function runMigrations(): Promise<void> {
               created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
             )`,
               `ALTER TABLE workspace_invites ADD COLUMN IF NOT EXISTS invited_by UUID REFERENCES users(id) ON DELETE CASCADE`,
+              `CREATE TABLE IF NOT EXISTS workspace_sites (
+              id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+              workspace_id UUID NOT NULL REFERENCES workspaces(id) ON DELETE CASCADE,
+              domain TEXT NOT NULL,
+              label TEXT,
+              created_by_user_id UUID REFERENCES users(id) ON DELETE SET NULL,
+              created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+              UNIQUE (workspace_id, domain)
+            )`,
+              `CREATE INDEX IF NOT EXISTS idx_workspace_sites_workspace ON workspace_sites(workspace_id)`,
               `CREATE INDEX IF NOT EXISTS idx_workspace_invites_token ON workspace_invites(token)`,
               `CREATE INDEX IF NOT EXISTS idx_workspace_invites_workspace ON workspace_invites(workspace_id)`,
               `CREATE TABLE IF NOT EXISTS public_report_links (

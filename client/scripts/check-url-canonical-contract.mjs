@@ -15,10 +15,16 @@ function normalizeCanonicalUrl(input) {
   for (const key of Array.from(url.searchParams.keys())) {
     if (!url.searchParams.get(key)) url.searchParams.delete(key);
   }
-  url.pathname = url.pathname.replace(/\/{2,}/g, '/').replace(/\/+$/g, '');
+  // Same policy as client/src/lib/canonical.ts: non-root routes keep the
+  // trailing slash they are served with (Cloudflare serves /route/index.html),
+  // but files such as /file.pdf never get one.
+  url.pathname = url.pathname.replace(/\/{2,}/g, '/');
   if (!url.pathname) url.pathname = '/';
-  if (url.pathname !== '/' && url.pathname.endsWith('/'))
-    url.pathname = url.pathname.replace(/\/+$/g, '');
+  const lastSegment = url.pathname.split('/').pop() || '';
+  const looksLikeFile = /\.[a-z0-9]{2,5}$/i.test(lastSegment);
+  if (url.pathname !== '/' && !url.pathname.endsWith('/') && !looksLikeFile) {
+    url.pathname += '/';
+  }
   url.hash = '';
   return url.toString();
 }

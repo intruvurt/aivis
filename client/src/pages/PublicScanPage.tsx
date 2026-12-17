@@ -444,8 +444,22 @@ function ScanResultPanel({
         : tier === 'fair'
           ? 'Your page has some of the signals AI answer engines use, with clear gaps.'
           : 'Your page has the core signals AI answer engines use to pick sources.';
-  const probesTested = Number(answerPresence?.queries_tested ?? 0);
-  const probesMentioned = Number(answerPresence?.mentions_found ?? 0);
+  // Count only questions asked to AI models: answer presence also holds web
+  // search rows, including a site: search of the site itself that always
+  // finds it (seocontrol.app, 17 Dec 2026). Old results without evidence
+  // rows keep the totals.
+  const apEvidence: any[] = Array.isArray((answerPresence as any)?.evidence)
+    ? (answerPresence as any).evidence
+    : [];
+  const aiRows = apEvidence.filter(
+    (e) => e?.source === 'ai_simulation' && e?.qualification?.retrievalSucceeded !== false
+  );
+  const probesTested =
+    apEvidence.length > 0 ? aiRows.length : Number(answerPresence?.queries_tested ?? 0);
+  const probesMentioned =
+    apEvidence.length > 0
+      ? aiRows.filter((e) => e?.mentioned).length
+      : Number(answerPresence?.mentions_found ?? 0);
   const headline =
     probesTested > 0
       ? `${readinessHeadline} In live checks, AI engines mentioned you for ${probesMentioned} of ${probesTested} test questions.`

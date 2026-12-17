@@ -118,8 +118,53 @@ function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invis
   return 'invisible';
 }
 
-/** unit 'questions': answer presence counts test questions, not answers. */
-export type LiveChecks = { tested: number; mentioned: number; reusedFrom?: string; unit?: 'answers' | 'questions' };
+/**
+ * unit 'questions': answer presence counts test questions, not answers.
+ * unbranded*: the questions that did not name the brand, where a mention
+ * means an engine picked it unprompted.
+ */
+export type LiveChecks = {
+  tested: number;
+  mentioned: number;
+  reusedFrom?: string;
+  unit?: 'answers' | 'questions';
+  unbrandedTested?: number;
+  unbrandedMentioned?: number;
+};
+
+const squash = (v: string) => v.toLowerCase().replace(/[^a-z0-9]+/g, '');
+
+/**
+ * Counts only questions asked to AI models. answer_presence also holds web
+ * search rows, among them a `site:<domain>` search of the site itself that
+ * always finds it; seocontrol.app (17 Dec 2026) shared "AI engines mentioned
+ * it for 3 of 15 test questions" where 1 of the 3 was that search and the
+ * other 2 were questions that already named the brand (0 of 12 otherwise).
+ * Returns null when the result has no per-question evidence (old audits).
+ */
+export function aiQuestionCounts(ap: any): Omit<LiveChecks, 'reusedFrom' | 'unit'> | null {
+  const evidence: any[] = Array.isArray(ap?.evidence) ? ap.evidence : [];
+  if (evidence.length === 0) return null;
+  const rows = evidence.filter(
+    (e) => e?.source === 'ai_simulation' && e?.qualification?.retrievalSucceeded !== false,
+  );
+  const domains: string[] = ap?.identity_debug?.entity_graph?.domains ?? [];
+  const terms = [ap?.primary_entity, ...(ap?.aliases ?? []), ...domains.map((d) => String(d).split('.')[0])]
+    .filter((t): t is string => typeof t === 'string')
+    .map(squash)
+    .filter((t) => t.length >= 4);
+  const names = (q: string) => {
+    const flat = squash(q);
+    return terms.some((t) => flat.includes(t));
+  };
+  const unbranded = rows.filter((e) => !names(String(e?.query ?? '')));
+  return {
+    tested: rows.length,
+    mentioned: rows.filter((e) => e?.mentioned).length,
+    unbrandedTested: unbranded.length,
+    unbrandedMentioned: unbranded.filter((e) => e?.mentioned).length,
+  };
+}
 
 /** Readiness wording per band: describes on-page signals, not citations. */
 function readinessPhrase(score: number): string {
@@ -150,7 +195,12 @@ export function liveChecksFromResult(result: any): {
   if (judged > 0 && !cm?.reused) {
     return { liveChecks: { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) }, liveChecksPending: false };
   }
-  const tested = Number(ap?.queries_tested ?? 0);
+  const aiCounts = aiQuestionCounts(ap);
+  if (aiCounts && aiCounts.tested > 0) {
+    return { liveChecks: { ...aiCounts, unit: 'questions' }, liveChecksPending: false };
+  }
+  // Old results without per-question evidence: the totals include web search.
+  const tested = aiCounts ? 0 : Number(ap?.queries_tested ?? 0);
   if (tested > 0) {
     return { liveChecks: { tested, mentioned: Number(ap?.mentions_found ?? 0), unit: 'questions' }, liveChecksPending: false };
   }
@@ -174,6 +224,11 @@ export function liveCheckSentence(data: ReportAuditData): string {
   if (lc && lc.tested > 0) {
     const m = Math.max(0, Math.min(lc.mentioned, lc.tested));
     if (lc.unit === 'questions' && !lc.reusedFrom) {
+      const ut = lc.unbrandedTested ?? 0;
+      if (ut > 0 && ut < lc.tested) {
+        const um = Math.max(0, Math.min(lc.unbrandedMentioned ?? 0, ut));
+        return `In live checks, AI engines mentioned ${data.entityName} for ${m} of ${lc.tested} test questions, and for ${um} of the ${ut} that did not name it.`;
+      }
       return `In live checks, AI engines mentioned ${data.entityName} for ${m} of ${lc.tested} test questions.`;
     }
     if (lc.reusedFrom) {

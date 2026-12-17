@@ -444,56 +444,47 @@ export default function ALOEDashboardPage() {
           setPageSummaries(Array.isArray(payload?.pages) ? payload.pages : []);
         }
 
-        const lastUrl = window.localStorage.getItem('aivis.lastAnalyzedUrl') || '';
-        const normalizedUrl = String(lastUrl).trim();
-        if (!normalizedUrl) return;
-        const [queriesRes, ledgerRes] = await Promise.allSettled([
-          apiFetch('/api/citations/generate-queries', {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ url: normalizedUrl }),
-          }),
-          apiFetch(
-            `/api/citations/prompt-ledger?url=${encodeURIComponent(normalizedUrl)}&limit=120`
-          ),
-        ]);
-        if (queriesRes.status !== 'fulfilled' || !queriesRes.value.ok || cancelled) return;
-        const queryPayload = await queriesRes.value.json().catch(() => ({}) as any);
-        const mapping = Array.isArray(queryPayload?.prompt_mapping)
-          ? queryPayload.prompt_mapping
-          : [];
-        const queries = Array.isArray(queryPayload?.queries) ? queryPayload.queries : [];
-        const ledgerState = new Map<string, boolean>();
-        if (ledgerRes.status === 'fulfilled' && ledgerRes.value.ok) {
-          const ledgerPayload = await ledgerRes.value.json().catch(() => ({}) as any);
-          const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
-          for (const entry of prompts) {
-            const key = String(entry?.query || '')
-              .trim()
-              .toLowerCase();
-            if (!key) continue;
-            const mentioned = Boolean(entry?.mentioned);
-            const prior = ledgerState.get(key);
-            if (prior === true) continue;
-            ledgerState.set(key, mentioned);
-          }
+        // Read stored citation results for the active workspace. This used to
+        // POST /api/citations/generate-queries for the last URL audited in this
+        // browser on every visit: that charged a usage unit per page load and
+        // pointed at whatever site was audited last (often a competitor).
+        const ledgerRes = await apiFetch('/api/citations/prompt-ledger?limit=120');
+        if (!ledgerRes.ok || cancelled) return;
+        const ledgerPayload = await ledgerRes.json().catch(() => ({}) as any);
+        const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
+        const byPrompt = new Map<string, { prompt: string; mentioned: boolean; position: number | null }>();
+        for (const entry of prompts) {
+          const prompt = String(entry?.query || '').trim();
+          const key = prompt.toLowerCase();
+          if (!key) continue;
+          const mentioned = Boolean(entry?.mentioned);
+          const pos = Number(entry?.position);
+          const position = Number.isFinite(pos) && pos > 0 ? pos : null;
+          const prior = byPrompt.get(key);
+          if (prior?.mentioned) continue;
+          byPrompt.set(key, { prompt, mentioned, position });
         }
-        const rows: PromptRow[] = mapping.slice(0, 3).map((row: any, idx: number) => {
-          const prompt = String(row?.prompt || '').trim();
-          const state = ledgerState.get(prompt.toLowerCase());
-          const status: PromptRow['status'] =
-            state === true ? 'top' : state === false ? 'missing' : 'partial';
-          return {
-            id: `live-${idx}`,
-            prompt: prompt || String(queries[idx]?.query || queries[idx] || `Prompt ${idx + 1}`),
-            status,
-            position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '–',
-            competitors: 0,
-            action: String(
-              row?.reason || row?.recommended_block || 'Generate answer block and schema alignment'
-            ),
-          };
-        });
+        const rows: PromptRow[] = Array.from(byPrompt.values())
+          .sort((a, b) => Number(a.mentioned) - Number(b.mentioned))
+          .slice(0, 3)
+          .map((row, idx) => {
+            const status: PromptRow['status'] = !row.mentioned
+              ? 'missing'
+              : row.position === 1
+                ? 'top'
+                : 'partial';
+            return {
+              id: `live-${idx}`,
+              prompt: row.prompt,
+              status,
+              position: row.mentioned && row.position ? `#${row.position}` : '–',
+              competitors: 0,
+              action:
+                status === 'missing'
+                  ? 'Generate answer block and schema alignment'
+                  : 'Strengthen the cited answer to hold position',
+            };
+          });
         if (!cancelled && rows.length > 0) setLivePromptRows(rows);
       } catch {
         // Keep dashboard functional with derived/fallback data.

@@ -270,12 +270,16 @@ export default function AuditResultPage() {
         throw new Error(`Re-analysis failed (HTTP ${response.status})`);
       }
 
-      // Optionally: navigate to a pending state or refresh current page
-      // For now, just show a toast/alert
-      alert('Re-analysis started. Check back shortly for updated results.');
-
-      // Refresh the current audit
-      window.location.reload();
+      // A re-analysis saves a new audit row and keeps the old one. Reloading
+      // this page would show the old audit again, so go to the new one when
+      // the response names it, or to the report list (newest first) otherwise.
+      const body = await response.json().catch(() => null);
+      const newAuditId: unknown = body?.audit_id ?? body?.auditId;
+      if (typeof newAuditId === 'string' && newAuditId && newAuditId !== auditId) {
+        navigate(`/result/${encodeURIComponent(newAuditId)}`);
+      } else {
+        navigate('/app/reports');
+      }
     } catch (err) {
       const message = err instanceof Error ? err.message : 'Re-analysis failed';
       alert(message);

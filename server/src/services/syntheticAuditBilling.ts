@@ -29,8 +29,13 @@ export const THIN_CONTENT_BILLING_REASON =
 
 export const THIN_CONTENT_FUNDING_SOURCE = 'not_billed_thin_content' as const;
 
+export const PROCESSING_FAILED_BILLING_REASON =
+  'Analysis did not finish; an upload that fails or times out is not billed';
+
+export const PROCESSING_FAILED_FUNDING_SOURCE = 'not_billed_processing_failed' as const;
+
 /** Which non-billable outcome is being refunded. */
-export type NonBillableAuditKind = 'synthetic_fallback' | 'thin_content';
+export type NonBillableAuditKind = 'synthetic_fallback' | 'thin_content' | 'processing_failed';
 
 const KIND_META: Record<NonBillableAuditKind, { reason: string; funding_source: string; release_reason: string }> = {
   synthetic_fallback: {
@@ -42,6 +47,11 @@ const KIND_META: Record<NonBillableAuditKind, { reason: string; funding_source: 
     reason: THIN_CONTENT_BILLING_REASON,
     funding_source: THIN_CONTENT_FUNDING_SOURCE,
     release_reason: 'thin_content_not_billed',
+  },
+  processing_failed: {
+    reason: PROCESSING_FAILED_BILLING_REASON,
+    funding_source: PROCESSING_FAILED_FUNDING_SOURCE,
+    release_reason: 'processing_failed_not_billed',
   },
 };
 

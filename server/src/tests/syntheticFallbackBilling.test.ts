@@ -6,6 +6,7 @@ import { currentDir } from '../utils/runtimePaths.js';
 import {
   refundSyntheticAuditUsage,
   SYNTHETIC_FALLBACK_FUNDING_SOURCE,
+  PROCESSING_FAILED_FUNDING_SOURCE,
   THIN_CONTENT_FUNDING_SOURCE,
 } from '../services/syntheticAuditBilling.js';
 
@@ -149,6 +150,29 @@ describe('refundSyntheticAuditUsage', () => {
     expect(billing.reason).toMatch(/scrape-only/);
     expect(deps.releaseUsage).toHaveBeenCalledWith('res_thin', {
       reason: 'thin_content_not_billed',
+    });
+  });
+
+  it('labels failed-upload refunds with their own reason and release tag', async () => {
+    const deps = makeDeps();
+    const billing = await refundSyntheticAuditUsage({
+      userId: 'user_1',
+      requestId: 'req_failed',
+      kind: 'processing_failed',
+      dailyIncrements: 1,
+      reservationId: 'res_failed',
+      deps: deps as any,
+    });
+    expect(billing).toMatchObject({
+      charged: false,
+      credits_charged: 0,
+      funding_source: PROCESSING_FAILED_FUNDING_SOURCE,
+      monthly_scans_refunded: 1,
+      usage_reservation_released: true,
+    });
+    expect(billing.reason).toMatch(/fails or times out/);
+    expect(deps.releaseUsage).toHaveBeenCalledWith('res_failed', {
+      reason: 'processing_failed_not_billed',
     });
   });
 

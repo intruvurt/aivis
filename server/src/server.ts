@@ -21180,6 +21180,22 @@ app.post(
       (req.headers["x-request-id"] as string) ||
       `req_${new Date().getTime()}_${randomUUID().replace(/-/g, '').slice(0, 8)}`;
 
+    // An upload that ends in an error response did not produce an audit, so give
+    // back the usage that incrementUsage metered for it. Runs once per response.
+    res.on("finish", () => {
+      if (res.statusCode < 400) return;
+      void refundSyntheticAuditUsage({
+        userId: String((req as any).user?.id || (req as any).userId || "") || null,
+        requestId,
+        kind: "processing_failed",
+        dailyIncrements: Number(req.usageDailyIncrements || 0),
+        reservationId: req.usageReservationId || null,
+      }).then((billing) => {
+        if (billing.refund_errors?.length)
+          console.error(`[${requestId}] Upload refund incomplete:`, billing.refund_errors);
+      });
+    });
+
     req.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS);
     res.setTimeout(ANALYZE_ROUTE_TIMEOUT_MS, () => {
       if (res.headersSent) return;

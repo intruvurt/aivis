@@ -217,8 +217,11 @@ async function fetchRedditThreads(keywords: string[], minComments: number, minAg
       throw err;
     }
     for (const post of posts) {
-      if (post.num_comments < minComments) continue;
-      if (minAgeHours > 0 && post.created_utc > 0 && Date.now() / 1000 - post.created_utc < minAgeHours * 3600) continue;
+      // Web-search results carry no comment count or post time, so those filters can't apply to them.
+      if (!post.from_web_search) {
+        if (post.num_comments < minComments) continue;
+        if (minAgeHours > 0 && post.created_utc > 0 && Date.now() / 1000 - post.created_utc < minAgeHours * 3600) continue;
+      }
       const url = `https://www.reddit.com${post.permalink}`;
       if (seen.has(url)) continue;
       seen.add(url);

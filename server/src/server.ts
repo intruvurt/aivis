@@ -613,6 +613,14 @@ const ANALYZE_ROUTE_TIMEOUT_MS = readBoundedMsEnv(
   20_000,
   PROXY_HARD_LIMIT_MS - 1_000,
 );
+// Overall wall-clock budget for the upload AI step (all provider attempts together).
+// Must finish before the 55s response timer and the 66s route timer fire.
+const UPLOAD_AI_BUDGET_MS = readBoundedMsEnv(
+  "UPLOAD_AI_BUDGET_MS",
+  40_000,
+  10_000,
+  50_000,
+);
 const PIPELINE_DEADLINE_MS = readBoundedMsEnv(
   'PIPELINE_DEADLINE_MS',
   63_000,
@@ -21688,10 +21696,18 @@ Return ONLY valid JSON:
       const providerCandidates = providers.filter(
         (provider) => !isProviderInBackoff(provider.provider, provider.model),
       );
+      const aiDeadlineMs = Date.now() + UPLOAD_AI_BUDGET_MS;
       const fallback = await runDeterministicProviderFallback({
         providers: providerCandidates,
-        execute: (provider, model) =>
-          callAIProvider({
+        execute: (provider, model) => {
+          const remainingMs = aiDeadlineMs - Date.now();
+          if (remainingMs < 5_000) {
+            // Budget spent: fail fast so the client gets an error, not a 408.
+            return Promise.reject(
+              new Error(`AI time budget of ${UPLOAD_AI_BUDGET_MS}ms exhausted before ${provider}:${model}`),
+            );
+          }
+          return callAIProvider({
             provider,
             model,
             prompt,
@@ -21699,7 +21715,7 @@ Return ONLY valid JSON:
             endpoint: providers.find((p) => p.provider === provider && p.model === model)?.endpoint,
             opts: {
               max_tokens: 3000,
-              timeoutMs: 30_000,
+              timeoutMs: Math.min(30_000, remainingMs),
               monitorContext: {
                 route: '/api/analyze/upload',
                 requestId,
@@ -21707,7 +21723,8 @@ Return ONLY valid JSON:
                 userId: (req as any).user?.id,
               },
             },
-          }),
+          });
+        },
         validate: (value) => validateAuditResponseStrict(value),
         createDegraded: (failures) => {
           throw new Error(`No AI response from providers: ${failures.map((f) => `${f.provider}:${f.model}`).join(', ')}`);

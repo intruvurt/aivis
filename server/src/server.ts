@@ -15308,7 +15308,11 @@ async function awaitPendingLiveChecks(
 ): Promise<any> {
   let result = current ?? {};
   const deadline = Date.now() + Math.max(0, maxWaitMs);
-  while (result?.answer_presence_status === 'pending' && Date.now() < deadline) {
+  // Also wait for this run's model probe: seocontrol.app (17 Dec 2026) shared
+  // "checks were still running" though the probe finished 37 s after the audit.
+  const stillRunning = (r: any) =>
+    r?.answer_presence_status === 'pending' || r?.citation_measurement_status === 'running';
+  while (stillRunning(result) && Date.now() < deadline) {
     await new Promise((r) => setTimeout(r, 2_500));
     try {
       const { rows } = await getPool().query(`SELECT result FROM audits WHERE id = $1 LIMIT 1`, [auditId]);

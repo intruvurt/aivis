@@ -1089,7 +1089,7 @@ export function extractIdentity(html: string, domain: string): IdentityExtractio
     'FoodEstablishment', 'Restaurant', 'CafeOrCoffeeShop', 'Plumber', 'Electrician',
     'RealEstateAgent', 'InsuranceAgency', 'AccountingService', 'VeterinaryCare',
   ]);
-  const SOFTWARE_TYPES = new Set(['SoftwareApplication', 'WebApplication']);
+  const SOFTWARE_TYPES = new Set(['SoftwareApplication', 'WebApplication', 'MobileApplication']);
   // WebPage and WebSite are intentionally excluded — they are too generic (every
   // SaaS tool also declares them). Media classification for sites that only have
   // WebSite/WebPage schema must rely on the isMediaContent body/meta heuristic below.

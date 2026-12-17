@@ -147,7 +147,7 @@ export function buildEntityCodeChecks(profile: ProfileLike, scrape: ScrapeResult
   checks.push(
     f.same_as.length
       ? { id: 'same_as', label: 'sameAs profiles', status: 'pass', detail: `${f.same_as.length} external profile link(s) in schema sameAs.`, evidence_ids: schemaEv }
-      : { id: 'same_as', label: 'sameAs profiles', status: 'warn', detail: 'No sameAs links, so AI systems cannot cross-check the entity against other profiles.', evidence_ids: schemaEv.length ? schemaEv : homeEv },
+      : { id: 'same_as', label: 'sameAs profiles', status: 'warn', detail: "No sameAs links on the site's own organization or product node, so AI systems cannot cross-check it against other profiles.", evidence_ids: schemaEv.length ? schemaEv : homeEv },
   );
 
   const missing = profile.missing || [];

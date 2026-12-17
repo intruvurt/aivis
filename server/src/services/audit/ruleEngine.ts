@@ -808,7 +808,7 @@ const RULES: RuleDef[] = [
       const hasProductIntent =
         val?.hasLocalBusiness === true ||
         val?.hasService === true ||
-        types.some((t) => /SoftwareApplication|Product|SaaS|Offer/i.test(t));
+        types.some((t) => /SoftwareApplication|MobileApplication|WebApplication|Product|SaaS|Offer/i.test(t));
       return { passed: hasProductIntent, keys: ['structured_data'] };
     },
   },
@@ -1094,7 +1094,12 @@ const RULES: RuleDef[] = [
       const structured = ev.get('structured_data');
       const sVal = structured?.value as Record<string, unknown> | undefined;
       const types = (sVal?.uniqueTypes as string[] | undefined) ?? [];
-      const hasSoftwareSchema = types.some((t) => /SoftwareApplication|SaaS/i.test(t));
+      // MobileApplication, WebApplication and VideoGame are SoftwareApplication
+      // subtypes: seocontrol.app (MobileApplication + Offer) lost 15 points
+      // for "no Product schema" on 17 Dec 2026.
+      const hasSoftwareSchema = types.some((t) =>
+        /SoftwareApplication|MobileApplication|WebApplication|VideoGame|SaaS/i.test(t),
+      );
       return { passed: pVal?.present === true || hasSoftwareSchema, keys: ['ecommerce_platform', 'product_schema', 'structured_data'] };
     },
   },

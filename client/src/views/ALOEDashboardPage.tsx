@@ -452,7 +452,10 @@ export default function ALOEDashboardPage() {
         if (!ledgerRes.ok || cancelled) return;
         const ledgerPayload = await ledgerRes.json().catch(() => ({}) as any);
         const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
-        const byPrompt = new Map<string, { prompt: string; mentioned: boolean; position: number | null }>();
+        const byPrompt = new Map<
+          string,
+          { prompt: string; mentioned: boolean; position: number | null }
+        >();
         for (const entry of prompts) {
           const prompt = String(entry?.query || '').trim();
           const key = prompt.toLowerCase();

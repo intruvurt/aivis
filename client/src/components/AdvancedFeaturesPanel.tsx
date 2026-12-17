@@ -1019,8 +1019,8 @@ function ThirdPartyIntegrationsPanel() {
               {selected === 'custom' && (
                 <p className="text-[11px] text-white/40 mt-1.5">
                   Receives <code className="text-white/60">POST</code> with{' '}
-                  <code className="text-white/60">X-AiVIS-Signature</code> HMAC header
-                  on audit events.
+                  <code className="text-white/60">X-AiVIS-Signature</code> HMAC header on audit
+                  events.
                 </p>
               )}
             </div>

@@ -21,7 +21,12 @@ function json(status: number, body: unknown, headers: Record<string, string> = {
 }
 
 function resetStore(token: string | null) {
-  useAuthStore.setState({ user: token ? (USER as any) : null, token, isAuthenticated: !!token, isHydrated: true });
+  useAuthStore.setState({
+    user: token ? (USER as any) : null,
+    token,
+    isAuthenticated: !!token,
+    isHydrated: true,
+  });
   localStorage.setItem('aivis_auth_refresh_hint', '1');
   if (token) localStorage.setItem('aivis_auth_session_token', token);
 }
@@ -34,7 +39,9 @@ describe('shouldAdoptPeerResult', () => {
     expect(coordinator.shouldAdoptPeerResult(peer, null, now)).toBe(true);
   });
   it('ignores stale results and the token we already have', () => {
-    expect(coordinator.shouldAdoptPeerResult({ ...peer, at: now - 60_000 }, 'old', now)).toBe(false);
+    expect(coordinator.shouldAdoptPeerResult({ ...peer, at: now - 60_000 }, 'old', now)).toBe(
+      false
+    );
     expect(coordinator.shouldAdoptPeerResult(peer, 'new', now)).toBe(false);
     expect(coordinator.shouldAdoptPeerResult(null, 'old', now)).toBe(false);
   });
@@ -55,7 +62,12 @@ describe('refreshUser across tabs', () => {
 
   it('reuses a fresh result from another tab without calling the server', async () => {
     resetStore('old');
-    coordinator.writeSharedRefreshResult({ at: Date.now(), token: 'peer-token', userId: 'u_1', user: USER });
+    coordinator.writeSharedRefreshResult({
+      at: Date.now(),
+      token: 'peer-token',
+      userId: 'u_1',
+      user: USER,
+    });
     const fetchMock = vi.fn();
     vi.stubGlobal('fetch', fetchMock);
 
@@ -81,7 +93,12 @@ describe('refreshUser across tabs', () => {
 
   it('keeps the session when refresh is rate limited', async () => {
     resetStore('old');
-    vi.stubGlobal('fetch', vi.fn().mockResolvedValue(json(429, { code: 'REFRESH_TOO_FREQUENT' }, { 'Retry-After': '20' })));
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(json(429, { code: 'REFRESH_TOO_FREQUENT' }, { 'Retry-After': '20' }))
+    );
 
     await expect(useAuthStore.getState().refreshUser({ force: true })).resolves.toBe(false);
     const state = useAuthStore.getState();
@@ -112,7 +129,10 @@ describe('runWithWebLock', () => {
       locks: {
         request: (_n: string, _o: unknown, cb: () => Promise<unknown>) => {
           const run = queue.then(cb);
-          queue = run.then(() => undefined, () => undefined);
+          queue = run.then(
+            () => undefined,
+            () => undefined
+          );
           return run;
         },
       },
@@ -136,7 +156,9 @@ describe('runWithWebLock', () => {
     vi.stubGlobal('navigator', {
       locks: {
         request: (_n: string, o: { signal?: AbortSignal }) =>
-          new Promise((_res, rej) => o.signal?.addEventListener('abort', () => rej(new Error('aborted')))),
+          new Promise((_res, rej) =>
+            o.signal?.addEventListener('abort', () => rej(new Error('aborted')))
+          ),
       },
     });
     await expect(coordinator.runWithWebLock(async () => 'ran', 10)).resolves.toBe('ran');

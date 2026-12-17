@@ -288,7 +288,10 @@ export default function GuideBot() {
     }
 
     if (lastAction.type === 'start_audit') {
-      if (typeof lastAction.target_url === 'string' && lastAction.target_url.startsWith('/app/scan')) {
+      if (
+        typeof lastAction.target_url === 'string' &&
+        lastAction.target_url.startsWith('/app/scan')
+      ) {
         navigate(lastAction.target_url);
         setBixNotice(
           `Opened the audit page for ${lastAction.url || 'your site'}. The audit runs there; the report is saved when it finishes.`
@@ -687,7 +690,8 @@ export default function GuideBot() {
                     <ListTodo className="w-8 h-8 text-white/20 mx-auto mb-2" />
                     <p className="text-xs text-white/40">No tasks yet</p>
                     <p className="text-[10px] text-white/30 mt-1">
-                      Try: &quot;audit example.com&quot; or &quot;schedule audit for example.com&quot;
+                      Try: &quot;audit example.com&quot; or &quot;schedule audit for
+                      example.com&quot;
                     </p>
                   </div>
                 )}
@@ -750,22 +754,26 @@ export default function GuideBot() {
 
                       {task.task_type === 'schedule_audits' &&
                         Array.isArray(task.result?.audits) &&
-                        (task.result!.audits as Array<{ url: string; audit_id: string }>).map((a) => (
-                          <Link
-                            key={a.audit_id}
-                            to={`/app/audits/${encodeURIComponent(a.audit_id)}`}
-                            className="block text-[10px] text-cyan-300 hover:underline truncate"
-                          >
-                            Open report: {a.url}
-                          </Link>
-                        ))}
+                        (task.result!.audits as Array<{ url: string; audit_id: string }>).map(
+                          (a) => (
+                            <Link
+                              key={a.audit_id}
+                              to={`/app/audits/${encodeURIComponent(a.audit_id)}`}
+                              className="block text-[10px] text-cyan-300 hover:underline truncate"
+                            >
+                              Open report: {a.url}
+                            </Link>
+                          )
+                        )}
                       {task.task_type === 'schedule_audits' &&
                         Array.isArray(task.result?.failures) &&
-                        (task.result!.failures as Array<{ url: string; reason: string }>).map((f) => (
-                          <p key={f.url} className="text-[10px] text-red-300/70">
-                            {f.url}: {f.reason}
-                          </p>
-                        ))}
+                        (task.result!.failures as Array<{ url: string; reason: string }>).map(
+                          (f) => (
+                            <p key={f.url} className="text-[10px] text-red-300/70">
+                              {f.url}: {f.reason}
+                            </p>
+                          )
+                        )}
 
                       {task.error && (
                         <p className="text-[10px] text-red-300/70 truncate">{task.error}</p>

@@ -27,18 +27,24 @@ const PERSONAL_PROFILES = [
 
 function staticOrganizationNode(): Record<string, any> {
   const html = read('index.html');
-  const blocks = [...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g)];
+  const blocks = [
+    ...html.matchAll(/<script type="application\/ld\+json"[^>]*>([\s\S]*?)<\/script>/g),
+  ];
   for (const [, body] of blocks) {
     const parsed = JSON.parse(body);
     const nodes = Array.isArray(parsed['@graph']) ? parsed['@graph'] : [parsed];
-    const org = nodes.find((n: any) => n['@type'] === 'Organization' && n['@id'] === ORGANIZATION_ID);
+    const org = nodes.find(
+      (n: any) => n['@type'] === 'Organization' && n['@id'] === ORGANIZATION_ID
+    );
     if (org) return org;
   }
   throw new Error('index.html has no static Organization node');
 }
 
 function landingOrganizationNode(): Record<string, any> {
-  const org = (landingSchema['@graph'] as unknown as any[]).find((n) => n['@type'] === 'Organization');
+  const org = (landingSchema['@graph'] as unknown as any[]).find(
+    (n) => n['@type'] === 'Organization'
+  );
   if (!org) throw new Error('landingSchema has no Organization node');
   return org;
 }
@@ -79,7 +85,9 @@ describe('entityFacts: one consistent Organization identity', () => {
     const html = read('index.html');
     const body = html.slice(html.indexOf('<body'));
     expect(body).toContain(ENTITY_FACTS.disambiguatingDescription);
-    expect(html).toContain('Is AiVIS Cite Ledger (aivis.biz) the same as other companies named Aivis?');
+    expect(html).toContain(
+      'Is AiVIS Cite Ledger (aivis.biz) the same as other companies named Aivis?'
+    );
   });
 
   it('publishes the statement in llms.txt', () => {
@@ -88,7 +96,7 @@ describe('entityFacts: one consistent Organization identity', () => {
 
   it('prerender script reads the canonical facts instead of hardcoding them', () => {
     const script = read('scripts/prerender-routes.mjs');
-    expect(script).toContain("src/seo/entityFacts.json");
+    expect(script).toContain('src/seo/entityFacts.json');
     expect(script).not.toMatch(/legalName: 'AiVIS Cite Ledger'/);
     expect(script).not.toMatch(/foundingDate: '20\d\d/);
   });

@@ -716,12 +716,7 @@ export default function ScoreFixPage() {
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{
-          __html: JSON.stringify(scoreFixJsonLd).replace(/</g, '\\u003c'),
-        }}
-      />
+      {/* JSON-LD is injected into <head> by usePageMeta({ structuredData }) above. */}
       <div>
         <h1 className="text-xl font-semibold text-white flex items-center gap-2">
           <Sparkles className="h-5 w-5 ui-accent-text-strong" />

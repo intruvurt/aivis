@@ -151,7 +151,9 @@ function dedupeSchemaTypeScripts(schemaType: string): void {
   // here (e.g. FAQPage) was silently deleting it, which is why the audit kept
   // reading Schema = 0 even though the static JSON-LD is served.
   const scripts = Array.from(
-    document.querySelectorAll('script[type="application/ld+json"]:not([data-static-schema])')
+    document.head.querySelectorAll(
+      'script[type="application/ld+json"]:not([data-static-schema]):not([data-rh])'
+    )
   ) as HTMLScriptElement[];
 
   const matchingScripts = scripts.filter((script) => scriptContainsSchemaType(script, schemaType));
@@ -350,13 +352,18 @@ function setStructuredData(
   const incomingIds = new Set(items.flatMap((item) => readSchemaIds(item)));
 
   if (incomingTypes.size > 0 || incomingIds.size > 0) {
-    document
+    document.head
       // Never touch the permanent static homepage schema (data-static-schema):
       // removing it leaves JS-rendering crawlers/auditors with zero structured
       // data when the client-side injection isn't captured, which read as
       // Schema=0 in the audit. Keep it alongside any page-injected schema.
+      // Only search <head>, and skip react-helmet tags (data-rh): JSON-LD
+      // <script> elements rendered by React components live in <body> and are
+      // owned by React. Removing one here makes React throw
+      // "removeChild: The node to be removed is not a child of this node"
+      // when that page unmounts (seen on /app/score-fix via LazyChunkBoundary).
       .querySelectorAll(
-        'script[type="application/ld+json"]:not([data-page-schema]):not([data-static-schema])'
+        'script[type="application/ld+json"]:not([data-page-schema]):not([data-static-schema]):not([data-rh])'
       )
       .forEach((scriptEl) => {
         const script = scriptEl as HTMLScriptElement;

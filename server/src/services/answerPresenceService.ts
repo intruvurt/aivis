@@ -2035,7 +2035,9 @@ async function testOneQuery(
   const AI_TIERS = new Set<string>(['alignment', 'signal', 'agency', 'scorefix']); // alignment+ only; starter gets web-presence signal
   // Skip AI probes for queries containing search operators (site:, -site:, "quoted") —
   // these are web-search-specific and produce garbage when sent to language models.
-  const hasSearchOperators = /["-]site:|^"/.test(query.text);
+  // A bare "site:aivis.biz ..." query (no leading quote or minus) used to slip
+  // through and was asked to language models, which then "missed" the brand.
+  const hasSearchOperators = /(^|\s)-?site:|^"/i.test(query.text);
   const useAiProbe = !!apiKey && !!tier && AI_TIERS.has(tier) && !hasSearchOperators &&
     String(process.env.AUDIT_AUTO_CITATION_TEST ?? 'true').trim().toLowerCase() !== 'false';
 
@@ -2113,6 +2115,12 @@ async function testOneQuery(
         citations_total: probe.cited_sources.length,
         competitor_sources: [],
         contextual_hit: finalMentioned && isContextualQuery(query),
+        // Per-model outcome so reports can show which engines named the brand.
+        // null = that model did not answer.
+        model_results: modelEntries.map(([label, m]) => ({
+          label,
+          cited: m.status === 'ok' ? m.entity_cited : null,
+        })),
         sentiment: finalMentioned ? classifySentiment(probe.snippet ?? '') : 'neutral',
         accuracy_pass: finalMentioned ? evaluateAccuracy(probe.snippet, valueSignals) : false,
         qualification: {

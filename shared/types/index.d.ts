@@ -1949,6 +1949,8 @@ export interface QueryEvidence {
     source: string;
     /** Whether the brand/entity appeared in results */
     mentioned: boolean;
+    /** Per-model outcome for AI probes (null cited = model did not answer). */
+    model_results?: Array<{ label: string; cited: boolean | null }>;
     /** Spec-graded match confidence for the best result in this query */
     match_confidence?: MatchConfidence;
     /** Position in result list (1-indexed), if applicable */

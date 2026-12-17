@@ -435,6 +435,47 @@ export async function createOrRefreshPublicReportLink(args: {
   };
 }
 
+/**
+ * Rewrite a public report link's summary, headline and share text from the
+ * audit's current live-check fields. Links made while the live AI answer
+ * checks were still running kept "Live AI answer checks were still running"
+ * forever (aivis.biz, 17 Dec 2026), even after the checks finished and the
+ * report itself showed them. Called whenever a late check is saved.
+ * Returns true when a link existed and was rewritten.
+ */
+export async function refreshPublicReportLinkLiveChecks(
+  auditId: string,
+  auditResult: Record<string, unknown>,
+): Promise<boolean> {
+  if (!auditId) return false;
+  const pool = getPool();
+  const { rows } = await pool.query(
+    `SELECT slug, entity_name, visibility_score, snapshot_json FROM public_report_links WHERE audit_id = $1 LIMIT 1`,
+    [auditId],
+  );
+  const link = rows[0];
+  if (!link?.slug) return false;
+  const snap = (typeof link.snapshot_json === 'string' ? JSON.parse(link.snapshot_json) : link.snapshot_json) || {};
+  const r: any = auditResult || {};
+  const data: ReportAuditData = {
+    entityName: String(link.entity_name || snap.entityName || 'This brand'),
+    score: Number(link.visibility_score ?? snap.score ?? 0),
+    citationRate: snap.citationRate,
+    authoritySources: snap.authoritySources,
+    topGap: snap.topGap,
+    topModel: snap.topModel,
+    ...liveChecksFromResult(r),
+    preliminary: r?.score_commit?.allowed === false,
+  };
+  await pool.query(
+    `UPDATE public_report_links
+        SET report_title = $2, report_summary = $3, headline = $4, share_message = $5, updated_at = NOW()
+      WHERE audit_id = $1`,
+    [auditId, generateReportTitle(data), generateReportSummary(data), generateHeadline(data), generateShareMessage(data, String(link.slug))],
+  );
+  return true;
+}
+
 /** 
  * P0 Authorization: Verify link is active and not expired.
  * @throws Error if link is revoked or past expiration.

@@ -37,8 +37,8 @@ function ScanList() {
       <div>
         <h1 className="text-2xl font-semibold">Brand prompts</h1>
         <p className="mt-1 text-sm text-white/70">
-          Pick a scan to see the questions it asked. Confirm the ones that are about your brand. Only confirmed
-          questions count toward your brand's results.
+          Pick a scan to see the questions it asked. Confirm the ones that are about your brand.
+          Only confirmed questions count toward your brand's results.
         </p>
       </div>
 
@@ -47,9 +47,15 @@ function ScanList() {
           <Loader2 className="h-4 w-4 animate-spin" /> Loading your scans…
         </p>
       )}
-      {!loading && error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      {!loading && error && (
+        <p role="alert" className="text-sm text-rose-300">
+          {error}
+        </p>
+      )}
       {!loading && !error && scans.length === 0 && (
-        <p className="text-sm text-white/70">You have no completed scans yet. Run an audit to see its questions here.</p>
+        <p className="text-sm text-white/70">
+          You have no completed scans yet. Run an audit to see its questions here.
+        </p>
       )}
 
       {!loading &&
@@ -60,7 +66,9 @@ function ScanList() {
             className={`${box} block hover:bg-white/[0.04]`}
           >
             <p className="text-sm text-white">{s.domain}</p>
-            <p className="mt-1 text-xs text-white/60">Scanned {new Date(s.created_at).toLocaleDateString()}</p>
+            <p className="mt-1 text-xs text-white/60">
+              Scanned {new Date(s.created_at).toLocaleDateString()}
+            </p>
           </Link>
         ))}
     </div>
@@ -93,7 +101,10 @@ function ScanPrompts({ scanId }: { scanId: string }) {
     const res = await bindPrompt(p.scan_query_id, p.scan_domain);
     setBusyId(null);
     if (!res.ok) {
-      setRowError((e) => ({ ...e, [p.scan_query_id]: res.error || 'Could not save this choice. Try again.' }));
+      setRowError((e) => ({
+        ...e,
+        [p.scan_query_id]: res.error || 'Could not save this choice. Try again.',
+      }));
       return;
     }
     await load();
@@ -102,11 +113,14 @@ function ScanPrompts({ scanId }: { scanId: string }) {
   return (
     <div className="mx-auto max-w-3xl space-y-4 p-6 text-white">
       <div>
-        <Link to="/app/prompt-binding" className="text-sm text-white/60 hover:text-white">All scans</Link>
+        <Link to="/app/prompt-binding" className="text-sm text-white/60 hover:text-white">
+          All scans
+        </Link>
         <h1 className="mt-2 text-2xl font-semibold">Questions from this scan</h1>
         <p className="mt-1 text-sm text-white/70">
-          Confirm a question only if it is about the site you scanned. Confirming links it to that site. Questions
-          you don't confirm are shown as not confirmed, and they are never counted as wrong.
+          Confirm a question only if it is about the site you scanned. Confirming links it to that
+          site. Questions you don't confirm are shown as not confirmed, and they are never counted
+          as wrong.
         </p>
       </div>
 
@@ -115,7 +129,11 @@ function ScanPrompts({ scanId }: { scanId: string }) {
           <Loader2 className="h-4 w-4 animate-spin" /> Loading questions…
         </p>
       )}
-      {!loading && error && <p role="alert" className="text-sm text-rose-300">{error}</p>}
+      {!loading && error && (
+        <p role="alert" className="text-sm text-rose-300">
+          {error}
+        </p>
+      )}
       {!loading && !error && prompts.length === 0 && (
         <p className="text-sm text-white/70">This scan has no questions.</p>
       )}
@@ -124,14 +142,19 @@ function ScanPrompts({ scanId }: { scanId: string }) {
         prompts.map((p) => {
           const confirmed = Boolean(p.brand_id);
           return (
-            <div key={p.scan_query_id} className={`${box} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}>
+            <div
+              key={p.scan_query_id}
+              className={`${box} flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between`}
+            >
               <div className="min-w-0">
                 <p className="text-sm text-white">{p.query}</p>
                 <p className="mt-1 text-xs text-white/60">
                   {confirmed ? `Confirmed as about ${p.brand_id}` : 'Not confirmed yet'}
                 </p>
                 {rowError[p.scan_query_id] && (
-                  <p role="alert" className="mt-1 text-xs text-rose-300">{rowError[p.scan_query_id]}</p>
+                  <p role="alert" className="mt-1 text-xs text-rose-300">
+                    {rowError[p.scan_query_id]}
+                  </p>
                 )}
               </div>
               {!confirmed && (

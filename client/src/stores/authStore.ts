@@ -590,7 +590,12 @@ export const useAuthStore = create<AuthState>((set, get) => ({
           clearRefreshRateLimit();
           lastRefreshFailureAt = 0;
           if (nextToken) {
-            writeSharedRefreshResult({ at: nowMs(), token: nextToken, userId: nextUser.id, user: nextUser });
+            writeSharedRefreshResult({
+              at: nowMs(),
+              token: nextToken,
+              userId: nextUser.id,
+              user: nextUser,
+            });
           }
           return true;
         }
@@ -626,7 +631,9 @@ export const useAuthStore = create<AuthState>((set, get) => ({
         if (isRace && attempt < 2) {
           // Another tab rotated (or is rotating) the cookie. Its result is
           // usually already shared; otherwise retry with the new cookie.
-          await delay(Math.min(2000, parseRetryAfterMs(response.headers.get('Retry-After'))) + attempt * 250);
+          await delay(
+            Math.min(2000, parseRetryAfterMs(response.headers.get('Retry-After'))) + attempt * 250
+          );
           if (adoptPeerResult()) return true;
           continue;
         }

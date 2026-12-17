@@ -10,10 +10,7 @@ import { Link } from 'react-router-dom';
 import { ArrowRight, Database } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import PublicPageFrame from '../components/PublicPageFrame.js';
-import {
-  buildWebPageSchema,
-  buildBreadcrumbSchema,
-} from '../lib/seoSchema.js';
+import { buildWebPageSchema, buildBreadcrumbSchema } from '../lib/seoSchema.js';
 
 export default function DatasetPublicPage() {
   usePageMeta({

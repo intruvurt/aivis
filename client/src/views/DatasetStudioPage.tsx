@@ -485,43 +485,45 @@ export default function DatasetStudioPage() {
         </h1>
         <p className="text-sm text-white/50 mt-1">
           Your saved audit recommendations and any text you add appear here, grouped in one list.
-          Each entry can be labelled by AI, and each one you verify gets a permanent fingerprint,
-          so you can later prove it has not changed. Verifying does not check whether the text is
-          true. Examples marked “AI example” are generated and never mixed with real text.
+          Each entry can be labelled by AI, and each one you verify gets a permanent fingerprint, so
+          you can later prove it has not changed. Verifying does not check whether the text is true.
+          Examples marked “AI example” are generated and never mixed with real text.
         </p>
       </motion.div>
 
       {/* Vertical selector */}
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-        {(Object.keys(VERTICAL_META) as DatasetVertical[]).filter((v) => {
-          // Hide empty categories; keep the one the user is viewing.
-          return v === activeVertical || (summaries[v]?.total_entries ?? 0) > 0;
-        }).map((v) => {
-          const meta = VERTICAL_META[v];
-          const sum = summaries[v];
-          const active = v === activeVertical;
-          return (
-            <button
-              key={v}
-              onClick={() => setActiveVertical(v)}
-              className={`rounded-xl border p-4 text-left transition-all ${
-                active
-                  ? `${meta.colour} ring-1 ring-white/20`
-                  : 'border-white/10 bg-white/[0.02] hover:border-white/20'
-              }`}
-            >
-              <p className="text-sm font-semibold text-white">{meta.label}</p>
-              <p className="text-xs text-white/40 mt-0.5">{meta.description}</p>
-              {sum && (
-                <div className="flex items-center gap-3 mt-3 text-xs text-white/50">
-                  <span>{sum.total_entries} entries</span>
-                  <span>{sum.by_stage?.audited ?? 0} audited</span>
-                  <span>{sum.by_origin?.synthetic ?? 0} AI examples</span>
-                </div>
-              )}
-            </button>
-          );
-        })}
+        {(Object.keys(VERTICAL_META) as DatasetVertical[])
+          .filter((v) => {
+            // Hide empty categories; keep the one the user is viewing.
+            return v === activeVertical || (summaries[v]?.total_entries ?? 0) > 0;
+          })
+          .map((v) => {
+            const meta = VERTICAL_META[v];
+            const sum = summaries[v];
+            const active = v === activeVertical;
+            return (
+              <button
+                key={v}
+                onClick={() => setActiveVertical(v)}
+                className={`rounded-xl border p-4 text-left transition-all ${
+                  active
+                    ? `${meta.colour} ring-1 ring-white/20`
+                    : 'border-white/10 bg-white/[0.02] hover:border-white/20'
+                }`}
+              >
+                <p className="text-sm font-semibold text-white">{meta.label}</p>
+                <p className="text-xs text-white/40 mt-0.5">{meta.description}</p>
+                {sum && (
+                  <div className="flex items-center gap-3 mt-3 text-xs text-white/50">
+                    <span>{sum.total_entries} entries</span>
+                    <span>{sum.by_stage?.audited ?? 0} audited</span>
+                    <span>{sum.by_origin?.synthetic ?? 0} AI examples</span>
+                  </div>
+                )}
+              </button>
+            );
+          })}
       </div>
 
       {/* Pipeline stage overview */}
@@ -778,7 +780,7 @@ export default function DatasetStudioPage() {
                       navigator.clipboard.writeText(
                         JSON.stringify(entry.provenance_jsonld, null, 2)
                       );
-                      toast.success("Provenance copied");
+                      toast.success('Provenance copied');
                     }}
                     className="p-1.5 rounded hover:bg-white/10 text-white/40 hover:text-white transition-colors"
                     title="Copy JSON-LD"

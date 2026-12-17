@@ -124,7 +124,10 @@ export function hasWebLocks(): boolean {
  * be obtained in time, the task runs anyway: the server tolerates a short
  * overlap, and a stuck tab must never keep the others signed out.
  */
-export async function runWithWebLock<T>(task: () => Promise<T>, waitMs = WEB_LOCK_WAIT_MS): Promise<T> {
+export async function runWithWebLock<T>(
+  task: () => Promise<T>,
+  waitMs = WEB_LOCK_WAIT_MS
+): Promise<T> {
   const locks = getLockManager();
   if (!locks) return task();
 

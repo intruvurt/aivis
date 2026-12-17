@@ -23,7 +23,11 @@ import {
  * even if the store module was never loaded in this session.
  */
 const logoutCleanups = new Set<() => void>();
-export const PER_ACCOUNT_STORAGE_KEYS = ['aivis-analysis', 'aivis-workspace'] as const;
+export const PER_ACCOUNT_STORAGE_KEYS = [
+  'aivis-analysis',
+  'aivis-workspace',
+  'aivis.lastAnalyzedUrl',
+] as const;
 
 export function registerLogoutCleanup(fn: () => void): () => void {
   logoutCleanups.add(fn);

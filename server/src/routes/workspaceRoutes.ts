@@ -3,6 +3,7 @@ import { body, validationResult } from 'express-validator';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireWorkspacePermission } from '../middleware/workspacePermission.js';
+import { normalizeSiteDomain } from '../utils/siteDomain.js';
 import {
   createOrganizationWorkspace,
   listWorkspaceMembers,
@@ -461,6 +462,78 @@ router.put(
       res.json({ success: true });
     } catch {
       internalServerError(res, 'Failed to save site profile');
+    }
+  },
+);
+
+// ─── Workspace sites ─────────────────────────────────────────────────────────
+// A workspace owns a list of sites (domains). Every "current site" in the app
+// should come from this list the user picked, not from the last audit run.
+
+router.get('/sites', workspaceRequired, async (req: Request, res: Response) => {
+  try {
+    const workspaceId = String((req as any).workspace?.id || '');
+    if (!workspaceId) return res.status(403).json({ success: false, error: 'Workspace context required' });
+    const { rows } = await getPool().query(
+      `SELECT id, domain, label, created_at
+         FROM workspace_sites
+        WHERE workspace_id = $1
+        ORDER BY created_at ASC`,
+      [workspaceId],
+    );
+    res.json({ success: true, data: rows });
+  } catch {
+    internalServerError(res, 'Failed to list sites');
+  }
+});
+
+router.post(
+  '/sites',
+  workspaceRequired,
+  requireWorkspacePermission('team:manage'),
+  [body('domain').isString().isLength({ min: 1, max: 300 }), body('label').optional().isString().isLength({ max: 120 })],
+  async (req: Request, res: Response) => {
+    const errors = validationResult(req);
+    if (!errors.isEmpty()) return res.status(400).json({ success: false, errors: errors.array() });
+    const domain = normalizeSiteDomain(req.body?.domain);
+    if (!domain) return res.status(400).json({ success: false, error: 'Enter a valid domain, e.g. example.com', code: 'INVALID_DOMAIN' });
+    try {
+      const workspaceId = String((req as any).workspace?.id || '');
+      const userId = String((req as any).user?.id || '');
+      if (!workspaceId) return res.status(403).json({ success: false, error: 'Workspace context required' });
+      const label = typeof req.body?.label === 'string' && req.body.label.trim() ? req.body.label.trim() : null;
+      const { rows } = await getPool().query(
+        `INSERT INTO workspace_sites (workspace_id, domain, label, created_by_user_id)
+         VALUES ($1, $2, $3, $4)
+         ON CONFLICT (workspace_id, domain) DO UPDATE SET label = COALESCE(EXCLUDED.label, workspace_sites.label)
+         RETURNING id, domain, label, created_at`,
+        [workspaceId, domain, label, userId || null],
+      );
+      res.status(201).json({ success: true, data: rows[0] });
+    } catch {
+      internalServerError(res, 'Failed to add site');
+    }
+  },
+);
+
+router.delete(
+  '/sites/:siteId',
+  workspaceRequired,
+  requireWorkspacePermission('team:manage'),
+  async (req: Request, res: Response) => {
+    const siteId = String(req.params.siteId || '');
+    if (!/^[0-9a-f-]{36}$/i.test(siteId)) return res.status(400).json({ success: false, error: 'Invalid site id' });
+    try {
+      const workspaceId = String((req as any).workspace?.id || '');
+      if (!workspaceId) return res.status(403).json({ success: false, error: 'Workspace context required' });
+      const { rowCount } = await getPool().query(
+        `DELETE FROM workspace_sites WHERE id = $1 AND workspace_id = $2`,
+        [siteId, workspaceId],
+      );
+      if (!rowCount) return res.status(404).json({ success: false, error: 'Site not found' });
+      res.json({ success: true });
+    } catch {
+      internalServerError(res, 'Failed to remove site');
     }
   },
 );

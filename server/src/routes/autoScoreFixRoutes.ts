@@ -16,7 +16,8 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { uiTierFromCanonical } from '@aivis/shared-types/server';
-import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
+import type { BillingFeatureKey, CanonicalTier, LegacyTier } from '@aivis/shared-types';
+import { getWorkspaceEntitlements } from '../services/entitlements.js';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { getPool } from '../services/postgresql.js';
 import { getAvailablePackCredits } from '../services/scanPackCredits.js';
@@ -83,7 +84,65 @@ function sendError(
   return res.status(status).json(payload);
 }
 
-router.use(authRequired, workspaceRequired, requireAnyBillingFeature(['githubAutofixPr', 'githubPrGeneration']));
+const GATE_FEATURES: BillingFeatureKey[] = ['githubAutofixPr', 'githubPrGeneration'];
+
+// ─── Status / Eligibility Check ──────────────────────────────────────────────
+
+/**
+ * GET /api/auto-score-fix/status - credit balance + eligibility.
+ *
+ * Registered BEFORE the billing-feature gate below on purpose: the ScoreFix
+ * page calls this for every signed-in user to decide what to show, so a user
+ * without the githubAutofixPr feature must get `feature_unlocked: false`, not
+ * a 403. Every other route in this router stays behind the gate.
+ */
+router.get('/status', authRequired, workspaceRequired, async (req: Request, res: Response) => {
+  const user = (req as any).user;
+  const workspaceId = String((req as any).workspace?.id || '').trim();
+
+  let featureUnlocked = false;
+  if (workspaceId) {
+    try {
+      const entitlements = await getWorkspaceEntitlements(workspaceId);
+      featureUnlocked = GATE_FEATURES.some((key) => Boolean(entitlements.features[key]));
+    } catch { /* non-fatal: report locked */ }
+  }
+  const userId = String(user?.id || '');
+  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
+
+  let availableCredits = 0;
+  try {
+    availableCredits = await getAvailablePackCredits(userId);
+  } catch { /* non-fatal */ }
+
+  const redisConfigured = Boolean(getBullMQConnection());
+  const githubAppConfigured = isGitHubAppConfigured();
+  const pipelineReady = !AUTO_SCORE_FIX_LOCKED && redisConfigured && githubAppConfigured;
+  const screenshotCaptureEligible = isScreenshotCaptureEligible(userTier, availableCredits);
+  const aiGeneration = getScoreFixAiGenerationReadiness();
+
+  return res.json({
+    tier: userTier,
+    tier_eligible: featureUnlocked,
+    available_credits: availableCredits,
+    required_credits: AUTO_SCORE_FIX_CREDIT_COST,
+    feature_unlocked: featureUnlocked,
+    eligible: featureUnlocked && availableCredits >= AUTO_SCORE_FIX_CREDIT_COST,
+    locked: AUTO_SCORE_FIX_LOCKED,
+    pipeline: {
+      redis_configured: redisConfigured,
+      github_app_configured: githubAppConfigured,
+      pr_worker_ready: pipelineReady,
+    },
+    ai_generation: aiGeneration,
+    screenshot_capture_eligible: screenshotCaptureEligible,
+    screenshot_mode_default: 'auto',
+    screenshot_mode_options: VALID_SCREENSHOT_MODES,
+    execution_mode: pipelineReady ? 'automated_pr' : 'plan_only_until_pipeline_ready',
+  });
+});
+
+router.use(authRequired, workspaceRequired, requireAnyBillingFeature(GATE_FEATURES));
 
 // When locked, short-circuit all requests with 503
 router.use((_req: Request, res: Response, next: NextFunction) => {
@@ -622,47 +681,6 @@ router.post('/jobs/:id/cancel', workspaceRequired, async (req: Request, res: Res
   } catch (err: any) {
     return sendError(res, 500, err, { code: 'JOB_CANCEL_FAILED', message: 'Failed to cancel job' });
   }
-});
-
-// ─── Status / Eligibility Check ──────────────────────────────────────────────
-
-/** GET /api/auto-score-fix/status - credit balance + tier eligibility (no workspace required) */
-router.get('/status', async (req: Request, res: Response) => {
-  const user = (req as any).user;
-  const userId = String(user?.id || '');
-  const userTier = (user?.tier || 'observer') as CanonicalTier | LegacyTier;
-
-  const tierEligible = true; // Any tier can access ScoreFix with credits
-
-  let availableCredits = 0;
-  try {
-    availableCredits = await getAvailablePackCredits(userId);
-  } catch { /* non-fatal */ }
-
-  const redisConfigured = Boolean(getBullMQConnection());
-  const githubAppConfigured = isGitHubAppConfigured();
-  const pipelineReady = !AUTO_SCORE_FIX_LOCKED && redisConfigured && githubAppConfigured;
-  const screenshotCaptureEligible = isScreenshotCaptureEligible(userTier, availableCredits);
-  const aiGeneration = getScoreFixAiGenerationReadiness();
-
-  return res.json({
-    tier: userTier,
-    tier_eligible: tierEligible,
-    available_credits: availableCredits,
-    required_credits: AUTO_SCORE_FIX_CREDIT_COST,
-    eligible: availableCredits >= AUTO_SCORE_FIX_CREDIT_COST,
-    locked: AUTO_SCORE_FIX_LOCKED,
-    pipeline: {
-      redis_configured: redisConfigured,
-      github_app_configured: githubAppConfigured,
-      pr_worker_ready: pipelineReady,
-    },
-    ai_generation: aiGeneration,
-    screenshot_capture_eligible: screenshotCaptureEligible,
-    screenshot_mode_default: 'auto',
-    screenshot_mode_options: VALID_SCREENSHOT_MODES,
-    execution_mode: pipelineReady ? 'automated_pr' : 'plan_only_until_pipeline_ready',
-  });
 });
 
 export default router;

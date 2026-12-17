@@ -233,8 +233,8 @@ const categories: FAQCategory[] = [
       {
         question: 'What is BRAG and why does evidence matter more than scores?',
         answer: [
-          'BRAG is the evidence framework that powers every AiVIS Cite Ledger audit finding. It stands for Background, Reasoning, Action, Guidance, a structure that ensures every finding is grounded in a crawl-observable fact rather than a heuristic inference.',
-          "Background establishes what was observed: the specific field, value, or absence of value found during the crawl. Reasoning explains why this matters specifically for AI extraction, not SEO in general. Action is the precise change required, not 'improve your schema' but 'add @type: Organization to the JSON-LD block at /index.html#L45 with name, url, and sameAs properties.' Guidance contextualizes the finding within the broader extraction pipeline.",
+          'BRAG is the evidence standard behind every AiVIS Cite Ledger audit finding. It stands for Based, Retrieval, Auditable, Grading, and it means a finding only appears in your results if it can be traced to something observed on your live page, not guessed.',
+          'Each finding has to meet all four parts. Based: there is evidence from the crawl, such as a specific field, value, or missing value. Retrieval: the evidence shows what an AI engine would actually be able to extract from the page. Auditable: the finding carries an evidence ID that leads back to the specific scan. Grading: a fixed validation step confirms the evidence supports the claim. Findings that fail any part are left out or marked as uncertain instead of counting toward your score.',
           'Scores without evidence are opinions. A 72/100 from a black-box tool tells you nothing about what to do first. A BRAG evidence trail with prioritized evidence IDs tells you exactly which crawl observation maps to which fix, and lets you verify the fix by re-running the audit after implementation. That verifiability is the difference between an audit tool and a recommendation engine.',
         ],
       },

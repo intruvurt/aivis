@@ -99,7 +99,7 @@ export interface ReportAuditData {
    * in share text are made ONLY from these counts, never from the readiness
    * score band: a readiness score says nothing about whether engines cite you.
    */
-  liveChecks?: { tested: number; mentioned: number; reusedFrom?: string };
+  liveChecks?: LiveChecks;
   /** Live checks were still running when the link was made. */
   liveChecksPending?: boolean;
   /** The confidence gate did not allow committing the score (too few sources). */
@@ -118,6 +118,9 @@ function scoreBand(score: number): 'exceptional' | 'strong' | 'partial' | 'invis
   return 'invisible';
 }
 
+/** unit 'questions': answer presence counts test questions, not answers. */
+export type LiveChecks = { tested: number; mentioned: number; reusedFrom?: string; unit?: 'answers' | 'questions' };
+
 /** Readiness wording per band: describes on-page signals, not citations. */
 function readinessPhrase(score: number): string {
   const band = scoreBand(score);
@@ -134,20 +137,26 @@ function readinessPhrase(score: number): string {
  * answers" from an earlier probe while this run measured 5 of 15.
  */
 export function liveChecksFromResult(result: any): {
-  liveChecks?: { tested: number; mentioned: number; reusedFrom?: string };
+  liveChecks?: LiveChecks;
   liveChecksPending: boolean;
 } {
   const ap = result?.answer_presence;
-  const tested = Number(ap?.queries_tested ?? 0);
-  if (tested > 0) {
-    return { liveChecks: { tested, mentioned: Number(ap?.mentions_found ?? 0) }, liveChecksPending: false };
-  }
-  const pending = result?.answer_presence_status === 'pending';
   const cm = result?.citation_measurement;
   const judged = Number(cm?.answers_judged ?? 0);
+  // A probe from this run counts real model answers checked for the brand, so
+  // it wins over answer presence, which counts test questions. appscout.co
+  // (17 Dec 2026) shared "mentioned in 0 of 5 answers" from 5 questions while
+  // this run's probe found the brand in 6 of 6 answers.
+  if (judged > 0 && !cm?.reused) {
+    return { liveChecks: { tested: judged, mentioned: Number(cm?.answers_mentioning ?? 0) }, liveChecksPending: false };
+  }
+  const tested = Number(ap?.queries_tested ?? 0);
+  if (tested > 0) {
+    return { liveChecks: { tested, mentioned: Number(ap?.mentions_found ?? 0), unit: 'questions' }, liveChecksPending: false };
+  }
+  const pending = result?.answer_presence_status === 'pending';
   if (judged > 0) {
     const mentioned = Number(cm?.answers_mentioning ?? 0);
-    if (!cm?.reused) return { liveChecks: { tested: judged, mentioned }, liveChecksPending: false };
     // While this run's own check is still running, say so rather than quote an old probe.
     if (pending) return { liveChecksPending: true };
     const at = cm?.measured_at ? new Date(cm.measured_at) : null;
@@ -163,6 +172,9 @@ export function liveCheckSentence(data: ReportAuditData): string {
   const lc = data.liveChecks;
   if (lc && lc.tested > 0) {
     const m = Math.max(0, Math.min(lc.mentioned, lc.tested));
+    if (lc.unit === 'questions' && !lc.reusedFrom) {
+      return `In live checks, AI engines mentioned ${data.entityName} for ${m} of ${lc.tested} test questions.`;
+    }
     if (lc.reusedFrom) {
       return `In an earlier live check (${lc.reusedFrom}), AI engines mentioned ${data.entityName} in ${m} of ${lc.tested} answers.`;
     }

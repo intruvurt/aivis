@@ -448,7 +448,7 @@ function ScanResultPanel({
   const probesMentioned = Number(answerPresence?.mentions_found ?? 0);
   const headline =
     probesTested > 0
-      ? `${readinessHeadline} In live checks, AI engines mentioned you in ${probesMentioned} of ${probesTested} answers.`
+      ? `${readinessHeadline} In live checks, AI engines mentioned you for ${probesMentioned} of ${probesTested} test questions.`
       : readinessHeadline;
 
   const headlineColor =

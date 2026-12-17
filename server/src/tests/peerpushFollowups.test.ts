@@ -18,7 +18,25 @@ describe("share text live checks (peerpush.net 15 Dec 2026)", () => {
       answer_presence: { queries_tested: 15, mentions_found: 5 },
       citation_measurement: reusedProbe,
     });
-    expect(out.liveChecks).toEqual({ tested: 15, mentioned: 5 });
+    expect(out.liveChecks).toEqual({ tested: 15, mentioned: 5, unit: "questions" });
+  });
+
+  it("prefers this run's probe answers over answer presence questions (appscout.co 17 Dec 2026)", () => {
+    const out = liveChecksFromResult({
+      answer_presence: { queries_tested: 5, mentions_found: 0 },
+      citation_measurement: { answers_judged: 6, answers_mentioning: 6 },
+    });
+    expect(out.liveChecks).toEqual({ tested: 6, mentioned: 6 });
+  });
+
+  it("calls answer presence counts test questions, not answers", () => {
+    const text = liveCheckSentence({
+      entityName: "appscout.co",
+      score: 33,
+      liveChecks: { tested: 5, mentioned: 0, unit: "questions" },
+    } as any);
+    expect(text).toContain("for 0 of 5 test questions");
+    expect(text).not.toContain("answers");
   });
 
   it("says pending instead of quoting a reused probe while answer presence runs", () => {

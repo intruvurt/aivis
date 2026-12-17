@@ -36,6 +36,10 @@ interface Props {
   stageDetail?: string | null;
   percent: number;
   artifacts?: LiveArtifacts;
+  /** 'url' for a live website scan (default), 'upload' for an uploaded file analysis. */
+  mode?: 'url' | 'upload';
+  /** File name or count label shown in upload mode. */
+  sourceLabel?: string;
   activeUrl?: string;
   timelineCount?: number;
   liveCiteCount?: number;
@@ -96,6 +100,62 @@ const PHASES: Phase[] = [
     icon: Sparkles,
   },
 ];
+
+// Upload analysis never crawls a website, so its steps describe reading the file.
+// Same five slots as PHASES so the progress rail keeps its layout.
+const UPLOAD_PHASES: Phase[] = [
+  {
+    key: 'read',
+    label: 'Read',
+    plain: 'Receiving and validating your uploaded file.',
+    icon: Compass,
+  },
+  {
+    key: 'extract',
+    label: 'Extract',
+    plain: 'Pulling text, headings, and metadata out of the file.',
+    icon: Eye,
+  },
+  {
+    key: 'schema',
+    label: 'Schema',
+    plain: 'Reading structured data and evidence signals in the file.',
+    icon: ShieldCheck,
+  },
+  {
+    key: 'analyze',
+    label: 'Analyze',
+    plain: 'AI is reviewing the content for citation readiness.',
+    icon: Search,
+  },
+  {
+    key: 'report',
+    label: 'Report',
+    plain: 'Preparing your score and prioritized action plan.',
+    icon: Sparkles,
+  },
+];
+
+function resolveUploadPhase(step: string): { index: number } {
+  const s = normalizedStep(step);
+  if (s === 'complete') return { index: UPLOAD_PHASES.length - 1 };
+  if (['starting', 'initializing', 'processing', 'validating', 'parsing'].includes(s)) {
+    return { index: 0 };
+  }
+  if (['extract', 'entity_resolving', 'entity_resolved'].includes(s)) {
+    return { index: 1 };
+  }
+  if (['schema', 'technical', 'security', 'edge_building', 'edge_generation'].includes(s)) {
+    return { index: 2 };
+  }
+  if (['ai1', 'ai2', 'ai3', 'embedding', 'claim_writing'].includes(s)) {
+    return { index: 3 };
+  }
+  if (['compile', 'finalize', 'scoring', 'ingestion_complete'].includes(s)) {
+    return { index: 4 };
+  }
+  return { index: 0 };
+}
 
 function normalizedStep(step: string): string {
   // Accept both client pipeline keys and raw worker stage names.
@@ -175,6 +235,8 @@ function LiveAuditProgress({
   stageDetail,
   percent,
   artifacts,
+  mode = 'url',
+  sourceLabel,
   activeUrl,
   timelineCount,
   liveCiteCount,
@@ -183,10 +245,13 @@ function LiveAuditProgress({
   onCancel,
   onMinimize,
 }: Props) {
+  const isUpload = mode === 'upload';
   const siteHost = useMemo(() => hostFromUrl(activeUrl), [activeUrl]);
   const clamped = Math.max(0, Math.min(100, Math.round(percent)));
-  const phase = resolvePhase(step);
-  const current = PHASES[phase.index];
+  const phases = isUpload ? UPLOAD_PHASES : PHASES;
+  const phase = isUpload ? resolveUploadPhase(step) : resolvePhase(step);
+  const current = phases[phase.index];
+  const subjectLabel = isUpload ? sourceLabel?.trim() || 'your upload' : siteHost;
 
   const evidenceCount = Number(artifacts?.evidence?.count || 0);
   const citeCount = Number(liveCiteCount || evidenceCount || 0);
@@ -217,10 +282,10 @@ function LiveAuditProgress({
           <header className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-start sm:justify-between">
             <div className="min-w-0 flex-1">
               <p className="text-[11px] uppercase tracking-[0.16em]" style={{ color: TOKENS.dim }}>
-                Live SSE Audit
+                {isUpload ? 'Upload Analysis' : 'Live SSE Audit'}
               </p>
               <h2 className="mt-1 break-words text-lg font-semibold" style={{ color: TOKENS.text }}>
-                Checking {siteHost}
+                {isUpload ? `Analyzing ${subjectLabel}` : `Checking ${subjectLabel}`}
               </h2>
               <p className="mt-1 text-sm" style={{ color: TOKENS.dim }}>
                 {current.plain}
@@ -298,7 +363,7 @@ function LiveAuditProgress({
             style={{ borderColor: TOKENS.soft, background: 'rgba(10,12,18,0.45)' }}
           >
             <ol className="space-y-2">
-              {PHASES.map((item, index) => {
+              {phases.map((item, index) => {
                 const isDone = index < phase.index || clamped >= 100;
                 const isActive = index === phase.index && clamped < 100;
                 const Icon = item.icon;

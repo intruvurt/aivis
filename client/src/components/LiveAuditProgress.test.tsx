@@ -76,3 +76,29 @@ describe('LiveAuditProgress phase highlighting', () => {
     expect(screen.queryByText('Now')).toBeNull();
   });
 });
+
+describe('LiveAuditProgress upload mode', () => {
+  it('never shows the website scan copy during an upload', () => {
+    render(<LiveAuditProgress mode="upload" step="extract" percent={20} sourceLabel="page.html" />);
+    expect(screen.queryByText(/Checking your website/)).toBeNull();
+    expect(screen.queryByText(/Testing citation visibility/)).toBeNull();
+    expect(screen.getByText('Analyzing page.html')).toBeTruthy();
+    expect(screen.getByText('Upload Analysis')).toBeTruthy();
+  });
+
+  it('uses upload phase names and highlights the analyze step at 55%', () => {
+    render(<LiveAuditProgress mode="upload" step="ai1" percent={55} sourceLabel="2 files" />);
+    expect(activePhaseLabel()).toBe('Analyze');
+    expect(screen.queryByText('Connect')).toBeNull();
+  });
+
+  it('falls back to a generic label when no file name is given', () => {
+    render(<LiveAuditProgress mode="upload" step="initializing" percent={0} />);
+    expect(screen.getByText('Analyzing your upload')).toBeTruthy();
+  });
+
+  it('keeps URL mode unchanged when mode is omitted', () => {
+    render(<LiveAuditProgress step="crawl" percent={5} activeUrl="https://example.com" />);
+    expect(screen.getByText('Checking example.com')).toBeTruthy();
+  });
+});

@@ -568,6 +568,11 @@ const AnalyzePage: React.FC = () => {
   // When true, the full-screen live overlay is hidden so the user can keep using
   // the page while the audit runs in the background; a floating pill stays visible.
   const [auditMinimized, setAuditMinimized] = useState(false);
+  // Which scan the live overlay describes: a URL audit or an uploaded file.
+  const [progressSource, setProgressSource] = useState<{ mode: 'url' | 'upload'; label: string }>({
+    mode: 'url',
+    label: '',
+  });
   const [progress, setProgress] = useState<ProgressState>({
     requestId: null,
     step: 'idle',
@@ -1441,6 +1446,10 @@ const AnalyzePage: React.FC = () => {
         value: files.length,
         metadata: { fileCount: files.length },
       });
+      setProgressSource({
+        mode: 'upload',
+        label: files.length === 1 ? files[0].name : `${files.length} files`,
+      });
       setLoading(true);
       setShowReplay(true);
       setError(null);
@@ -1580,6 +1589,7 @@ const AnalyzePage: React.FC = () => {
         tier: String(user?.tier || 'observer').toLowerCase(),
         metadata: { url: normalizedUrl },
       });
+      setProgressSource({ mode: 'url', label: '' });
       setLoading(true);
       setAuditMinimized(false);
       setShowReplay(true);
@@ -2098,6 +2108,8 @@ const AnalyzePage: React.FC = () => {
         percent={animatedProgressPercent}
         stageDetail={describeWorkerStage(progress.workerStage)}
         artifacts={progress.artifacts}
+        mode={progressSource.mode}
+        sourceLabel={progressSource.label}
         activeUrl={scannedUrl}
         timelineCount={timelineEvents.length}
         liveCiteCount={liveCounts.cites}

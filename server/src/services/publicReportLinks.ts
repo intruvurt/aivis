@@ -154,7 +154,8 @@ export function liveChecksFromResult(result: any): {
   if (tested > 0) {
     return { liveChecks: { tested, mentioned: Number(ap?.mentions_found ?? 0), unit: 'questions' }, liveChecksPending: false };
   }
-  const pending = result?.answer_presence_status === 'pending';
+  const pending =
+    result?.answer_presence_status === 'pending' || result?.citation_measurement_status === 'running';
   if (judged > 0) {
     const mentioned = Number(cm?.answers_mentioning ?? 0);
     // While this run's own check is still running, say so rather than quote an old probe.

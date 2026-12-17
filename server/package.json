@@ -51,6 +51,7 @@
     "db:restore-test": "bash db/restore/restore-test.sh",
     "db:migrate:canonical": "tsx tools/runCanonicalSqlMigrations.ts",
     "db:migrate:canonical:dry": "tsx tools/runCanonicalSqlMigrations.ts --dry-run",
+    "db:migrate:canonical:policy": "tsx tools/validateCanonicalMigrationPolicy.ts",
     "db:invariant-drift:guard": "tsx tools/checkInvariantDriftTarget.ts --show-db-target",
     "db:invariant-drift:guard:prod": "tsx tools/checkInvariantDriftTarget.ts --context=production-verify --disallow-localhost --show-db-target",
     "db:invariant-drift": "tsx tools/reportInvariantDrift.ts",

@@ -1,3 +1,4 @@
+import path from "node:path";
 import {
   aggregateChecks,
   makeEvidence,
@@ -32,16 +33,8 @@ function exportSmokeCheck(root) {
   }
   const result = runCommand(
     npmCommand(),
-    [
-      "--prefix",
-      "client",
-      "exec",
-      "--",
-      "tsx",
-      "__tests__/smoke.run.ts",
-      "--suite=exports,stripe",
-    ],
-    { cwd: root },
+    ["exec", "--", "tsx", "__tests__/smoke.run.ts", "--suite=exports,stripe"],
+    { cwd: path.join(root, "client") },
   );
   return {
     id: "export-smoke",

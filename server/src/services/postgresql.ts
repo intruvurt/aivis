@@ -3277,6 +3277,21 @@ export async function runMigrations(): Promise<void> {
               // paidJobsService writes paid_jobs.limits (per-job page/runtime/LLM caps)
               // but no CREATE TABLE declared it, so every paid job insert failed.
               `ALTER TABLE paid_jobs ADD COLUMN IF NOT EXISTS limits JSONB NOT NULL DEFAULT '{}'::jsonb`,
+              // `payments` is shared by Stripe billing and the paid-job ledger. The
+              // paid-job columns were only added in the first-boot DDL batch, so
+              // databases created before that never got them and every paid-job
+              // insert failed ("column network of relation payments does not
+              // exist", 17 Dec production verification). Nullable and idempotent so
+              // existing Stripe rows are untouched.
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS network TEXT`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS asset TEXT DEFAULT 'USDC'`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS amount NUMERIC(20,8)`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS payer_wallet TEXT`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS payee_wallet TEXT DEFAULT ''`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS transaction_hash TEXT`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS tool_name TEXT`,
+              `ALTER TABLE payments ADD COLUMN IF NOT EXISTS raw_header TEXT`,
+              `CREATE UNIQUE INDEX IF NOT EXISTS idx_payments_transaction_hash ON payments(transaction_hash) WHERE transaction_hash IS NOT NULL`,
             ];
             // ── Patch version gate: skip 400+ serial round-trips if hash matches ──
             await ensurePatchVersionTable(client);

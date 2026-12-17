@@ -83,12 +83,13 @@ const tierRestrictedRoutes: Record<string, string[]> = {
   '/analytics': ['alignment', 'signal', 'agency', 'scorefix'],
   '/evidence': ['alignment', 'signal', 'agency', 'scorefix'],
   '/competitors': ['alignment', 'signal', 'agency', 'scorefix'],
+  // Citation testing starts at Alignment (owner rule, 17 Dec 2026).
+  '/citations': ['alignment', 'signal', 'agency', 'scorefix'],
 
   // Starter tier and above (authenticated)
   '/dashboard': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
   // '/analyze' is not listed: AnalyzeEntryRedirect sends visitors to /scan and
   // signed-in users to the app, and the homepage footer links to it.
-  '/citations': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
   '/reports': ['starter', 'alignment', 'signal', 'agency', 'scorefix'],
 };
 

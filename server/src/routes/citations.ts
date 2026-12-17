@@ -1,7 +1,7 @@
 import { Router } from 'express';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
-import { requireBillingFeature, requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
+import { requireAnyBillingFeature } from '../middleware/billingEntitlementGate.js';
 import { usageGate } from '../middleware/usageGate.js';
 import { incrementUsage } from '../middleware/incrementUsage.js';
 import {
@@ -59,30 +59,29 @@ router.use(workspaceRequired);
 
 const requireAlignmentOrHigher = requireAnyBillingFeature(['competitorRetrievalAnalysis', 'historicalScoreTracking']);
 
-const requireStarterOrHigher = requireBillingFeature('bragEvidenceIds');
-
+// Citation testing (query generation, running and reading tests) starts at
+// Alignment, not Starter (owner rule, 17 Dec 2026). The Alignment free trial is
+// further limited to 2 tests per week and 4 in total in startCitationTest.
 const requireSignal = requireAnyBillingFeature(['tripleCheckPipeline', 'multiModelConsensus', 'apiAccess']);
 
 // Paid tiers only (Alignment+): granular authority/citation/backlink checker
 router.post('/authority-check', requireAlignmentOrHigher, usageGate, incrementUsage, authorityGranularCheck);
 router.get('/identity', requireAlignmentOrHigher, getCitationIdentity);
 
-// Prompt Intelligence query generation (Starter+)
-// Note: Query generation itself is free; authorization is loose to allow wide testing.
-// The actual citation tests remain gated by tier (test requires Starter+).
-router.post('/generate-queries', requireStarterOrHigher, usageGate, incrementUsage, generateTestQueries);
+// Prompt Intelligence query generation (Alignment+)
+router.post('/generate-queries', requireAlignmentOrHigher, usageGate, incrementUsage, generateTestQueries);
 
-// Start a new citation test (Starter: 5/mo · Alignment: 50/mo · Signal+: 250/mo)
-router.post('/test', requireStarterOrHigher, usageGate, incrementUsage, startCitationTest);
+// Start a new citation test (Alignment: 50/mo, trial 2/week and 4 total · Signal: 250/mo · Agency: 1000/mo)
+router.post('/test', requireAlignmentOrHigher, usageGate, incrementUsage, startCitationTest);
 
 // Get specific citation test results
-router.get('/test/:id', requireStarterOrHigher, getCitationTest);
+router.get('/test/:id', requireAlignmentOrHigher, getCitationTest);
 
 // Export specific citation test results as CSV
-router.get('/test/:id/export.csv', requireStarterOrHigher, exportCitationTestCsv);
+router.get('/test/:id/export.csv', requireAlignmentOrHigher, exportCitationTestCsv);
 
 // List all citation tests for user
-router.get('/tests', requireStarterOrHigher, listCitationTests);
+router.get('/tests', requireAlignmentOrHigher, listCitationTests);
 
 // Entity Console: roll-up of the caller's own tests in the active workspace (Signal+)
 router.get('/console', requireSignal, getEntityConsoleHandler);

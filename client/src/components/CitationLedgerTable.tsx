@@ -2,6 +2,19 @@ import { useEffect, useMemo, useState } from 'react';
 import { listCitationTests } from '../api.js';
 import { ArrowRight, Loader2 } from 'lucide-react';
 
+const QUERY_SOURCE_LABELS: Record<string, string> = {
+  user_authored: 'Your queries',
+  system_generated: 'Generated queries',
+  audit_probe: 'Audit check',
+  multi_model_deterministic: 'Audit check (multi-model)',
+  corpus: 'Corpus probe',
+};
+
+function querySourceLabel(source?: string): string {
+  if (!source) return 'Generated queries';
+  return QUERY_SOURCE_LABELS[source] ?? 'Generated queries';
+}
+
 interface CitationTestSummary {
   mention_rate?: number;
   total_queries?: number;
@@ -117,7 +130,7 @@ export default function CitationLedgerTable({ url }: { url: string }) {
                       {formatIsoDate(test.created_at)}
                     </p>
                     <p className="text-xs text-white/60 truncate">
-                      {test.query_source || 'Generated queries'}
+                      {querySourceLabel(test.query_source)}
                     </p>
                   </div>
                   <span
@@ -160,7 +173,7 @@ export default function CitationLedgerTable({ url }: { url: string }) {
                       </div>
                     </td>
                     <td className="px-3 py-3 align-top text-white/80">
-                      {test.query_source || 'Generated queries'}
+                      {querySourceLabel(test.query_source)}
                     </td>
                     <td className="px-3 py-3 align-top">
                       <span

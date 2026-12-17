@@ -10,6 +10,7 @@
  * Invoke:     POST /api/webmcp/tools/:toolName
  */
 import { Router, Request, Response, NextFunction } from 'express';
+import { checkCitationTrialQuota } from '../services/citationTrialLimit.js';
 import crypto from 'node:crypto';
 import { getPool } from '../services/postgresql.js';
 import { validateApiKey } from '../services/apiKeyService.js';
@@ -92,8 +93,9 @@ const WEBMCP_AGENT_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
     scorefix: { daily: 50, monthly: 600 },
   },
   citation_test: {
+    // Citation testing starts at Alignment (owner rule, 17 Dec 2026).
     observer: { daily: 0, monthly: 0 },
-    starter: { daily: 3, monthly: 30 },
+    starter: { daily: 0, monthly: 0 },
     alignment: { daily: 10, monthly: 150 },
     signal: { daily: 30, monthly: 400 },
     agency: { daily: 60, monthly: 1200 },
@@ -144,7 +146,7 @@ const WEBMCP_HUMAN_QUOTAS: Record<WebMcpAction, Record<CanonicalTier, TierQuota>
   },
   citation_test: {
     observer: { daily: 0, monthly: 0 },
-    starter: { daily: 3, monthly: 15 },
+    starter: { daily: 0, monthly: 0 },
     alignment: { daily: 15, monthly: 80 },
     signal: { daily: 40, monthly: 200 },
     agency: { daily: 120, monthly: 1500 },
@@ -832,7 +834,8 @@ const TOOLS: WebMcpTool[] = [
     description:
       'Test whether a URL is cited by AI answer engines. Runs queries across platforms (ChatGPT, Perplexity, Claude, Google AI) and returns a citation presence matrix with evidence.',
     phase: 3,
-    minimumTier: 'signal',
+    // Citation testing starts at Alignment (owner rule, 17 Dec 2026).
+    minimumTier: 'alignment',
     inputSchema: {
       type: 'object',
       properties: {
@@ -1269,6 +1272,9 @@ const executors: Record<string, ToolExecutor> = {
 
     const platforms = params.platforms || ['chatgpt', 'perplexity', 'claude', 'google_ai'];
     const queries: string[] = params.queries || [];
+
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) throw new Error(trialQuota.error);
 
     const pool = getPool();
 
@@ -1931,10 +1937,22 @@ router.post('/citation-test', webMcpAuth, async (req: Request, res: Response) =>
     const tier = ((req as any).mcpTier || 'observer') as CanonicalTier;
     const detection = detectAgentRequest(req);
 
-    if (!meetsMinimumTier(tier, 'starter')) {
+    if (!meetsMinimumTier(tier, 'alignment')) {
       return res.status(403).json({
-        error: 'Citation testing requires Starter tier or higher.',
+        error: 'Citation testing requires the Alignment plan or higher.',
         code: 'TIER_INSUFFICIENT',
+      });
+    }
+
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) {
+      return res.status(402).json({
+        error: trialQuota.error,
+        code: trialQuota.code,
+        used: trialQuota.usedTotal,
+        used_this_week: trialQuota.usedThisWeek,
+        limit: trialQuota.totalLimit,
+        weekly_limit: trialQuota.weeklyLimit,
       });
     }
 

@@ -219,7 +219,7 @@ const CATEGORIES: HelpCategory[] = [
       },
       {
         q: 'What is citation testing?',
-        a: 'Available on Starter and higher. Generates realistic, brand-agnostic category queries, runs them across grounded engines (Perplexity, Gemini, GPT-5 mini, Claude, and Grok), and tracks both mention and citation outcomes separately.',
+        a: 'Available on Alignment and higher (the Alignment free trial includes 2 citation tests per week, 4 in total). Generates realistic, brand-agnostic category queries, runs them across grounded engines (Perplexity, Gemini, GPT-5 mini, Claude, and Grok), and tracks both mention and citation outcomes separately.',
         tags: ['citation', 'test', 'signal', 'scorefix', 'chatgpt', 'perplexity'],
       },
       {

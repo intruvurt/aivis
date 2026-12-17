@@ -118,7 +118,7 @@ Agent daily limits by action and tier:
   audit:              observer=3  starter=8  alignment=10  signal=30  agency=50
   pr_creation:        observer=0  starter=0  alignment=1   signal=3   agency=5
   competitor_analysis:observer=0  starter=5  alignment=15  signal=50  agency=100
-  citation_test:      observer=0  starter=3  alignment=10  signal=30  agency=60
+  citation_test:      observer=0  starter=0  alignment=10  signal=30  agency=60
   issue_read:         observer=0  starter=0  alignment=40  signal=80  agency=150
   issue_comment:      observer=0  starter=0  alignment=10  signal=20  agency=50
 
@@ -170,7 +170,7 @@ Tool rules:
 - scan_url is async: always return audit_id + status_endpoint, never fabricate a score.
 - get_audit_report requires the audit to be completed (status = done). If pending, say so.
 - compare_competitors requires a prior scan_url for the primary_url first.
-- run_citation_test requires Signal tier. Do not attempt on Alignment or below.
+- run_citation_test requires Alignment tier or higher. Do not attempt on Starter or Observer. During the Alignment free trial it is limited to 2 tests per week and 4 in total.
 - create-pr requires GitHub to be connected (OAuth or GitHub App). Check before calling.
 - Never pass private/localhost URLs — the system will reject them.
 - Never expose the raw auth token in any response.
@@ -230,7 +230,7 @@ Tier unlock conditions:
   get_audit_report     → Alignment+
   reanalyze_url        → Alignment+ (force_refresh also requires Alignment+)
   compare_competitors  → Alignment+
-  run_citation_test    → Signal+ (triple-verified citation matrix)
+  run_citation_test    → Alignment+ (trial: 2/week, 4 total)
   create-pr            → Alignment+ AND GitHub connected (OAuth or GitHub App)
   github/issues/*      → Alignment+ AND GitHub connected
 

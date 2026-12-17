@@ -35,7 +35,7 @@ const STATUS_META: Record<
   CitationStatus,
   { label: string; tone: CitationTone; icon: React.ElementType }
 > = {
-  not_entitled: { label: 'Citation testing requires Signal tier', tone: 'slate', icon: Eye },
+  not_entitled: { label: 'Citation testing requires the Alignment plan', tone: 'slate', icon: Eye },
   not_started: {
     label: 'Citation testing has not started for this audit',
     tone: 'slate',
@@ -107,8 +107,9 @@ export function deriveCitationStatus(
   answerPresenceStatus: 'pending' | 'ready' | 'failed' | 'unavailable' | 'skipped' | undefined,
   tier: string
 ): CitationStatus {
-  // Not entitled to citation testing.
-  if (tier !== 'signal' && tier !== 'agency' && tier !== 'scorefix') {
+  // Not entitled to citation testing. Matches the server: live citation
+  // probing runs from Alignment up (isMeasurementEligible).
+  if (tier !== 'alignment' && tier !== 'signal' && tier !== 'agency' && tier !== 'scorefix') {
     return 'not_entitled';
   }
 

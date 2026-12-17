@@ -63,7 +63,7 @@ export const AGENT_ACTION_PRICING: Readonly<Record<string, AgentActionPrice>> = 
     label: "Run citation test (single engine)",
     credits: 3,
     usd_equivalent: "$0.03",
-    min_tier: "signal",
+    min_tier: "alignment",
     x402_payable: true,
   },
   cite_ledger_query: {

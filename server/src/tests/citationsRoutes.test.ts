@@ -205,6 +205,39 @@ describe('Citation Routes', () => {
       expect(Array.isArray(res.body.queries)).toBe(true);
     });
 
+    it('blocks starter from generate-queries (citation testing starts at Alignment)', async () => {
+      authState.tier = 'starter';
+      const app = makeApp();
+      const res = await request(app)
+        .post('/api/citations/generate-queries')
+        .send({ url: 'https://example.com' });
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('TIER_INSUFFICIENT');
+      expect(mockGenerateQueries).not.toHaveBeenCalled();
+    });
+
+    it('blocks starter from starting a citation test', async () => {
+      authState.tier = 'starter';
+      const app = makeApp();
+      const res = await request(app)
+        .post('/api/citations/test')
+        .send({ url: 'https://example.com', queries: ['best CRM software'] });
+
+      expect(res.status).toBe(403);
+      expect(res.body.code).toBe('TIER_INSUFFICIENT');
+      const inserts = mockQuery.mock.calls.filter(([sql]) => String(sql).includes('INSERT INTO citation_tests'));
+      expect(inserts).toHaveLength(0);
+    });
+
+    it('blocks starter from listing citation tests', async () => {
+      authState.tier = 'starter';
+      const app = makeApp();
+      const res = await request(app).get('/api/citations/tests');
+
+      expect(res.status).toBe(403);
+    });
+
     it('blocks observer from citation tests', async () => {
       authState.tier = 'observer';
       const app = makeApp();
@@ -294,6 +327,59 @@ describe('Citation Routes', () => {
       expect(res.body.success).toBe(true);
       expect(res.body.test_id).toBe('ct_123');
       expect(res.body.status).toBe('pending');
+    });
+
+    function mockTrialUser(usedTotal: number, usedThisWeek: number) {
+      const trialEndsAt = new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString();
+      mockQuery.mockImplementation((sql: string) => {
+        const q = String(sql);
+        if (q.includes('FROM users WHERE id')) {
+          return Promise.resolve({ rows: [{ role: 'user', trial_ends_at: trialEndsAt, trial_started_at: null, trial_converted: false }] });
+        }
+        if (q.includes('FILTER (WHERE created_at >=')) {
+          return Promise.resolve({ rows: [{ total: String(usedTotal), week: String(usedThisWeek) }] });
+        }
+        if (q.includes('COUNT(*)')) return Promise.resolve({ rows: [{ count: '0' }] });
+        if (q.includes('INSERT INTO citation_tests')) return Promise.resolve({ rows: [{ id: 'ct_trial' }] });
+        return Promise.resolve({ rows: [] });
+      });
+    }
+
+    it('lets an Alignment trial user run a test while under 2 per week and 4 total', async () => {
+      authState.tier = 'alignment';
+      mockTrialUser(1, 1);
+      const res = await request(makeApp())
+        .post('/api/citations/test')
+        .send({ url: 'https://example.com', queries: ['best CRM software'] });
+
+      expect(res.status).toBe(200);
+      expect(res.body.test_id).toBe('ct_trial');
+    });
+
+    it('blocks the third citation test in a week during the Alignment trial', async () => {
+      authState.tier = 'alignment';
+      mockTrialUser(2, 2);
+      const res = await request(makeApp())
+        .post('/api/citations/test')
+        .send({ url: 'https://example.com', queries: ['best CRM software'] });
+
+      expect(res.status).toBe(402);
+      expect(res.body.code).toBe('TRIAL_WEEKLY_CITATION_LIMIT');
+      expect(res.body.weekly_limit).toBe(2);
+      const inserts = mockQuery.mock.calls.filter(([sql]) => String(sql).includes('INSERT INTO citation_tests'));
+      expect(inserts).toHaveLength(0);
+    });
+
+    it('blocks a fifth citation test during the Alignment trial', async () => {
+      authState.tier = 'alignment';
+      mockTrialUser(4, 0);
+      const res = await request(makeApp())
+        .post('/api/citations/test')
+        .send({ url: 'https://example.com', queries: ['best CRM software'] });
+
+      expect(res.status).toBe(402);
+      expect(res.body.code).toBe('TRIAL_CITATION_LIMIT');
+      expect(res.body.limit).toBe(4);
     });
 
     it('rejects invalid URL', async () => {

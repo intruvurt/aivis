@@ -109,7 +109,7 @@
     "averageScore": "平均可視性スコア",
     "annualSavings": "年間最大節約",
     "freeTier": "無料ティア提供中",
-    "trial": "Signal 14日間トライアル利用可",
+    "trial": "Alignment 14日間トライアル利用可",
     "evidenceBacked": "CITE LEDGERによる証拠",
     "quickAnswerBody": "AIがページを引用できるかの証明が必要ならObserverから開始します。構造化された修復と反復改善にはStarterまたはAlignment、マルチモデル検証、自動化、継続修復にはSignalまたはScore Fixを使用します。"
   },

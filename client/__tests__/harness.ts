@@ -115,17 +115,26 @@ let _sessionToken: string | null = null;
 export async function getSessionToken(): Promise<string> {
   if (_sessionToken) return _sessionToken;
 
-  const res = await req<{ token: string; user: { id: string; tier: string } }>('/api/auth/login', {
+  // The login endpoint wraps its payload as { success, data: { token, user } }.
+  // Fall back to the top level for older response shapes.
+  const res = await req<{
+    success?: boolean;
+    data?: { token: string; user: { id: string; tier: string } };
+    token?: string;
+    user?: { id: string; tier: string };
+  }>('/api/auth/login', {
     method: 'POST',
     body: { email: CONFIG.email, password: CONFIG.password },
     timeoutMs: CONFIG.timeouts.auth,
   });
 
   assert.equal(res.status, 200, `Auth failed: ${res.status}, ${JSON.stringify(res.body)}`);
-  assert.ok(res.body.token, 'No token in auth response');
+  const token = res.body.data?.token ?? res.body.token;
+  const user = res.body.data?.user ?? res.body.user;
+  assert.ok(token, 'No token in auth response');
 
-  _sessionToken = res.body.token;
-  log('AUTH', `Session token acquired, tier: ${res.body.user?.tier}`);
+  _sessionToken = token;
+  log('AUTH', `Session token acquired, tier: ${user?.tier}`);
   return _sessionToken;
 }
 

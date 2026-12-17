@@ -110,6 +110,9 @@ export function buildRemediationAuditEntry(
   previousEntry: RemediationAuditEntry | null,
 ): RemediationAuditEntry {
   const previousHash = previousEntry?.chain_hash ?? GENESIS_HASH;
+  // Capture the timestamp once: the hash and the stored entry must use the same value,
+  // otherwise a millisecond boundary between two Date reads breaks verifyAuditEntry.
+  const createdAt = new Date().toISOString();
   const contentHash = computeContentHash({
     id: '',
     audit_id: auditId,
@@ -121,7 +124,7 @@ export function buildRemediationAuditEntry(
     action_result: result,
     rescan_result: undefined,
     previous_hash: previousHash,
-    created_at: new Date().toISOString(),
+    created_at: createdAt,
   });
 
   const chainHash = createHash('sha256')
@@ -139,7 +142,7 @@ export function buildRemediationAuditEntry(
     previous_hash: previousHash,
     content_hash: contentHash,
     chain_hash: chainHash,
-    created_at: new Date().toISOString(),
+    created_at: createdAt,
   };
 }
 

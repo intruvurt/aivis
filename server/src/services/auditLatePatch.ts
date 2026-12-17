@@ -1,6 +1,13 @@
 import { getPool } from './postgresql.js';
 import { deriveAuditLifecycle, toAuditStorageStatus } from './auditLifecycle.js';
 
+const LIVE_CHECK_FIELDS = [
+  'answer_presence',
+  'answer_presence_status',
+  'citation_measurement',
+  'citation_measurement_status',
+];
+
 type Db = { query: (sql: string, params?: unknown[]) => Promise<{ rows: any[]; rowCount?: number | null }> };
 
 /**
@@ -47,6 +54,13 @@ export async function patchAuditResult(
       [JSON.stringify(merged), toAuditStorageStatus(lifecycle), auditId],
     );
     await q.query('COMMIT');
+    if (LIVE_CHECK_FIELDS.some((k) => k in patch)) {
+      // Backfill a public link made while these checks were still running, so
+      // its share text and summary quote the finished result. Never fails the patch.
+      void import('./publicReportLinks.js')
+        .then((m) => m.refreshPublicReportLinkLiveChecks(auditId, merged))
+        .catch((err) => console.warn('[audit-late-patch] public link refresh failed:', err instanceof Error ? err.message : String(err)));
+    }
     return true;
   } catch (err) {
     await q.query('ROLLBACK').catch(() => undefined);

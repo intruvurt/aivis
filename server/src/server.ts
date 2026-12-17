@@ -15294,6 +15294,33 @@ app.get(
   },
 );
 
+
+/**
+ * A share link made while answer presence is still running would quote
+ * "Live AI answer checks were still running". Wait briefly for it to finish so
+ * the first share text carries real results. The link is also rewritten when
+ * the checks finish later (patchAuditResult -> refreshPublicReportLinkLiveChecks).
+ */
+async function awaitPendingLiveChecks(
+  auditId: string,
+  current: any,
+  maxWaitMs = Number(process.env.SHARE_LINK_LIVE_CHECK_WAIT_MS ?? 25_000),
+): Promise<any> {
+  let result = current ?? {};
+  const deadline = Date.now() + Math.max(0, maxWaitMs);
+  while (result?.answer_presence_status === 'pending' && Date.now() < deadline) {
+    await new Promise((r) => setTimeout(r, 2_500));
+    try {
+      const { rows } = await getPool().query(`SELECT result FROM audits WHERE id = $1 LIMIT 1`, [auditId]);
+      const raw = rows[0]?.result;
+      if (raw) result = typeof raw === 'string' ? JSON.parse(raw) : raw;
+    } catch {
+      break;
+    }
+  }
+  return result;
+}
+
 app.post(
   "/api/audits/share-link",
   authRequired,
@@ -15490,9 +15517,9 @@ app.post(
         scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
 
       // Extract rich audit findings for share-message generation
-      const auditResult = (() => {
+      const auditResult = await awaitPendingLiveChecks(String(audit.id), (() => {
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
-      })();
+      })());
       const resolvedEntityName = String(entityName || auditResult?.entity_name || auditResult?.primaryEntity || '').trim();
       // Derive top gap: explicit field first, then fall back to first recommendation title
       const derivedTopGap: string | undefined = (() => {
@@ -15693,9 +15720,9 @@ app.post(
       const scanOrdinal = scanOrdinalIndex >= 0 ? scanOrdinalIndex + 1 : 1;
       const scanLabel =
         scanOrdinal <= 1 ? "First scan" : `Scan #${scanOrdinal}`;
-      const publicAuditResult = (() => {
+      const publicAuditResult = await awaitPendingLiveChecks(String(audit.id), (() => {
         try { return typeof audit.result === 'string' ? JSON.parse(audit.result) : (audit.result ?? {}); } catch { return {}; }
-      })();
+      })());
       const publicEntityName = String(entityName || publicAuditResult?.entity_name || publicAuditResult?.primaryEntity || '').trim();
       const publicDerivedTopGap: string | undefined = (() => {
         const explicit = publicAuditResult?.top_gap ?? publicAuditResult?.topGap;

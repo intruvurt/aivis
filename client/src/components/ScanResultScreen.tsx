@@ -1453,6 +1453,47 @@ function HistoricalTrend({ url }: { url: string }) {
   );
 }
 
+/** Legacy QueryEvidence.intent values -> canonical intent (shared LEGACY_INTENT_MAP). */
+const EVIDENCE_INTENT_MAP: Record<string, QueryIntelligenceRow['intent']> = {
+  direct: 'brand',
+  intent: 'buyer_intent',
+  comparative: 'comparison',
+  longtail: 'research',
+  category: 'category_leader',
+};
+
+function canonicalFromEvidenceIntent(raw: unknown): QueryIntelligenceRow['intent'] | null {
+  if (typeof raw !== 'string') return null;
+  return EVIDENCE_INTENT_MAP[raw.trim().toLowerCase()] ?? null;
+}
+
+const MODEL_COLUMN_PATTERNS: Record<ModelCitation['model'], RegExp> = {
+  chatgpt: /gpt|openai/i,
+  perplexity: /sonar|perplexity/i,
+  google_ai: /gemini|google/i,
+  claude: /claude|anthropic/i,
+};
+
+/**
+ * Which report column an AI probe model belongs to. Returns null when no
+ * probed model maps to the column or none of them answered, so the cell shows
+ * "no data" rather than a miss.
+ */
+function modelColumnCited(
+  results: Array<{ label?: string; cited?: boolean | null }> | undefined,
+  column: ModelCitation['model']
+): boolean | null {
+  if (!Array.isArray(results)) return null;
+  const answered = results.filter(
+    (r) =>
+      typeof r?.label === 'string' &&
+      MODEL_COLUMN_PATTERNS[column].test(r.label) &&
+      typeof r.cited === 'boolean'
+  );
+  if (answered.length === 0) return null;
+  return answered.some((r) => r.cited === true);
+}
+
 // ─── Main Component ───────────────────────────────────────────────────────────
 
 type LiveChecks = Pick<
@@ -1614,21 +1655,23 @@ export default function ScanResultScreen({
       });
   };
 
-  // ── Prompt-intelligence rows from OBSERVED web-search evidence.
-  // Model columns are intentionally null: no AI model was probed for these rows,
-  // and we never present search presence as model citation data.
+  // ── Prompt-intelligence rows from observed evidence (AI probes or web search).
+  // Model columns are filled only from per-model AI probe results; web-search
+  // rows keep them null, so search presence is never shown as model citation data.
   const promptRows: QueryIntelligenceRow[] = useMemo(() => {
     const evidence = ap?.evidence ?? [];
     return evidence.map((ev: any, i: number) => {
-      const models: ModelCitation[] = [
-        { model: 'chatgpt', cited: null },
-        { model: 'perplexity', cited: null },
-        { model: 'google_ai', cited: null },
-        { model: 'claude', cited: null },
-      ];
+      const models: ModelCitation[] = (
+        ['chatgpt', 'perplexity', 'google_ai', 'claude'] as const
+      ).map((model) => ({ model, cited: modelColumnCited(ev.model_results, model) }));
+      const serverIntent = canonicalFromEvidenceIntent(ev.intent);
       return {
         query: ev.query,
-        intent: classifyQueryIntent(ev.query),
+        // The server stores why each query was generated (legacy values such
+        // as "direct" or "comparative"). Map it to the canonical intent instead
+        // of showing "Intent unavailable" on every row.
+        intent: serverIntent ?? classifyQueryIntent(ev.query),
+        intentSource: serverIntent ? ('server' as const) : ('client' as const),
         citation_presence: ev.mentioned
           ? (ev.citation_strength ?? 0) >= 0.6
             ? 'cited'

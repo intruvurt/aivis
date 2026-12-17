@@ -186,13 +186,22 @@ function computeDistortion(
     primaryEntity: string,
     entities_used: string[],
     answer: string,
+    aliases: string[] = [],
 ): number {
     const lower = answer.toLowerCase();
-    const entityLower = primaryEntity.toLowerCase();
+    // Aliases count as the entity. An answer that names "AiVIS" for the entity
+    // "AiVIS Cite Ledger" used to score as displaced (0.8), so a model that did
+    // cite the brand added only 0.2 to citation_probability.
+    const names = [primaryEntity, ...aliases]
+        .map((n) => n.toLowerCase().trim())
+        .filter((n) => n.length > 2);
 
     // Primary entity cited = no distortion contribution from presence
-    const entityPresent = lower.includes(entityLower) || entities_used
-        .some((e) => e.toLowerCase().includes(entityLower) || entityLower.includes(e.toLowerCase()));
+    const entityPresent = names.some((n) => lower.includes(n)) || entities_used
+        .some((e) => {
+            const el = e.toLowerCase().trim();
+            return el.length > 2 && names.some((n) => el.includes(n) || n.includes(el));
+        });
 
     if (!entityPresent) return 0.8; // severe: entity displaced
 
@@ -282,7 +291,7 @@ async function simulateOneModel(
         };
     }
 
-    const distortion_score = computeDistortion(primaryEntity, parsed.entities_used, parsed.answer);
+    const distortion_score = computeDistortion(primaryEntity, parsed.entities_used, parsed.answer, aliases);
     const missing_entities = computeMissingEntities(primaryEntity, aliases, parsed.entities_used);
 
     // entity_cited = entity genuinely appears in the answer text (ground truth).
@@ -443,8 +452,15 @@ export async function probeQueryViaAI(
         }
     }
 
+    // Any model that names the entity is a mention. The old rule (probability
+    // above 0.3) needed 2 of 6 models, so a brand that only the one
+    // search-grounded model (Perplexity Sonar) knows, as with a new brand that
+    // training-only models have never seen, was reported MISSING even though
+    // Perplexity cited it.
+    const citingModels = Object.values(result.models).filter((m) => m.status === 'ok' && m.entity_cited).length;
+
     return {
-        mentioned: result.citation_probability > 0.3,
+        mentioned: citingModels > 0,
         citation_probability: result.citation_probability,
         cross_model_overlap: result.cross_model_overlap,
         snippet,

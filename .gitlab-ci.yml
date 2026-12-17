@@ -276,6 +276,13 @@ production-verification:
   extends: .install-workspace
   needs: [build]
   timeout: 10m
+  # Production-only CI/CD variables (database URL, Stripe, JWT, OpenRouter keys)
+  # must have their Environments scope set to "production" in GitLab. Only jobs
+  # that declare this environment can read them, so the test, lint and build
+  # jobs never see real credentials. action: prepare creates no deployment.
+  environment:
+    name: production
+    action: prepare
   rules:
     - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_PIPELINE_SOURCE == "push"
   script:

@@ -2071,6 +2071,7 @@ async function testOneQuery(
           probe.snippet ?? '',
           brandName,
           entityAliases ?? [],
+          targetDomain,
         );
         finalMentioned = verification.mentioned;
         verifyConfidence = verification.confidence;
@@ -2318,13 +2319,43 @@ async function testOneQuery(
  * LLM-as-Judge hook: add `response` field to AiProbeResult to enable full-response
  * verification. Currently only the snippet is available.
  */
+const NO_INFO_RE =
+  /\b(?:i (?:do not|don't) have (?:enough |any )?(?:verified |reliable |specific )?(?:information|details|data)|i(?:'m| am) not (?:familiar|aware)|(?:no|not enough) (?:verified |reliable )?(?:information|details) (?:about|on)|i (?:could not|couldn't|cannot|can't) find (?:any )?(?:information|details)|without access to (?:a )?verified)/i;
+const PRODUCT_CONTEXT_RE =
+  /\b(?:apps?|tools?|platforms?|services?|software|products?|subscriptions?|pricing|priced|plans?|company|startup|brand|website|site|extension|saas|founded|launched|offers?|users?|customers?)\b|\$\s?\d/i;
+
+/**
+ * Why an answer that contains the brand string still does not mention the
+ * brand, or null. seocontrol.app (17 Dec 2026) counted 7 of 16 mentions where
+ * three were a "no verified information" refusal, a raw JSON blob, and a
+ * definition of the generic phrase "SEO control".
+ */
+export function brandMentionRejection(text: string, brandName: string, domain = ''): string | null {
+  const t = text.trim();
+  if (/^[\[{]/.test(t) && /"\s*:/.test(t)) return 'structured_output';
+  if (NO_INFO_RE.test(t)) return 'no_information';
+  const label = toRootDomain(domain || '').split('.')[0] || '';
+  if (label && t.toLowerCase().includes(label.toLowerCase())) return null;
+  // A brand made of plain lowercase-able words ("SEO Control", "Job Search")
+  // is also an ordinary phrase. Without the domain, count it only when the
+  // answer talks about it as a product or business.
+  const words = brandName.trim().split(/\s+/).filter(Boolean);
+  const plainPhrase = words.length >= 2 && words.every((w) => /^[A-Za-z]+$/.test(w) && !/[a-z][A-Z]/.test(w));
+  if (plainPhrase && !PRODUCT_CONTEXT_RE.test(t)) return 'generic_phrase';
+  return null;
+}
+
 async function verifyModelMention(
   text: string,
   brandName: string,
   entityAliases: string[] = [],
+  domain = '',
 ): Promise<{ mentioned: boolean; confidence: MatchConfidence; method: QueryEvidence['match_method'] }> {
   const normalized = text.toLowerCase().trim();
   if (!normalized || normalized.length < 3) {
+    return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
+  }
+  if (brandMentionRejection(text, brandName, domain)) {
     return { mentioned: false, confidence: 'false_positive', method: 'fuzzy' };
   }
 

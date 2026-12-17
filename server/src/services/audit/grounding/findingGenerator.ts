@@ -264,8 +264,14 @@ function describeKey(
       return ok ? { have: 'a TL;DR/answer block' } : { gap: 'no TL;DR/answer block' };
     case 'external_links':
       return ok ? {} : { gap: 'no outbound citations' };
-    case 'image_alt_coverage':
+    case 'image_alt_coverage': {
+      // No images is not an alt-text problem (rule R04 passes it); reporting
+      // "low alt-text coverage" next to "no images" contradicted itself
+      // (appscout.co, 17 Dec 2026).
+      const total = Number((v as { total?: number } | null)?.total ?? 0);
+      if (total === 0) return {};
       return ok ? {} : { gap: 'low image alt-text coverage' };
+    }
     case 'link_diversity':
       return ok ? {} : { gap: 'low link diversity' };
     default:
@@ -326,7 +332,14 @@ export function generateGroundedFindings(
       presentCount === statusBasis.length ? 'present' : presentCount === 0 ? 'missing' : 'partial';
 
     const label = CATEGORY_DISPLAY_NAMES[dimension];
-    const haveClause = have.length ? `${host} has ${have.join(', ')}` : `${host} exposes no signals for this dimension`;
+    // "Exposes no signals" is only true when no scored check passed. A
+    // dimension scoring 63-100 said it on appscout.co (17 Dec 2026) because
+    // its passing checks have no positive phrase.
+    const haveClause = have.length
+      ? `${host} has ${have.join(', ')}`
+      : presentCount > 0
+        ? `${host} passes ${presentCount} of ${statusBasis.length} checks for this dimension`
+        : `${host} exposes no signals for this dimension`;
     const gapClause = gaps.length ? `. Gaps: ${gaps.join('; ')}.` : '.';
     const statement = `${label}, ${haveClause}${gapClause}`;
 

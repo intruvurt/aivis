@@ -568,7 +568,10 @@ export function normalizeEntityName(brand: string, urlOrDomain: string): string 
     .split(/\s+/)
     .map((t) => t.trim())
     .filter(Boolean)
-    .filter((t) => !tldNoise.includes(t.toLowerCase()));
+    // Drop only lowercase leftovers like "com" from "nike. com". A capitalised
+    // word is part of the brand: "App Scout" became "Scout" (appscout.co,
+    // 17 Dec 2026) because "App" matched the TLD list.
+    .filter((t) => !(tldNoise.includes(t) && t === t.toLowerCase()));
 
   const deduped: string[] = [];
   const seen = new Set<string>();
@@ -637,8 +640,13 @@ function sanitizeQueryPhrase(raw: string, protectedBrand?: string): string {
   let s = raw
     .replace(/([a-z])([A-Z])/g, '$1 $2')  // camelCase split (brand tokens repaired below)
     .replace(/\s+/g, ' ')
-    .replace(/\s*([,.;:!?])\s*/g, '$1 ')
-    .replace(/[^\w\s'&.-]/g, ' ')
+    // Space after sentence punctuation, but never inside a domain or search
+    // operator: "site:appscout.co" became "site appscout. co" and quoted
+    // brand probes lost their quotes (appscout.co, 17 Dec 2026).
+    .replace(/\s+([,.;:!?])/g, '$1')
+    .replace(/([,;!?])(?=\S)/g, '$1 ')
+    .replace(/([.:])(?=[^\w"\s])/g, '$1 ')
+    .replace(/[^\w\s'"&.:-]/g, ' ')
     .replace(/\s{2,}/g, ' ')
     .trim()
     .slice(0, 80);

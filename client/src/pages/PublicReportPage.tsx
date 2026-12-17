@@ -1267,9 +1267,19 @@ export default function PublicReportPage() {
               {bragDeductions && bragDeductions.rows.length > 0 && (
                 <div>
                   <p className="text-xs uppercase tracking-wide text-white/40 mb-2">
-                    BRAG gate deductions, 100 − {Math.round(bragDeductions.totalDeducted)} ={' '}
-                    {audit.visibility_score}
+                    {Math.round(100 - bragDeductions.totalDeducted) ===
+                    Math.round(audit.visibility_score)
+                      ? `BRAG gate deductions, 100 − ${Math.round(bragDeductions.totalDeducted)} = ${audit.visibility_score}`
+                      : `BRAG gate deductions, −${Math.round(bragDeductions.totalDeducted)} points`}
                   </p>
+                  {Math.round(100 - bragDeductions.totalDeducted) !==
+                    Math.round(audit.visibility_score) && (
+                    <p className="text-xs text-white/50 mb-2">
+                      These findings take off {Math.round(bragDeductions.totalDeducted)} points.
+                      Other scoring factors set the rest of the final score of{' '}
+                      {audit.visibility_score}, so it is not just 100 minus this total.
+                    </p>
+                  )}
                   <div className="rounded-xl border border-white/8 overflow-hidden">
                     <table className="w-full text-sm">
                       <thead>

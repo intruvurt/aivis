@@ -451,7 +451,7 @@ export const RULE_GAP_TITLES: Readonly<Record<string, string>> = {
   S01: 'No JSON-LD structured data',
   S02: 'No entity or product schema',
   S02b: 'No product or service intent schema',
-  S03: 'Only one schema type',
+  S03: 'Fewer than two schema types',
   S04: 'JSON-LD entities missing required properties',
   S05: 'Invalid JSON-LD syntax',
   E01: 'Page does not have exactly one H1',

@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useRef } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
@@ -247,8 +247,10 @@ export default function CitationsPage() {
   const hasAccess = hasPlanAccess(userTier, 'starter');
   const hasSignal = hasPlanAccess(userTier, 'signal');
 
-  /* URL input state - defaults to latest audited URL if available */
-  const defaultUrl = latestResult?.url || '';
+  /* URL input state - a ?url= link (e.g. from Entity Console) wins, else the latest audited URL */
+  const [searchParams] = useSearchParams();
+  const linkedUrl = normalizePublicUrlInput(String(searchParams.get('url') || '').trim()) || '';
+  const defaultUrl = linkedUrl || latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
   const [brandSeed, setBrandSeed] = useState('');

@@ -23,6 +23,7 @@ import {
   getRevCiteSuggestions,
   listCitationPromptLedger,
 } from '../controllers/citations.controllers.js';
+import { getEntityConsoleHandler } from '../controllers/entityConsole.controller.js';
 import { verifyCitationHandler, verifyCitationBatchHandler } from '../controllers/citationVerification.controller.js';
 import {
   runNicheRankingHandler,
@@ -82,6 +83,9 @@ router.get('/test/:id/export.csv', requireStarterOrHigher, exportCitationTestCsv
 
 // List all citation tests for user
 router.get('/tests', requireStarterOrHigher, listCitationTests);
+
+// Entity Console: roll-up of the caller's own tests in the active workspace (Signal+)
+router.get('/console', requireSignal, getEntityConsoleHandler);
 
 // List validated prompt runs tied to citation tests and URLs (Signal+)
 router.get('/prompt-ledger', requireSignal, listCitationPromptLedger);

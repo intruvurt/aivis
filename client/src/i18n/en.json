@@ -432,7 +432,7 @@
     "tip.semanticQueries": "Build and manage the semantic query library that drives your citation test coverage.",
     "tip.pipeline": "Run the entity-locked generation pipeline to produce schema-safe, citation-ready content.",
     "tip.dataset": "Curate deterministic content batches with semantic fingerprinting to prevent duplicate lattice collisions.",
-    "tip.aiTerminal": "Simulate live citation outcomes, paraphrase pressure, and ignored-query risk in one stream.",
+    "tip.aiTerminal": "See how AI answer engines treat your site, from the citation tests you have run.",
     "tip.aloePages": "Analyze page-level readability and extractability scores across your site.",
     "tip.aloeEdge": "Inject schema markup at the edge layer without touching source code.",
     "tip.badge": "Embed a live AiVIS Cite Ledger trust badge on key pages.",

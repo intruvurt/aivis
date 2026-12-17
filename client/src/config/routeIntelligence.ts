@@ -597,19 +597,19 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
     match: 'exact',
     path: '/app/ai-terminal',
     guide: {
-      title: 'AI Retrieval Terminal',
+      title: 'Entity Console',
       section: 'Extensions',
       summary:
-        'Run a live simulation stream to inspect citation outcomes, paraphrase pressure, and ignored-query risk in one view.',
+        'See how often ChatGPT, Perplexity, Claude and Google AI name or link to your site, from the citation tests you have run.',
       nextStep:
-        'Use the failure signals to prioritize remediation, then validate lift in reports and citation traces.',
+        'Pick the questions where you are missing, fix those pages, then run a new test to see if it changed.',
       instructions: [
-        'Watch status mix across CITED, PARAPHRASED, and IGNORED outcomes.',
-        'Track latency and model deltas for retrieval quality drift.',
-        'Route repeated failure patterns into Score Fix and Prompt Intelligence.',
+        'Choose the site you want to look at.',
+        'Open any answer to read exactly what the engine said.',
+        'Check who gets named instead of you, and on which questions.',
       ],
-      primaryActionPath: '/app/reports',
-      primaryActionLabel: 'Open Scan History',
+      primaryActionPath: '/app/citations',
+      primaryActionLabel: 'Run a citation test',
       minTier: 'signal',
     },
   },

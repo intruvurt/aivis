@@ -424,6 +424,28 @@ const categories: FAQCategory[] = [
         ],
       },
       {
+        question: 'Is AiVIS Cite Ledger legit, and how accurate are its results?',
+        answer: [
+          'AiVIS Cite Ledger is built so you do not have to take its word for it. Every audit finding comes with the evidence it was based on: what was observed, where on the page or in which response, and when. You can open your own page source and confirm or dispute each finding.',
+          'Readiness scores and citation results are reported separately. A readiness score is a prediction from how the page is built. A citation result is what an AI engine actually did when a question was asked. Answers from AI engines vary between runs, so citation results are best read as patterns across repeated tests, not a single verdict.',
+          'No tool can guarantee that an AI engine will cite you. The quickest way to judge accuracy is to run a free audit on a page you know well and check each finding against the page.',
+        ],
+      },
+      {
+        question: 'Is the evidence ledger immutable?',
+        answer: [
+          'It is tamper-evident. For each audit, evidence records are stored in order and each one is linked to the one before it with a SHA-256 hash. If a stored record were changed later, its hash would no longer match and the chain check would report the chain as broken.',
+          'The ledger is kept in the AiVIS Cite Ledger database. It is not a public blockchain, and hash linking does not stop a change from being made; it makes any change detectable. That is what lets a report show that its evidence is the same evidence recorded on the day of the audit.',
+        ],
+      },
+      {
+        question: 'Where can I find reviews of AiVIS Cite Ledger?',
+        answer: [
+          'When you read reviews of any AI visibility tool, including this one, prefer ones that describe a specific use and result, and check whether the reviewer has a stake in the product.',
+          'The most reliable review is your own. The free audit and the free tools need no payment details, so you can test them on a page you know and decide whether the findings hold up before choosing a plan.',
+        ],
+      },
+      {
         question: 'Who specifically is AiVIS Cite Ledger built for?',
         answer: [
           'In-house marketing and technical SEO teams who have realized that their Google rankings are strong but their AI answer engine presence is absent or inaccurate. They need evidence to justify remediation investment to stakeholders.',

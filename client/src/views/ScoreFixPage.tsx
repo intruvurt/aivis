@@ -17,6 +17,7 @@ import {
 import useFeatureStatus from '../hooks/useFeatureStatus.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useAuthStore } from '../stores/authStore.js';
+import { useWorkspaceStore } from '../stores/workspaceStore.js';
 import { API_URL } from '../config.js';
 import apiFetch from '../utils/api.js';
 import { Card, CardContent } from '../components/ui/Card.js';
@@ -457,9 +458,23 @@ type ScoreFixStatus = {
   };
 };
 
+/** True when an audit URL belongs to the given site domain (www-insensitive). */
+function hostMatchesSite(auditUrl: string, siteDomain: string): boolean {
+  if (!auditUrl || !siteDomain) return false;
+  try {
+    const host = new URL(auditUrl).hostname.toLowerCase().replace(/^www\./, '');
+    return host === siteDomain.toLowerCase().replace(/^www\./, '');
+  } catch {
+    return false;
+  }
+}
+
 export default function ScoreFixPage() {
   const location = useLocation();
   const navigate = useNavigate();
+  const activeSiteDomain = useWorkspaceStore(
+    (s) => s.sites.find((x) => x.id === s.activeSiteId)?.domain ?? ''
+  );
   const token = useAuthStore((s) => s.token);
   const user = useAuthStore((s) => s.user);
   const isAuthenticated = useAuthStore((s) => s.isAuthenticated);
@@ -574,10 +589,23 @@ export default function ScoreFixPage() {
         return;
       }
 
+      // Score Fix works on the site the user picked, not on whichever site was
+      // audited last. Without a picked site there is nothing to fix yet.
+      if (!activeSiteDomain) {
+        setLiveRecommendations([]);
+        setLiveEvidenceById({});
+        setLiveTargetUrl('');
+        setLiveAuditId('');
+        setLiveEvidenceState('unavailable');
+        return;
+      }
+
       setLiveEvidenceState('loading');
 
       try {
-        const auditsRes = await apiFetch(`${API_URL}/api/audits?limit=1`);
+        // Newest audit of the picked site. The list is newest-first; the server
+        // caps a page at 100 rows, so search one page.
+        const auditsRes = await apiFetch(`${API_URL}/api/audits?limit=100`);
 
         if (!auditsRes.ok) {
           setLiveEvidenceState('unavailable');
@@ -587,12 +615,11 @@ export default function ScoreFixPage() {
         const auditsPayload = (await auditsRes.json().catch(() => ({}))) as {
           audits?: Array<{ id?: string; url?: string; target_url?: string }>;
         };
-        const latestAuditId = String(auditsPayload?.audits?.[0]?.id || '').trim();
-        const auditUrl = (
-          auditsPayload?.audits?.[0]?.url ||
-          auditsPayload?.audits?.[0]?.target_url ||
-          ''
-        ).trim();
+        const siteAudit = (auditsPayload?.audits ?? []).find((a) =>
+          hostMatchesSite(a.url || a.target_url || '', activeSiteDomain)
+        );
+        const latestAuditId = String(siteAudit?.id || '').trim();
+        const auditUrl = (siteAudit?.url || siteAudit?.target_url || '').trim();
         if (!latestAuditId) {
           setLiveEvidenceState('unavailable');
           return;
@@ -646,7 +673,7 @@ export default function ScoreFixPage() {
     return () => {
       cancelled = true;
     };
-  }, [isAuthenticated, token, user?.tier]);
+  }, [isAuthenticated, token, user?.tier, activeSiteDomain]);
 
   const liveEvidenceRows = useMemo(() => {
     return liveRecommendations.map((rec, idx) => {

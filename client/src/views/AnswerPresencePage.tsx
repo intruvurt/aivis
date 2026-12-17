@@ -166,7 +166,7 @@ const ANSWER_PRESENCE_FAQ = [
   {
     question: 'What tier do I need for Answer Presence?',
     answer:
-      'Answer Presence starts at Starter for diagnostic coverage. Alignment adds scheduling and multi-scan history. Signal adds triple-model validation, and Score Fix executes remediation tied to evidence from failed citation states.',
+      'Answer Presence starts at Alignment, with live citation tests, scheduling and multi-scan history. The Alignment free trial includes 2 citation tests per week (4 in total). Signal adds triple-model validation, and Score Fix executes remediation tied to evidence from failed citation states.',
   },
   {
     question: 'How do I improve my answer presence?',
@@ -603,10 +603,9 @@ export default function AnswerPresencePage() {
   }, [isAuthenticated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = hasPlanAccess(userTier, 'starter');
-  // Corpus Probe uses /api/citations/test (Starter+), but the Existence Map
-  // calls /api/citations/existence, which the server gates at Alignment+.
-  // Starter users used to get a 403 on every Existence Map run.
+  // Both modes call Alignment+ endpoints: Corpus Probe uses /api/citations/test
+  // and the Existence Map uses /api/citations/existence.
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
   const canRunExistence = hasPlanAccess(userTier, 'alignment');
   const [mode, setMode] = useState<'existence' | 'corpus'>(
     canRunExistence ? 'existence' : 'corpus'
@@ -718,7 +717,7 @@ export default function AnswerPresencePage() {
           <UpgradeWall
             feature="Answer Presence Engine"
             description="Unlock evidence-linked citation diagnostics and remediation pathways."
-            requiredTier="starter"
+            requiredTier="alignment"
           />
 
           {/* AI Platforms */}

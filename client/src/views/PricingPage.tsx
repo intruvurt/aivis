@@ -30,7 +30,7 @@ import {
   buildOrganizationSchema,
   buildWebPageSchema,
 } from '../lib/seoSchema.js';
-import { PRICING, TIER_LIMITS, type CanonicalTier } from '@aivis/shared-types';
+import { PRICING, TIER_LIMITS, meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import {
   CITE_LEDGER_SCORING_MANIFEST,
@@ -575,7 +575,15 @@ const COMPARISON_ROWS: Array<[string, ...(string | boolean)[]]> = [
     'Triple-check AI validation',
     ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasTripleCheck),
   ],
-  ['Citation testing', false, false, false, true, true, true],
+  // Citation testing starts at Alignment. The Alignment free trial includes
+  // 2 citation tests per week (4 in total); paid plans get the full monthly count.
+  ['Citation testing', ...DISPLAY_TIER_ORDER.map((tier) => meetsMinimumTier(tier, 'alignment'))],
+  [
+    'Citation tests per month',
+    ...DISPLAY_TIER_ORDER.map((tier) =>
+      meetsMinimumTier(tier, 'alignment') ? String(TIER_LIMITS[tier].maxCitationTestsPerMonth) : false
+    ),
+  ],
   ['MCP Server (AI agents)', false, true, true, true, true, true],
   ['Team seats', ...DISPLAY_TIER_ORDER.map((tier) => String(TIER_LIMITS[tier].maxTeamMembers))],
   ['White-label reports', ...DISPLAY_TIER_ORDER.map((tier) => TIER_LIMITS[tier].hasWhiteLabel)],
@@ -1144,7 +1152,7 @@ export default function PricingPage() {
     averageScore: t('pricingPage.averageScore', 'Average visibility score'),
     annualSavings: t('pricingPage.annualSavings', 'Max annual savings'),
     freeTier: t('pricingPage.freeTier', 'Free tier live now'),
-    trial: t('pricingPage.trial', '14-day Alignment trial available'),
+    trial: t('pricingPage.trial', '14-day Alignment trial available (includes 4 citation tests)'),
     evidenceBacked: t(
       'pricingPage.evidenceBacked',
       `Evidence-backed scoring · contract ${CITE_LEDGER_SCORING_MANIFEST.version}`

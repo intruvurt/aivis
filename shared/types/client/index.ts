@@ -55,7 +55,7 @@ export const PRICING = {
     starter: {
         name: 'Starter',
         billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.10 },
-        limits: { scans: 30, competitors: 0, citations: 5 },
+        limits: { scans: 30, competitors: 0, citations: 0 },
     },
     alignment: {
         name: 'Alignment',
@@ -158,7 +158,7 @@ export const TIER_LIMITS: Readonly<Record<UiTier, TierLimits>> = {
         maxApiRequestsPerMonth: 0,
         hasAgencyDashboard: false, hasBulkFix: false, hasOrgBranding: false,
         hasEmbedWidgets: false, hasIndustryBenchmarks: false, hasCustomDomain: false, maxProjects: 2,
-        maxCitationQueries: 10, maxCitationTestsPerMonth: 5, dailyAiTokenLimit: 500_000,
+        maxCitationQueries: 10, maxCitationTestsPerMonth: 0, dailyAiTokenLimit: 500_000,
     },
     alignment: {
         scansPerMonth: 100, pagesPerScan: 35, competitors: 1, cacheDays: 30,

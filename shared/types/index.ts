@@ -403,7 +403,7 @@ export const PRICING = {
   starter: {
     name: 'Starter',
     billing: { monthly: 15, yearly: 140, yearlyDiscount: 0.10 },
-    limits: { scans: 30, competitors: 0, citations: 5 },
+    limits: { scans: 30, competitors: 0, citations: 0 },
   },
   alignment: {
     name: 'Alignment',

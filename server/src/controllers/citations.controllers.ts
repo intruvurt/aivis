@@ -45,6 +45,7 @@ import { getLatestCloudflareSignal, deriveAiTrustScore, listCloudflareSignalHist
 import { fetchGeekflareEnrichment, isGeekflareAvailable } from '../services/geekflareService.js';
 import { fetchBrowserWorkerCitableSignals } from '../services/browserWorkerClient.js';
 import { uiTierFromCanonical, TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
+import { checkCitationTrialQuota } from '../services/citationTrialLimit.js';
 import type { CanonicalTier } from '@aivis/shared-types';
 
 /**
@@ -1841,6 +1842,16 @@ export async function startCitationTest(req: Request, res: Response) {
     const tier: string = user.tier || 'observer';
     const { maxQueries, monthlyTestLimit } = getCitationLimits(tier);
 
+    // Citation testing starts at Alignment. The route gate already enforces this;
+    // repeat it here because a monthly limit of 0 below means "no cap".
+    if (!meetsMinimumTier(tier as any, 'alignment')) {
+      return res.status(403).json({
+        error: 'Citation testing is included from the Alignment plan up.',
+        code: 'TIER_REQUIRED',
+        requiredTier: 'alignment',
+      });
+    }
+
     // Enforce monthly test cap for limited tiers
     if (monthlyTestLimit > 0) {
       const pool = getPool();
@@ -1864,6 +1875,19 @@ export async function startCitationTest(req: Request, res: Response) {
           limit: monthlyTestLimit,
         });
       }
+    }
+
+    // Alignment free trial: 2 citation tests per week, 4 in total.
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) {
+      return res.status(402).json({
+        error: trialQuota.error,
+        code: trialQuota.code,
+        used: trialQuota.usedTotal,
+        used_this_week: trialQuota.usedThisWeek,
+        limit: trialQuota.totalLimit,
+        weekly_limit: trialQuota.weeklyLimit,
+      });
     }
 
     const normalizedQueries = normalizeQueries(queries, maxQueries);
@@ -2760,6 +2784,19 @@ export async function executeQueryPack(req: Request, res: Response) {
       return res.status(503).json({
         error: 'AI provider unavailable: key not configured',
         code: 'AI_PROVIDER_UNAVAILABLE',
+      });
+    }
+
+    // Alignment free trial: 2 citation tests per week, 4 in total.
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) {
+      return res.status(402).json({
+        error: trialQuota.error,
+        code: trialQuota.code,
+        used: trialQuota.usedTotal,
+        used_this_week: trialQuota.usedThisWeek,
+        limit: trialQuota.totalLimit,
+        weekly_limit: trialQuota.weeklyLimit,
       });
     }
 

@@ -5,7 +5,7 @@
  * Users pick buckets + query limit, we sample the corpus, hit the existing
  * /api/citations/test endpoint, then show a weighted result matrix.
  *
- * Requires Starter+ tier (same gate as /api/citations/test).
+ * Requires Alignment+ tier (same gate as /api/citations/test).
  */
 import React, { useState, useCallback, useEffect, useRef } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
@@ -164,7 +164,7 @@ function WeightedScore({ rows }: { rows: QueryRow[] }) {
 
 export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Props) {
   const navigate = useNavigate();
-  const hasAccess = meetsMinimumTier(userTier, 'starter');
+  const hasAccess = meetsMinimumTier(userTier, 'alignment');
 
   const [entity, setEntity] = useState(defaultEntity);
   const [selectedBuckets, setSelectedBuckets] = useState<Set<IntentBucket>>(
@@ -326,7 +326,7 @@ export default function CorpusRunnerPanel({ defaultEntity = '', userTier }: Prop
   if (!hasAccess) {
     return (
       <UpgradeWall
-        requiredTier="starter"
+        requiredTier="alignment"
         feature="Corpus Probe"
         description="Run 300 real-world intent queries across all AI models to find where your brand is visible — and where it isn't."
       />

@@ -316,7 +316,7 @@ export async function triggerLiveCitationMeasurement(args: {
     const pool = getPool();
     const { rows } = await pool.query<{ id: string }>(
       `INSERT INTO citation_tests (user_id, workspace_id, url, queries, status, query_source)
-       VALUES ($1, $2, $3, $4, 'running', 'system_generated')
+       VALUES ($1, $2, $3, $4, 'running', 'audit_probe')
        RETURNING id`,
       [args.userId, args.workspaceId, args.url, JSON.stringify(queries)],
     );

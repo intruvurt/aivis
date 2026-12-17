@@ -216,7 +216,7 @@ export declare const PRICING: {
         readonly limits: {
             readonly scans: 30;
             readonly competitors: 0;
-            readonly citations: 5;
+            readonly citations: 0;
         };
     };
     readonly alignment: {

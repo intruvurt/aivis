@@ -244,7 +244,7 @@ export default function CitationsPage() {
   }, [isAuthenticated, isHydrated, navigate]);
 
   const userTier = (user?.tier as any) || 'observer';
-  const hasAccess = hasPlanAccess(userTier, 'starter');
+  const hasAccess = hasPlanAccess(userTier, 'alignment');
   const hasSignal = hasPlanAccess(userTier, 'signal');
 
   /* URL input state - a ?url= link (e.g. from Entity Console) wins, else the latest audited URL */
@@ -401,7 +401,7 @@ export default function CitationsPage() {
   }, [defaultUrl, activeUrl]);
 
   const TABS: { id: CitationTab; label: string; icon: React.ElementType; minTier: string }[] = [
-    { id: 'engine', label: 'Citation Engine', icon: Zap, minTier: 'starter' },
+    { id: 'engine', label: 'Citation Engine', icon: Zap, minTier: 'alignment' },
     { id: 'intelligence', label: 'Intelligence', icon: BarChart3, minTier: 'alignment' },
     { id: 'entity', label: 'Entity Fingerprint', icon: Fingerprint, minTier: 'alignment' },
     { id: 'automation', label: 'Automation & Agency', icon: Users, minTier: 'signal' },
@@ -614,7 +614,7 @@ export default function CitationsPage() {
             <UpgradeWall
               feature="Citation & Authority Testing"
               description="Test whether AI platforms cite your brand and track mention quality across ChatGPT, Perplexity, and Claude."
-              requiredTier="starter"
+              requiredTier="alignment"
               icon={<Quote className="w-12 h-12 text-white/80" />}
               featurePreview={[
                 'Live query testing across ChatGPT, Perplexity, Claude, and Gemini',

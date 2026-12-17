@@ -607,8 +607,9 @@ export default function CitationTracker({
   const canRunAuthorityCheck = meetsMinimumTier(userTier as any, 'alignment');
   const canTrackMentions = meetsMinimumTier(userTier as any, 'alignment');
   // Matches the server gate on /api/citations/generate-queries and /test
-  // (Starter and up; monthly test caps come from TIER_LIMITS per plan).
-  const canRunCitationTests = meetsMinimumTier(userTier as any, 'starter');
+  // (Alignment and up; monthly test caps come from TIER_LIMITS per plan, and the
+  // Alignment free trial allows 2 tests per week, 4 in total).
+  const canRunCitationTests = meetsMinimumTier(userTier as any, 'alignment');
   const normalizedAuthorityTarget = normalizePublicUrlInput(authorityTarget || url || '');
   const businessNameStorageKey = normalizedAuthorityTarget
     ? `aivis-citation-business:${buildTargetKey(normalizedAuthorityTarget)}`
@@ -837,7 +838,7 @@ export default function CitationTracker({
       }
       if (response.status === 403) {
         const errorData = await response.json().catch(() => ({}));
-        setError(errorData.error || 'Citation query generation requires a Starter plan or higher.');
+        setError(errorData.error || 'Citation query generation requires the Alignment plan or higher.');
         return;
       }
       if (!response.ok) {
@@ -2381,8 +2382,9 @@ export default function CitationTracker({
 
           {!canRunCitationTests && (
             <span className="text-xs text-white/60">
-              Starter unlocks AI query generation and multi-platform citation test runs. Alignment
-              adds the live authority engine.
+              Alignment unlocks AI query generation, multi-platform citation test runs and the live
+              authority engine. The Alignment free trial includes 2 citation tests per week (4 in
+              total).
             </span>
           )}
 

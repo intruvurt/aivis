@@ -5,10 +5,11 @@ import { createUserNotification } from './notificationService.js';
 import { trackBrandMentions, persistMentionScan } from './mentionTracker.js';
 import { pushToUser } from './sseHub.js';
 import type { CanonicalTier } from '@aivis/shared-types';
-import { TIER_LIMITS } from '@aivis/shared-types/server';
+import { TIER_LIMITS, meetsMinimumTier } from '@aivis/shared-types/server';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { ensureDefaultWorkspaceForUser } from './tenantService.js';
 import { createScheduledRescan } from './scheduledRescanService.js';
+import { checkCitationTrialQuota } from './citationTrialLimit.js';
 
 /* ────────────────────────────────────────────────────────────────────────────
  * Types
@@ -327,6 +328,11 @@ async function executeRunCitationTest(task: AgentTask): Promise<Record<string, u
   if (!url) throw new Error('Run an audit first (or include your site URL) so the citation test knows which site to check.');
   url = normalizeTaskUrl(url);
 
+  // Citation testing starts at Alignment (owner rule, 17 Dec 2026).
+  if (!meetsMinimumTier(taskTier(task), 'alignment')) {
+    throw new Error('Citation testing is included from the Alignment plan up.');
+  }
+
   // Monthly allowance check mirrors the Citations page gate.
   const monthlyCap = Number((TIER_LIMITS[taskTier(task)] as any).maxCitationTestsPerMonth ?? 0);
   if (monthlyCap >= 0) {
@@ -339,6 +345,10 @@ async function executeRunCitationTest(task: AgentTask): Promise<Record<string, u
       throw new Error(`Monthly citation test allowance reached (${monthlyCap}).`);
     }
   }
+
+  // Alignment free trial: 2 citation tests per week, 4 in total.
+  const trialQuota = await checkCitationTrialQuota(task.user_id);
+  if (!trialQuota.allowed) throw new Error(trialQuota.error);
 
   const testRes = await pool.query(
     `INSERT INTO citation_tests (user_id, workspace_id, url, queries, brand_name, status, query_source)

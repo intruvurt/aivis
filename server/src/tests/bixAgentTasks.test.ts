@@ -74,7 +74,7 @@ describe('BIX run_citation_test task', () => {
     handlers.push({ match: /SELECT url FROM audits/, rows: [{ url: 'https://acme.io/' }] });
     handlers.push({ match: /COUNT\(\*\)::text AS count FROM citation_tests/, rows: [{ count: '0' }] });
     handlers.push({ match: /INSERT INTO citation_tests/, rows: [{ id: 'ct1' }] });
-    queue('run_citation_test', { query: 'best ai visibility tool', tier: 'starter' });
+    queue('run_citation_test', { query: 'best ai visibility tool', tier: 'alignment' });
     await processNextTask();
     const insert = calls.find((c) => /INSERT INTO citation_tests/.test(c.sql))!;
     expect(insert.params[2]).toBe('https://acme.io/');
@@ -84,10 +84,34 @@ describe('BIX run_citation_test task', () => {
 
   it('fails with a clear message when the user has no audited site', async () => {
     handlers.push({ match: /SELECT url FROM audits/, rows: [] });
-    queue('run_citation_test', { query: 'anything', tier: 'starter' });
+    queue('run_citation_test', { query: 'anything', tier: 'alignment' });
     await processNextTask();
     expect(finalStatus().status).toBe('failed');
     expect(finalStatus().detail).toMatch(/Run an audit first/);
+  });
+
+  it('refuses Starter, because citation testing starts at Alignment', async () => {
+    handlers.push({ match: /SELECT url FROM audits/, rows: [{ url: 'https://acme.io/' }] });
+    queue('run_citation_test', { query: 'anything', tier: 'starter' });
+    await processNextTask();
+    expect(calls.some((c) => /INSERT INTO citation_tests/.test(c.sql))).toBe(false);
+    expect(finalStatus().status).toBe('failed');
+    expect(finalStatus().detail).toMatch(/Alignment/);
+  });
+
+  it('stops an Alignment trial user after 2 citation tests in a week', async () => {
+    handlers.push({ match: /SELECT url FROM audits/, rows: [{ url: 'https://acme.io/' }] });
+    handlers.push({ match: /COUNT\(\*\)::text AS count FROM citation_tests/, rows: [{ count: '2' }] });
+    handlers.push({
+      match: /FROM users WHERE id/,
+      rows: [{ role: 'user', trial_ends_at: new Date(Date.now() + 5 * 86_400_000).toISOString() }],
+    });
+    handlers.push({ match: /FILTER \(WHERE created_at >=/, rows: [{ total: '2', week: '2' }] });
+    queue('run_citation_test', { query: 'anything', tier: 'alignment' });
+    await processNextTask();
+    expect(calls.some((c) => /INSERT INTO citation_tests/.test(c.sql))).toBe(false);
+    expect(finalStatus().status).toBe('failed');
+    expect(finalStatus().detail).toMatch(/2 citation tests per week/);
   });
 });
 

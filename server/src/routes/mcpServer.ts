@@ -18,6 +18,7 @@ import { validateApiKey } from '../services/apiKeyService.js';
 import { getRequestAuthToken } from '../lib/authSession.js';
 import { normalizePublicHttpUrl, isPrivateOrLocalHost } from '../lib/urlSafety.js';
 import { TIER_LIMITS, uiTierFromCanonical, meetsMinimumTier } from '@aivis/shared-types/server';
+import { checkCitationTrialQuota } from '../services/citationTrialLimit.js';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { verifyUserToken } from '../lib/utils/jwt.js';
 import { getUserById } from '../models/User.js';
@@ -1358,6 +1359,10 @@ const executors: Record<string, ToolExecutor> = {
 
     const platforms = params.platforms || ['chatgpt', 'perplexity', 'claude', 'google_ai'];
     const queries: string[] = params.queries || [];
+
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) throw new Error(trialQuota.error);
+
     const pool = getPool();
 
     const { rows: created } = await pool.query(
@@ -2341,9 +2346,16 @@ router.post('/citation-test', async (req: Request, res: Response) => {
     const testId = crypto.randomUUID();
     const pool = getPool();
 
-    // Check tier for citation access (Signal+)
+    // Citation testing starts at Alignment (owner rule, 17 Dec 2026).
     const { rows: userRows } = await pool.query(`SELECT tier FROM users WHERE id = $1`, [userId]);
     const userTier = userRows[0]?.tier || 'observer';
+    if (!meetsMinimumTier(userTier, 'alignment')) {
+      return res.status(403).json(envFail('Citation testing requires the Alignment plan or higher.'));
+    }
+    const trialQuota = await checkCitationTrialQuota(userId);
+    if (!trialQuota.allowed) {
+      return res.status(402).json(envFail(trialQuota.error || 'Trial citation test limit reached.'));
+    }
     const validPlatforms = ['chatgpt', 'claude', 'gemini', 'perplexity'];
     const requestedPlatforms = (platforms || validPlatforms).filter((p: string) => validPlatforms.includes(p));
 

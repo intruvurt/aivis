@@ -233,8 +233,8 @@ const categories: FAQCategory[] = [
       {
         question: 'What is BRAG and why does evidence matter more than scores?',
         answer: [
-          'BRAG is the evidence framework that powers every AiVIS Cite Ledger audit finding. It stands for Background, Reasoning, Action, Guidance, a structure that ensures every finding is grounded in a crawl-observable fact rather than a heuristic inference.',
-          "Background establishes what was observed: the specific field, value, or absence of value found during the crawl. Reasoning explains why this matters specifically for AI extraction, not SEO in general. Action is the precise change required, not 'improve your schema' but 'add @type: Organization to the JSON-LD block at /index.html#L45 with name, url, and sameAs properties.' Guidance contextualizes the finding within the broader extraction pipeline.",
+          'BRAG is the evidence standard behind every AiVIS Cite Ledger audit finding. It stands for Based, Retrieval, Auditable, Grading, and it means a finding only appears in your results if it can be traced to something observed on your live page, not guessed.',
+          'Each finding has to meet all four parts. Based: there is evidence from the crawl, such as a specific field, value, or missing value. Retrieval: the evidence shows what an AI engine would actually be able to extract from the page. Auditable: the finding carries an evidence ID that leads back to the specific scan. Grading: a fixed validation step confirms the evidence supports the claim. Findings that fail any part are left out or marked as uncertain instead of counting toward your score.',
           'Scores without evidence are opinions. A 72/100 from a black-box tool tells you nothing about what to do first. A BRAG evidence trail with prioritized evidence IDs tells you exactly which crawl observation maps to which fix, and lets you verify the fix by re-running the audit after implementation. That verifiability is the difference between an audit tool and a recommendation engine.',
         ],
       },
@@ -421,6 +421,28 @@ const categories: FAQCategory[] = [
           'AiVIS Cite Ledger is an evidence-backed AI extraction audit platform. It answers one question: can ChatGPT, Perplexity, Claude, Gemini, and Google AI Overviews actually access, extract, and cite your website, and if not, exactly what is blocking them?',
           "The word 'evidence-backed' is load-bearing. Every finding AiVIS Cite Ledger produces is traced to a specific crawl observation via a BRAG evidence ID. You are not told 'add schema', you are told what schema type is missing, what property is absent, and what it costs you in extraction probability. The Python validation layer ensures these findings are deterministic and reproducible, not AI-inferred.",
           "AiVIS Cite Ledger is built for 2026's multi-platform AI reality: a world where your site needs to be extractable by a dozen different AI systems, not just rankable in one search engine.",
+        ],
+      },
+      {
+        question: 'Is AiVIS Cite Ledger legit, and how accurate are its results?',
+        answer: [
+          'AiVIS Cite Ledger is built so you do not have to take its word for it. Every audit finding comes with the evidence it was based on: what was observed, where on the page or in which response, and when. You can open your own page source and confirm or dispute each finding.',
+          'Readiness scores and citation results are reported separately. A readiness score is a prediction from how the page is built. A citation result is what an AI engine actually did when a question was asked. Answers from AI engines vary between runs, so citation results are best read as patterns across repeated tests, not a single verdict.',
+          'No tool can guarantee that an AI engine will cite you. The quickest way to judge accuracy is to run a free audit on a page you know well and check each finding against the page.',
+        ],
+      },
+      {
+        question: 'Is the evidence ledger immutable?',
+        answer: [
+          'It is tamper-evident. For each audit, evidence records are stored in order and each one is linked to the one before it with a SHA-256 hash. If a stored record were changed later, its hash would no longer match and the chain check would report the chain as broken.',
+          'The ledger is kept in the AiVIS Cite Ledger database. It is not a public blockchain, and hash linking does not stop a change from being made; it makes any change detectable. That is what lets a report show that its evidence is the same evidence recorded on the day of the audit.',
+        ],
+      },
+      {
+        question: 'Where can I find reviews of AiVIS Cite Ledger?',
+        answer: [
+          'When you read reviews of any AI visibility tool, including this one, prefer ones that describe a specific use and result, and check whether the reviewer has a stake in the product.',
+          'The most reliable review is your own. The free audit and the free tools need no payment details, so you can test them on a page you know and decide whether the findings hold up before choosing a plan.',
         ],
       },
       {

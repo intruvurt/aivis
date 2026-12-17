@@ -9,6 +9,7 @@ import type {
 import { STATIC_BLOG_ENTRIES_PART2 } from './blogs.entries2.js';
 import { STATIC_BLOG_ENTRIES_PART3 } from './blogs.entries3.js';
 import { STATIC_BLOG_ENTRIES_PART4 } from './blogs.entries4.js';
+import { STATIC_BLOG_ENTRIES_PART5 } from './blogs.entries5.js';
 export type { BlogCategory, BlogTag, AuthorEEAT, BlogExternalSource, BlogEntry };
 export const BLOG_INDEX_PATH = '/blog';
 export const LEGACY_BLOG_INDEX_PATH = '/blogs';
@@ -7746,6 +7747,7 @@ const ALL_STATIC_BLOG_ENTRIES: BlogEntry[] = [
   ...STATIC_BLOG_ENTRIES_PART2,
   ...STATIC_BLOG_ENTRIES_PART3,
   ...STATIC_BLOG_ENTRIES_PART4,
+  ...STATIC_BLOG_ENTRIES_PART5,
 ];
 const DEFAULT_GENERATED_AUTHOR: AuthorEEAT = {
   name: 'R. Mason / AiVIS Cite Ledger',

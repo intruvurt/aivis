@@ -7,7 +7,7 @@ import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 
 // Canonical Organization facts shared with index.html and the React schema builders.
 const ENTITY_FACTS = JSON.parse(
-  fs.readFileSync(new URL('../src/seo/entityFacts.json', import.meta.url), 'utf8'),
+  fs.readFileSync(new URL('../src/seo/entityFacts.json', import.meta.url), 'utf8')
 );
 
 /* eslint-env node */
@@ -276,8 +276,45 @@ function loadQueryPageMap() {
   return map;
 }
 
+// ── Answer landing pages (/answers/:slug) ────────────────────────────
+// Bundles src/content/answerLandingPages.ts so each answer page is
+// prerendered with its real lead, sections and FAQ, and listed in the sitemap.
+async function loadAnswerPageMap() {
+  const entryPath = path.resolve(process.cwd(), 'src/content/answerLandingPages.ts');
+  if (!fs.existsSync(entryPath)) {
+    throw new Error(`[prerender] answer landing source not found at ${entryPath}`);
+  }
+
+  const result = await build({
+    entryPoints: [entryPath],
+    bundle: true,
+    format: 'esm',
+    platform: 'node',
+    write: false,
+    logLevel: 'silent',
+  });
+
+  const tmpFile = path.join(os.tmpdir(), `aivis-answer-pages-${process.pid}-${Date.now()}.mjs`);
+  fs.writeFileSync(tmpFile, result.outputFiles[0].text, 'utf8');
+
+  try {
+    const mod = await import(pathToFileURL(tmpFile).href);
+    const pages = Array.isArray(mod.ANSWER_LANDING_PAGES) ? mod.ANSWER_LANDING_PAGES : [];
+    const map = new Map();
+    for (const page of pages) {
+      if (!page?.slug) continue;
+      map.set(`/answers/${page.slug}`, page);
+    }
+    console.log(`[prerender] Loaded ${map.size} answer pages for content enrichment`);
+    return map;
+  } finally {
+    fs.rmSync(tmpFile, { force: true });
+  }
+}
+
 const evidencePageMap = await loadEvidencePageMap();
 const queryPageMap = loadQueryPageMap();
+const answerPageMap = await loadAnswerPageMap();
 
 if (!fs.existsSync(indexPath)) {
   console.error('[prerender] dist/index.html not found');
@@ -1625,6 +1662,16 @@ for (const [routePath, page] of evidencePageMap.entries()) {
     path: routePath,
     title: page.metaTitle || page.title,
     description: page.metaDescription || page.gapStatement || page.hook,
+  });
+  existingPaths.add(routePath);
+}
+
+for (const [routePath, page] of answerPageMap.entries()) {
+  if (existingPaths.has(routePath)) continue;
+  routes.push({
+    path: routePath,
+    title: page.metaTitle || page.query,
+    description: page.metaDescription || page.lead,
   });
   existingPaths.add(routePath);
 }
@@ -3439,11 +3486,84 @@ function renderKeywordPageBody(route, canonicalUrl) {
 	</body>`;
 }
 
+function renderAnswerPageBody(route, canonicalUrl) {
+  const page = answerPageMap.get(route.path);
+  if (!page) return null;
+
+  const title = escapeHtml(page.query || route.title);
+  const lead = escapeHtml(page.lead || normalizeMetaDescription(route.description, 300));
+
+  const sectionsHtml = (page.sections || [])
+    .map((sec) => {
+      const id = sec.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-');
+      const paras = (sec.body || [])
+        .map((p) => `<p style="margin:0 0 12px;color:#374151;">${escapeHtml(p)}</p>`)
+        .join('\n');
+      const steps = (sec.steps || []).length
+        ? `<ol style="margin:0;padding-left:20px;color:#374151;">${sec.steps
+            .map((step) => `<li>${escapeHtml(step)}</li>`)
+            .join('')}</ol>`
+        : '';
+      return `<section aria-labelledby="${escapeHtml(id)}" style="margin:24px 0;">
+					<h2 id="${escapeHtml(id)}" style="font-size:20px;margin:0 0 10px;">${escapeHtml(sec.heading)}</h2>
+					${paras}${steps}
+				</section>`;
+    })
+    .join('\n');
+
+  const faqsHtml = (page.faq || []).length
+    ? `<section aria-labelledby="faq" style="margin:24px 0;">
+					<h2 id="faq" style="font-size:20px;margin:0 0 12px;">Frequently Asked Questions</h2>
+					<dl style="margin:0;">
+						${page.faq.map((f) => `<dt style="font-weight:600;margin:12px 0 4px;">${escapeHtml(f.question)}</dt>\n\t\t\t\t\t\t<dd style="margin:0 0 12px;color:#374151;">${escapeHtml(f.answer)}</dd>`).join('\n\t\t\t\t\t\t')}
+					</dl>
+				</section>`
+    : '';
+
+  const relatedHtml = (page.related || []).filter((slug) => answerPageMap.has(`/answers/${slug}`))
+    .length
+    ? `<section aria-labelledby="related" style="margin:24px 0;">
+					<h2 id="related" style="font-size:20px;margin:0 0 10px;">Related answers</h2>
+					<ul style="margin:0;padding-left:20px;">${page.related
+            .filter((slug) => answerPageMap.has(`/answers/${slug}`))
+            .map((slug) => {
+              const rel = answerPageMap.get(`/answers/${slug}`);
+              return `<li><a href="https://aivis.biz/answers/${escapeHtml(slug)}/" style="color:#1d4ed8;">${escapeHtml(rel.query)}</a></li>`;
+            })
+            .join('')}</ul>
+				</section>`
+    : '';
+
+  return `<body>
+		<div id="root">
+			<main style="max-width:840px;margin:0 auto;padding:48px 20px;font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;color:#111827;line-height:1.65;">
+				<header style="margin-bottom:24px;border-bottom:1px solid rgba(0,0,0,0.12);padding-bottom:16px;">
+					<h1 style="margin:0 0 10px;font-size:34px;line-height:1.15;letter-spacing:-0.02em;">${title}</h1>
+					<p style="margin:0;color:#374151;">${lead}</p>
+				</header>
+				${sectionsHtml}
+				${faqsHtml}
+				${relatedHtml}
+				<footer style="margin-top:24px;padding-top:16px;border-top:1px solid rgba(0,0,0,0.08);">
+					<p style="margin:0;color:#6b7280;font-size:13px;"><a href="${canonicalUrl}" style="color:#1d4ed8;">${canonicalUrl}</a></p>
+				</footer>
+			</main>
+			${PRERENDER_FOOTER}
+		</div>
+	</body>`;
+}
+
 function renderRouteBody(route, canonicalUrl) {
   // Try blog-specific renderer for /blog/* and /blogs/* routes
   if (route.path.startsWith('/blog/') || route.path.startsWith('/blogs/')) {
     const blogBody = renderBlogBody(route, canonicalUrl);
     if (blogBody) return blogBody;
+  }
+
+  // Try answer-page renderer for /answers/*
+  if (route.path.startsWith('/answers/')) {
+    const answerBody = renderAnswerPageBody(route, canonicalUrl);
+    if (answerBody) return answerBody;
   }
 
   // Try keyword-page renderer for /platforms/*, /problems/*, /signals/*, /industries/*

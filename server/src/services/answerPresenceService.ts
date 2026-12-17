@@ -2332,7 +2332,7 @@ const PRODUCT_CONTEXT_RE =
  */
 export function brandMentionRejection(text: string, brandName: string, domain = ''): string | null {
   const t = text.trim();
-  if (/^[\[{]/.test(t) && /"\s*:/.test(t)) return 'structured_output';
+  if (/^[[{]/.test(t) && /"\s*:/.test(t)) return 'structured_output';
   if (NO_INFO_RE.test(t)) return 'no_information';
   const label = toRootDomain(domain || '').split('.')[0] || '';
   if (label && t.toLowerCase().includes(label.toLowerCase())) return null;

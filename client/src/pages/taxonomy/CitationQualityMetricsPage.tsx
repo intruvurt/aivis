@@ -289,6 +289,15 @@ export default function CitationQualityMetricsPage() {
               BRAG evidence trails
             </Link>
           </li>
+          <li>
+            <a
+              href="https://github.com/intruvurt/aivis/tree/main/tools/citation-quality"
+              className="hover:underline"
+              rel="noopener noreferrer"
+            >
+              Citation quality schema and scorer (open source)
+            </a>
+          </li>
         </ul>
       </section>
     </PublicPageFrame>

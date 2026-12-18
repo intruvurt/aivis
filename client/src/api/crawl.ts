@@ -388,3 +388,89 @@ export function cancelSiteCrawlJob(jobId: string) {
     method: 'POST',
   });
 }
+
+// ── URL-list audits (part of the AI Site Crawl) ──────────────────────────────
+export interface AuditListCost {
+  count: number;
+  fromMonthly: number;
+  fromPackCredits: number;
+  notCovered: number;
+  monthlyRemaining: number | null;
+  packCredits: number;
+}
+
+export interface AuditListEstimate {
+  success: boolean;
+  max_urls: number;
+  urls: string[];
+  invalid: string[];
+  duplicates: number;
+  over_limit: number;
+  cost: AuditListCost;
+  running_lists: number;
+}
+
+export type AuditListItemStatus = 'waiting' | 'auditing' | 'completed' | 'failed' | 'not_run';
+
+export interface AuditListItem {
+  id: string;
+  position: number;
+  url: string;
+  status: AuditListItemStatus;
+  audit_id: string | null;
+  score: number | null;
+  error: string | null;
+  charged_via: 'monthly' | 'pack_credit' | null;
+}
+
+export interface AuditListSummary {
+  id: string;
+  name: string | null;
+  status: 'running' | 'completed' | 'cancelled' | 'stopped';
+  total: number;
+  stop_reason: string | null;
+  created_at: string;
+  finished_at: string | null;
+  completed_count?: number;
+  failed_count?: number;
+  not_run_count?: number;
+  avg_score?: number | null;
+}
+
+export interface AuditListDetail extends AuditListSummary {
+  counts: Partial<Record<AuditListItemStatus, number>>;
+  items: AuditListItem[];
+}
+
+export function estimateAuditList(text: string) {
+  return apiFetch<AuditListEstimate>('/api/site-crawl/audit-lists/estimate', {
+    method: 'POST',
+    body: JSON.stringify({ text }),
+  });
+}
+
+export function startAuditList(urls: string[], confirmCount: number, name?: string) {
+  return apiFetch<{ success: boolean; data: AuditListSummary; cost: AuditListCost }>(
+    '/api/site-crawl/audit-lists',
+    { method: 'POST', body: JSON.stringify({ urls, confirmCount, name }) }
+  );
+}
+
+export function listAuditLists(limit = 10) {
+  return apiFetch<{ success: boolean; data: AuditListSummary[] }>(
+    `/api/site-crawl/audit-lists?limit=${limit}`
+  );
+}
+
+export function getAuditList(listId: string) {
+  return apiFetch<{ success: boolean; data: AuditListDetail }>(
+    `/api/site-crawl/audit-lists/${encodeURIComponent(listId)}`
+  );
+}
+
+export function cancelAuditList(listId: string) {
+  return apiFetch<{ success: boolean }>(
+    `/api/site-crawl/audit-lists/${encodeURIComponent(listId)}/cancel`,
+    { method: 'POST' }
+  );
+}

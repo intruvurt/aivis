@@ -1,4 +1,4 @@
-import { consumePackCredits } from './scanPackCredits.js';
+import { consumePackCredits } from "./scanPackCredits.js";
 
 /**
  * Takes one pack credit for an audit that runs past the monthly allowance.
@@ -12,9 +12,9 @@ export async function chargeAuditPackCredit(args: {
   userId: string;
   requestId: string;
   url: string;
-  mode: 'async' | 'sync';
+  mode: "async" | "sync";
 }): Promise<{ charged: boolean; remaining: number }> {
-  const result = await consumePackCredits(args.userId, 1, 'audit_pack_credit', {
+  const result = await consumePackCredits(args.userId, 1, "audit_pack_credit", {
     requestId: `audit-pack:${args.requestId}`,
     url: args.url,
     mode: args.mode,
@@ -23,6 +23,7 @@ export async function chargeAuditPackCredit(args: {
 }
 
 export const PACK_CREDIT_GONE_RESPONSE = {
-  error: 'Your pack credits ran out before this audit could start. Add credits or wait for your monthly audits to reset.',
-  code: 'INSUFFICIENT_PACK_CREDITS',
+  error:
+    "Your pack credits ran out before this audit could start. Add credits or wait for your monthly audits to reset.",
+  code: "INSUFFICIENT_PACK_CREDITS",
 } as const;

@@ -17,16 +17,27 @@ import {
  * without charging the same URL twice.
  */
 
-export const OUT_OF_AUDITS_REASON = "No audits left this month and no pack credits.";
+export const OUT_OF_AUDITS_REASON =
+  "No audits left this month and no pack credits.";
 export const CANCELLED_REASON = "Stopped before this page was audited.";
 const ITEM_TIMEOUT_MS = 20 * 60_000;
 const POLL_MS = 5_000;
 
 export interface AuditListDeps {
-  validate(url: string): Promise<{ valid: boolean; url?: string; error?: string }>;
+  validate(
+    url: string,
+  ): Promise<{ valid: boolean; url?: string; error?: string }>;
   /** Throws QuotaEnforcementError (or any error with code USAGE_LIMIT_REACHED) when nothing is left. */
-  charge(args: { userId: string; traceId: string; tier: string }): Promise<{ viaPackCredits: boolean }>;
-  enqueue(args: { url: string; list: AuditListRow; itemId: string }): Promise<string>;
+  charge(args: {
+    userId: string;
+    traceId: string;
+    tier: string;
+  }): Promise<{ viaPackCredits: boolean }>;
+  enqueue(args: {
+    url: string;
+    list: AuditListRow;
+    itemId: string;
+  }): Promise<string>;
   getJob(jobId: string): Promise<{ state: string; error?: string } | null>;
   getScore?(auditId: string): Promise<number | null>;
   sleep?(ms: number): Promise<void>;
@@ -41,13 +52,19 @@ export function isAuditListActive(listId: string): boolean {
 }
 
 function isOutOfAudits(err: any): boolean {
-  return err?.code === "USAGE_LIMIT_REACHED" || err?.name === "QuotaEnforcementError";
+  return (
+    err?.code === "USAGE_LIMIT_REACHED" || err?.name === "QuotaEnforcementError"
+  );
 }
 
-export async function runAuditList(listId: string, deps: AuditListDeps): Promise<void> {
+export async function runAuditList(
+  listId: string,
+  deps: AuditListDeps,
+): Promise<void> {
   if (active.has(listId)) return;
   active.add(listId);
-  const sleep = deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
+  const sleep =
+    deps.sleep ?? ((ms: number) => new Promise<void>((r) => setTimeout(r, ms)));
   const now = deps.now ?? (() => Date.now());
   const getScore = deps.getScore ?? getAuditScore;
   const pollMs = deps.pollMs ?? POLL_MS;
@@ -77,7 +94,11 @@ export async function runAuditList(listId: string, deps: AuditListDeps): Promise
 
         if (!item.charged_at) {
           try {
-            const charged = await deps.charge({ userId: list.user_id, traceId: `auditlist:${item.id}`, tier: list.tier });
+            const charged = await deps.charge({
+              userId: list.user_id,
+              traceId: `auditlist:${item.id}`,
+              tier: list.tier,
+            });
             await updateAuditListItem(item.id, {
               charged_via: charged.viaPackCredits ? "pack_credit" : "monthly",
               charged_at: new Date().toISOString(),
@@ -90,7 +111,11 @@ export async function runAuditList(listId: string, deps: AuditListDeps): Promise
           }
         }
 
-        const jobId = await deps.enqueue({ url: checked.url, list, itemId: item.id });
+        const jobId = await deps.enqueue({
+          url: checked.url,
+          list,
+          itemId: item.id,
+        });
         await updateAuditListItem(item.id, {
           status: "auditing",
           audit_id: jobId,
@@ -112,13 +137,16 @@ export async function runAuditList(listId: string, deps: AuditListDeps): Promise
       } else if (!job || job.state === "failed" || job.state === "dead") {
         await updateAuditListItem(item.id, {
           status: "failed",
-          error: job?.error ? String(job.error).slice(0, 300) : "The audit didn't finish.",
+          error: job?.error
+            ? String(job.error).slice(0, 300)
+            : "The audit didn't finish.",
           finished_at: new Date().toISOString(),
         });
       } else if (now() - startedMs > ITEM_TIMEOUT_MS) {
         await updateAuditListItem(item.id, {
           status: "failed",
-          error: "The audit took longer than 20 minutes. It may still finish in your audit history.",
+          error:
+            "The audit took longer than 20 minutes. It may still finish in your audit history.",
           finished_at: new Date().toISOString(),
         });
       } else {
@@ -126,9 +154,16 @@ export async function runAuditList(listId: string, deps: AuditListDeps): Promise
       }
     }
   } catch (err: any) {
-    console.error(`[AuditList] ${listId} stopped on error: ${err?.message || err}`);
-    await markRemainingNotRun(listId, "Stopped by an error. Start the list again to retry.").catch(() => undefined);
-    await finishAuditList(listId, "stopped", "Stopped by an error.").catch(() => undefined);
+    console.error(
+      `[AuditList] ${listId} stopped on error: ${err?.message || err}`,
+    );
+    await markRemainingNotRun(
+      listId,
+      "Stopped by an error. Start the list again to retry.",
+    ).catch(() => undefined);
+    await finishAuditList(listId, "stopped", "Stopped by an error.").catch(
+      () => undefined,
+    );
   } finally {
     active.delete(listId);
   }

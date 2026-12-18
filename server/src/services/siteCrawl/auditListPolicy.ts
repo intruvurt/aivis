@@ -16,7 +16,9 @@ export interface ParsedUrlList {
 function normalizeOne(raw: string): string | null {
   const trimmed = raw.trim().replace(/^["'<(]+|[">)'.,;]+$/g, "");
   if (!trimmed) return null;
-  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed) ? trimmed : `https://${trimmed}`;
+  const withScheme = /^[a-z][a-z0-9+.-]*:\/\//i.test(trimmed)
+    ? trimmed
+    : `https://${trimmed}`;
   let parsed: URL;
   try {
     parsed = new URL(withScheme);
@@ -24,13 +26,17 @@ function normalizeOne(raw: string): string | null {
     return null;
   }
   if (parsed.protocol !== "https:" && parsed.protocol !== "http:") return null;
-  if (!parsed.hostname.includes(".") || parsed.username || parsed.password) return null;
+  if (!parsed.hostname.includes(".") || parsed.username || parsed.password)
+    return null;
   parsed.hash = "";
   return parsed.toString();
 }
 
 /** Accepts pasted text, a CSV/TXT file body, or an array. One URL per line or cell. */
-export function parseUrlList(input: unknown, max = MAX_AUDIT_LIST_URLS): ParsedUrlList {
+export function parseUrlList(
+  input: unknown,
+  max = MAX_AUDIT_LIST_URLS,
+): ParsedUrlList {
   const pieces: string[] = Array.isArray(input)
     ? input.map((v) => String(v ?? ""))
     : String(input ?? "").split(/[\r\n,;\t]+/);
@@ -80,12 +86,25 @@ export interface AuditListCost {
 }
 
 /** 1 audit per URL: monthly audits first, then pack credits (same order as the audit queue). */
-export function estimateAuditListCost(count: number, allowance: AuditAllowance): AuditListCost {
+export function estimateAuditListCost(
+  count: number,
+  allowance: AuditAllowance,
+): AuditListCost {
   const packCredits = Math.max(0, Math.floor(allowance.packCredits));
   if (allowance.monthlyLimit < 0) {
-    return { count, fromMonthly: count, fromPackCredits: 0, notCovered: 0, monthlyRemaining: null, packCredits };
+    return {
+      count,
+      fromMonthly: count,
+      fromPackCredits: 0,
+      notCovered: 0,
+      monthlyRemaining: null,
+      packCredits,
+    };
   }
-  const monthlyRemaining = Math.max(0, allowance.monthlyLimit - allowance.monthlyUsed);
+  const monthlyRemaining = Math.max(
+    0,
+    allowance.monthlyLimit - allowance.monthlyUsed,
+  );
   const fromMonthly = Math.min(count, monthlyRemaining);
   const fromPackCredits = Math.min(count - fromMonthly, packCredits);
   return {

@@ -55,6 +55,11 @@ export {
   getSiteCrawlJobReport,
   getSiteCrawlHealthReport,
   cancelSiteCrawlJob,
+  estimateAuditList,
+  startAuditList,
+  listAuditLists,
+  getAuditList,
+  cancelAuditList,
 } from './api/crawl.js';
 export type {
   SiteCrawlPage,
@@ -79,6 +84,12 @@ export type {
   SiteHealthIssue,
   SiteHealthPageDetail,
   SiteHealthReport,
+  AuditListCost,
+  AuditListEstimate,
+  AuditListItem,
+  AuditListItemStatus,
+  AuditListSummary,
+  AuditListDetail,
 } from './api/crawl.js';
 
 // ── Citations ─────────────────────────────────────────────────────────────────

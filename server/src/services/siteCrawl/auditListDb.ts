@@ -1,7 +1,8 @@
 import { getPool } from "../postgresql.js";
 
 export type AuditListStatus = "running" | "completed" | "cancelled" | "stopped";
-export type AuditListItemStatus = "waiting" | "auditing" | "completed" | "failed" | "not_run";
+export type AuditListItemStatus =
+  "waiting" | "auditing" | "completed" | "failed" | "not_run";
 
 export interface AuditListRow {
   id: string;
@@ -86,7 +87,13 @@ export async function createAuditList(input: {
     const { rows } = await client.query(
       `INSERT INTO site_crawl_audit_lists (workspace_id, user_id, name, tier, total)
        VALUES ($1, $2, $3, $4, $5) RETURNING *`,
-      [input.workspaceId, input.userId, input.name, input.tier, input.urls.length],
+      [
+        input.workspaceId,
+        input.userId,
+        input.name,
+        input.tier,
+        input.urls.length,
+      ],
     );
     const list = rows[0] as AuditListRow;
     await client.query(
@@ -104,7 +111,10 @@ export async function createAuditList(input: {
   }
 }
 
-export async function getAuditList(listId: string, workspaceId: string): Promise<AuditListRow | null> {
+export async function getAuditList(
+  listId: string,
+  workspaceId: string,
+): Promise<AuditListRow | null> {
   await ensureAuditListSchema();
   const { rows } = await getPool().query(
     `SELECT * FROM site_crawl_audit_lists WHERE id = $1::uuid AND workspace_id = $2::uuid`,
@@ -113,9 +123,14 @@ export async function getAuditList(listId: string, workspaceId: string): Promise
   return (rows[0] as AuditListRow) ?? null;
 }
 
-export async function getAuditListById(listId: string): Promise<AuditListRow | null> {
+export async function getAuditListById(
+  listId: string,
+): Promise<AuditListRow | null> {
   await ensureAuditListSchema();
-  const { rows } = await getPool().query(`SELECT * FROM site_crawl_audit_lists WHERE id = $1::uuid`, [listId]);
+  const { rows } = await getPool().query(
+    `SELECT * FROM site_crawl_audit_lists WHERE id = $1::uuid`,
+    [listId],
+  );
   return (rows[0] as AuditListRow) ?? null;
 }
 
@@ -138,7 +153,9 @@ export async function listAuditLists(workspaceId: string, limit = 20) {
   return rows;
 }
 
-export async function getAuditListItems(listId: string): Promise<AuditListItemRow[]> {
+export async function getAuditListItems(
+  listId: string,
+): Promise<AuditListItemRow[]> {
   const { rows } = await getPool().query(
     `SELECT * FROM site_crawl_audit_list_items WHERE list_id = $1::uuid ORDER BY position`,
     [listId],
@@ -146,7 +163,9 @@ export async function getAuditListItems(listId: string): Promise<AuditListItemRo
   return rows as AuditListItemRow[];
 }
 
-export async function countRunningAuditLists(workspaceId: string): Promise<number> {
+export async function countRunningAuditLists(
+  workspaceId: string,
+): Promise<number> {
   await ensureAuditListSchema();
   const { rows } = await getPool().query(
     `SELECT COUNT(*)::int AS n FROM site_crawl_audit_lists WHERE workspace_id = $1::uuid AND status = 'running'`,
@@ -157,12 +176,16 @@ export async function countRunningAuditLists(workspaceId: string): Promise<numbe
 
 export async function listRunningAuditListIds(): Promise<string[]> {
   await ensureAuditListSchema();
-  const { rows } = await getPool().query(`SELECT id FROM site_crawl_audit_lists WHERE status = 'running'`);
+  const { rows } = await getPool().query(
+    `SELECT id FROM site_crawl_audit_lists WHERE status = 'running'`,
+  );
   return rows.map((r: any) => String(r.id));
 }
 
 /** The next item to work on: one already started (resume) before a waiting one. */
-export async function nextAuditListItem(listId: string): Promise<AuditListItemRow | null> {
+export async function nextAuditListItem(
+  listId: string,
+): Promise<AuditListItemRow | null> {
   const { rows } = await getPool().query(
     `SELECT * FROM site_crawl_audit_list_items
       WHERE list_id = $1::uuid AND status IN ('auditing', 'waiting')
@@ -173,8 +196,20 @@ export async function nextAuditListItem(listId: string): Promise<AuditListItemRo
   return (rows[0] as AuditListItemRow) ?? null;
 }
 
-export async function updateAuditListItem(itemId: string, patch: Partial<AuditListItemRow>): Promise<void> {
-  const allowed = ["status", "audit_id", "score", "error", "charged_via", "charged_at", "started_at", "finished_at"] as const;
+export async function updateAuditListItem(
+  itemId: string,
+  patch: Partial<AuditListItemRow>,
+): Promise<void> {
+  const allowed = [
+    "status",
+    "audit_id",
+    "score",
+    "error",
+    "charged_via",
+    "charged_at",
+    "started_at",
+    "finished_at",
+  ] as const;
   const sets: string[] = [];
   const values: unknown[] = [];
   for (const key of allowed) {
@@ -191,7 +226,10 @@ export async function updateAuditListItem(itemId: string, patch: Partial<AuditLi
   );
 }
 
-export async function markRemainingNotRun(listId: string, reason: string): Promise<void> {
+export async function markRemainingNotRun(
+  listId: string,
+  reason: string,
+): Promise<void> {
   await getPool().query(
     `UPDATE site_crawl_audit_list_items SET status = 'not_run', error = $2, finished_at = NOW()
       WHERE list_id = $1::uuid AND status = 'waiting'`,
@@ -199,7 +237,11 @@ export async function markRemainingNotRun(listId: string, reason: string): Promi
   );
 }
 
-export async function finishAuditList(listId: string, status: AuditListStatus, stopReason: string | null = null): Promise<void> {
+export async function finishAuditList(
+  listId: string,
+  status: AuditListStatus,
+  stopReason: string | null = null,
+): Promise<void> {
   await getPool().query(
     `UPDATE site_crawl_audit_lists SET status = $2, stop_reason = $3, finished_at = NOW(), updated_at = NOW()
       WHERE id = $1::uuid AND status = 'running'`,
@@ -208,7 +250,10 @@ export async function finishAuditList(listId: string, status: AuditListStatus, s
 }
 
 export async function touchAuditList(listId: string): Promise<void> {
-  await getPool().query(`UPDATE site_crawl_audit_lists SET updated_at = NOW() WHERE id = $1::uuid`, [listId]);
+  await getPool().query(
+    `UPDATE site_crawl_audit_lists SET updated_at = NOW() WHERE id = $1::uuid`,
+    [listId],
+  );
 }
 
 export async function getAuditScore(auditId: string): Promise<number | null> {

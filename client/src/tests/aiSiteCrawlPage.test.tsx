@@ -18,6 +18,11 @@ const api = vi.hoisted(() => ({
   getSiteCrawlResults: vi.fn(),
   cancelSiteCrawlJob: vi.fn(),
   getSiteCrawlGraph: vi.fn(),
+  listAuditLists: vi.fn(async () => ({ success: true, data: [] })),
+  estimateAuditList: vi.fn(),
+  startAuditList: vi.fn(),
+  getAuditList: vi.fn(),
+  cancelAuditList: vi.fn(),
 }));
 vi.mock('../api.js', () => api);
 

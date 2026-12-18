@@ -10,6 +10,7 @@ import UpgradeWall from '../components/UpgradeWall.js';
 import Spinner from '../components/Spinner.js';
 import NavigationGraph from '../components/crawl/NavigationGraph.js';
 import AuditCostDialog from '../components/crawl/AuditCostDialog.js';
+import AuditListPanel from '../components/crawl/AuditListPanel.js';
 import {
   cancelSiteCrawlJob,
   getSiteCrawlGraph,
@@ -526,6 +527,7 @@ function HowItWorks() {
         'Results: a readiness score per page, the problems behind it, the issues shared by the most pages, and page basics such as titles, descriptions and broken links.',
         'Navigation Graph: how your pages link to each other, read from the links on each page. Spot orphaned, buried, broken and over-linked pages.',
         "NIST Trust Profile: shown for pages you've audited. Crawling never uses your audits; you choose which pages to audit.",
+        'Audit a list of URLs: paste or upload up to 500 addresses and each one gets a full audit, one after another. Each uses 1 audit from your plan (then pack credits), and you see the total before it starts.',
       ]}
       benefit="Fix the problems that affect the most pages first, then crawl again to confirm the scores went up."
     />
@@ -764,7 +766,8 @@ export default function AiSiteCrawlPage() {
         </h1>
         <p className="text-sm text-white/50 mt-1 max-w-2xl">
           Pick a site from your workspace and check its pages for how ready they are to be found,
-          understood and cited by AI answers.
+          understood and cited by AI answers. Crawling is free. When you want full audits, audit
+          single pages or a whole list of URLs below.
         </p>
       </div>
 
@@ -968,6 +971,10 @@ export default function AiSiteCrawlPage() {
           </div>
         </div>
       )}
+
+      <AuditListPanel
+        crawledUrls={result?.pages.filter((p) => p.status === 'ok').map((p) => p.url)}
+      />
 
       {auditUrl && (
         <AuditCostDialog

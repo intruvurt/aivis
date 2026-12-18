@@ -15,7 +15,8 @@ vi.mock('../api.js', () => api);
 
 const auth = vi.hoisted(() => ({ isAuthenticated: true }));
 vi.mock('../stores/authStore.js', () => ({
-  useAuthStore: (sel: (s: any) => unknown) => sel({ isAuthenticated: auth.isAuthenticated, user: { tier: 'alignment' } }),
+  useAuthStore: (sel: (s: any) => unknown) =>
+    sel({ isAuthenticated: auth.isAuthenticated, user: { tier: 'alignment' } }),
 }));
 
 const ws = vi.hoisted(() => ({
@@ -32,7 +33,9 @@ vi.mock('../hooks/usePageMeta.js', () => ({ usePageMeta: () => undefined }));
 vi.mock('../components/UpgradeWall.js', () => ({
   default: ({ feature }: { feature: string }) => <div>Upgrade for {feature}</div>,
 }));
-vi.mock('../components/NistRmfProfileCard.js', () => ({ NistRmfProfileCard: () => <div>NIST card</div> }));
+vi.mock('../components/NistRmfProfileCard.js', () => ({
+  NistRmfProfileCard: () => <div>NIST card</div>,
+}));
 
 import AiSiteCrawlPage from '../views/AiSiteCrawlPage';
 
@@ -50,23 +53,59 @@ const quota = {
 
 const result = {
   job: {
-    id: 'j1', site_id: 's1', root_url: 'https://example.com/', status: 'completed', discovery_method: 'hybrid',
-    page_cap: 35, tier: 'alignment', created_at: '', started_at: null, completed_at: null, elapsed_ms: 12000, error: null,
+    id: 'j1',
+    site_id: 's1',
+    root_url: 'https://example.com/',
+    status: 'completed',
+    discovery_method: 'hybrid',
+    page_cap: 35,
+    tier: 'alignment',
+    created_at: '',
+    started_at: null,
+    completed_at: null,
+    elapsed_ms: 12000,
+    error: null,
   },
   counts: { discovered: 1, analyzed: 1, failed: 0, skipped: 0, pending: 0 },
   aggregate: {
-    avg_readiness: 31, pages_scored: 1, pages_below_40: 1, nist_profiled: 0,
-    avg_transparency: null, avg_interpretability: null, avg_reliability: null, avg_composite_trustworthiness: null,
+    avg_readiness: 31,
+    pages_scored: 1,
+    pages_below_40: 1,
+    nist_profiled: 0,
+    avg_transparency: null,
+    avg_interpretability: null,
+    avg_reliability: null,
+    avg_composite_trustworthiness: null,
     top_failing_rules: [{ rule_id: 'S01', title: 'No Organization schema', pages: 1 }],
     top_remediations: [],
   },
   navigation_graph: { root: 'https://example.com/', nodes: 1, edges: 0, max_depth: 0 },
-  pages: [{
-    url: 'https://example.com/', depth: 0, status: 'ok', title: 'Home', canonical_url: null, http_status_code: 200,
-    word_count: 300, links_discovered: 0, scrape_method: 'fetch', readiness_score: 31,
-    failing_rules: [{ rule_id: 'S01', title: 'No Organization schema', severity: 'high', evidence_ids: ['EV-1'] }],
-    issues: [], audit: null, nist_rmf_profile: null, error: null,
-  }],
+  pages: [
+    {
+      url: 'https://example.com/',
+      depth: 0,
+      status: 'ok',
+      title: 'Home',
+      canonical_url: null,
+      http_status_code: 200,
+      word_count: 300,
+      links_discovered: 0,
+      scrape_method: 'fetch',
+      readiness_score: 31,
+      failing_rules: [
+        {
+          rule_id: 'S01',
+          title: 'No Organization schema',
+          severity: 'high',
+          evidence_ids: ['EV-1'],
+        },
+      ],
+      issues: [],
+      audit: null,
+      nist_rmf_profile: null,
+      error: null,
+    },
+  ],
   calculation_version: 'site-crawl-v1',
 };
 
@@ -95,7 +134,16 @@ describe('AI Site Crawl page', () => {
 
   it('starts a crawl for the picked site, polls, and shows evidence-backed results', async () => {
     api.startSiteCrawlJob.mockResolvedValue({ success: true, job_id: 'j1' });
-    api.getSiteCrawlJobProgress.mockResolvedValue({ status: 'completed', total: 1, completed: 1, failed: 0, skipped: 0, running: 0, pending: 0, percent: 100 });
+    api.getSiteCrawlJobProgress.mockResolvedValue({
+      status: 'completed',
+      total: 1,
+      completed: 1,
+      failed: 0,
+      skipped: 0,
+      running: 0,
+      pending: 0,
+      percent: 100,
+    });
     api.getSiteCrawlResults.mockResolvedValue({ success: true, data: result });
 
     renderPage();
@@ -104,7 +152,13 @@ describe('AI Site Crawl page', () => {
     fireEvent.click(button);
 
     await waitFor(() => expect(api.startSiteCrawlJob).toHaveBeenCalled());
-    expect(api.startSiteCrawlJob.mock.calls[0][0]).toMatchObject({ siteId: 's1', rootUrl: 'https://example.com/', pageCap: 35, maxDepth: 3, discoveryMethod: 'hybrid' });
+    expect(api.startSiteCrawlJob.mock.calls[0][0]).toMatchObject({
+      siteId: 's1',
+      rootUrl: 'https://example.com/',
+      pageCap: 35,
+      maxDepth: 3,
+      discoveryMethod: 'hybrid',
+    });
     await screen.findByText('Fix these first (most pages affected)');
     // No audited pages: say so instead of showing 0% trust.
     expect(screen.getByText(/Insufficient validated evidence collected/)).toBeTruthy();
@@ -129,11 +183,20 @@ describe('AI Site Crawl page', () => {
     api.getSiteCrawlQuota.mockResolvedValue({
       ...quota,
       page_cap: 17,
-      trial: { used_this_week: 2, used_total: 2, weekly_limit: 2, total_limit: 4, can_start: false, message: 'Try again in a few days.' },
+      trial: {
+        used_this_week: 2,
+        used_total: 2,
+        weekly_limit: 2,
+        total_limit: 4,
+        can_start: false,
+        message: 'Try again in a few days.',
+      },
     });
     renderPage();
     await screen.findByText('Try again in a few days.');
-    expect((screen.getByRole('button', { name: /Start AI Site Crawl/ }) as HTMLButtonElement).disabled).toBe(true);
+    expect(
+      (screen.getByRole('button', { name: /Start AI Site Crawl/ }) as HTMLButtonElement).disabled
+    ).toBe(true);
   });
 
   it('asks signed-out visitors to sign in instead of showing a form', () => {

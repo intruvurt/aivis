@@ -105,7 +105,13 @@ export interface AiSiteCrawlResult {
     elapsed_ms: number | null;
     error: string | null;
   };
-  counts: { discovered: number; analyzed: number; failed: number; skipped: number; pending: number };
+  counts: {
+    discovered: number;
+    analyzed: number;
+    failed: number;
+    skipped: number;
+    pending: number;
+  };
   aggregate: {
     avg_readiness: number | null;
     pages_scored: number;

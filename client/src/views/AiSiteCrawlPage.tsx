@@ -86,7 +86,15 @@ function fmtPct(v: number | null) {
 
 /* ── Small pieces ─────────────────────────────────────── */
 
-function Stat({ label, value, icon: Icon }: { label: string; value: string | number; icon: React.ElementType }) {
+function Stat({
+  label,
+  value,
+  icon: Icon,
+}: {
+  label: string;
+  value: string | number;
+  icon: React.ElementType;
+}) {
   return (
     <div className="rounded-lg border border-white/[0.06] bg-white/[0.02] p-3 flex flex-col gap-1">
       <Icon className="h-4 w-4 text-white/30" />
@@ -121,7 +129,11 @@ function PageRow({ page }: { page: AiCrawlPage }) {
           </span>
         ) : (
           <span className="text-xs text-red-400 shrink-0">
-            {page.status === 'skipped' ? 'Skipped' : page.status === 'pending' ? 'Not checked' : 'Failed'}
+            {page.status === 'skipped'
+              ? 'Skipped'
+              : page.status === 'pending'
+                ? 'Not checked'
+                : 'Failed'}
           </span>
         )}
       </button>
@@ -133,12 +145,16 @@ function PageRow({ page }: { page: AiCrawlPage }) {
             {page.http_status_code != null && <span>Status: {page.http_status_code}</span>}
             {page.word_count > 0 && <span>Words: {page.word_count.toLocaleString()}</span>}
             <span>Internal links: {page.links_discovered}</span>
-            {page.canonical_url && <span className="truncate max-w-xs">Canonical: {page.canonical_url}</span>}
+            {page.canonical_url && (
+              <span className="truncate max-w-xs">Canonical: {page.canonical_url}</span>
+            )}
           </div>
 
           {page.failing_rules.length > 0 && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-1">What holds this page back</p>
+              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-1">
+                What holds this page back
+              </p>
               <ul className="space-y-1">
                 {page.failing_rules.map((r) => (
                   <li key={r.rule_id} className="flex items-start gap-2 text-xs text-white/70">
@@ -146,7 +162,9 @@ function PageRow({ page }: { page: AiCrawlPage }) {
                     <span>
                       {r.title}
                       {r.evidence_ids.length > 0 && (
-                        <span className="ml-2 text-white/30">evidence {r.evidence_ids.slice(0, 3).join(', ')}</span>
+                        <span className="ml-2 text-white/30">
+                          evidence {r.evidence_ids.slice(0, 3).join(', ')}
+                        </span>
                       )}
                     </span>
                   </li>
@@ -174,13 +192,18 @@ function PageRow({ page }: { page: AiCrawlPage }) {
           <div className="rounded border border-white/[0.06] p-2 text-xs text-white/60">
             {page.audit ? (
               <span>
-                Latest full audit: <span className={scoreColor(page.audit.score)}>{page.audit.score ?? '—'}</span>
-                {page.audit.audited_at && ` · ${new Date(page.audit.audited_at).toLocaleDateString()}`}
+                Latest full audit:{' '}
+                <span className={scoreColor(page.audit.score)}>{page.audit.score ?? '—'}</span>
+                {page.audit.audited_at &&
+                  ` · ${new Date(page.audit.audited_at).toLocaleDateString()}`}
               </span>
             ) : (
               <span>
                 No full audit of this page yet.{' '}
-                <Link to={`/app/scan?url=${encodeURIComponent(page.url)}`} className="underline hover:text-white">
+                <Link
+                  to={`/app/scan?url=${encodeURIComponent(page.url)}`}
+                  className="underline hover:text-white"
+                >
                   Run one
                 </Link>{' '}
                 to add its trust profile here.
@@ -190,8 +213,14 @@ function PageRow({ page }: { page: AiCrawlPage }) {
 
           {page.nist_rmf_profile && (
             <div>
-              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-2">NIST Trust Profile</p>
-              <NistRmfProfileCard profile={page.nist_rmf_profile as any} compact showFindings={false} />
+              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-2">
+                NIST Trust Profile
+              </p>
+              <NistRmfProfileCard
+                profile={page.nist_rmf_profile as any}
+                compact
+                showFindings={false}
+              />
             </div>
           )}
         </div>
@@ -212,22 +241,36 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
         <div>
           <p className="text-sm text-white">{job.root_url}</p>
           <p className="text-xs text-white/40 mt-0.5">
-            {STATUS_LABELS[job.status] ?? job.status} · {counts.analyzed} of {counts.discovered} pages checked
-            {job.elapsed_ms != null && ` · ${Math.round(job.elapsed_ms / 1000)}s`} · Found by {job.discovery_method}
+            {STATUS_LABELS[job.status] ?? job.status} · {counts.analyzed} of {counts.discovered}{' '}
+            pages checked
+            {job.elapsed_ms != null && ` · ${Math.round(job.elapsed_ms / 1000)}s`} · Found by{' '}
+            {job.discovery_method}
           </p>
           {job.error && <p className="text-xs text-red-400 mt-1">{job.error}</p>}
         </div>
-        <button type="button" onClick={onNew} className="text-sm text-white/50 hover:text-white transition-colors">
+        <button
+          type="button"
+          onClick={onNew}
+          className="text-sm text-white/50 hover:text-white transition-colors"
+        >
           New crawl
         </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
         <Stat label="Avg readiness" value={aggregate.avg_readiness ?? '—'} icon={Eye} />
-        <Stat label="Pages checked" value={`${aggregate.pages_scored}/${counts.discovered}`} icon={CheckCircle2} />
+        <Stat
+          label="Pages checked"
+          value={`${aggregate.pages_scored}/${counts.discovered}`}
+          icon={CheckCircle2}
+        />
         <Stat label="Below 40" value={aggregate.pages_below_40} icon={AlertTriangle} />
         <Stat label="Failed or skipped" value={counts.failed + counts.skipped} icon={XCircle} />
-        <Stat label="With full audit" value={`${aggregate.nist_profiled}/${counts.discovered}`} icon={Shield} />
+        <Stat
+          label="With full audit"
+          value={`${aggregate.nist_profiled}/${counts.discovered}`}
+          icon={Shield}
+        />
         <Stat label="Internal links" value={navigation_graph.edges} icon={Network} />
       </div>
 
@@ -238,8 +281,8 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
         </h2>
         {aggregate.nist_profiled === 0 ? (
           <p className="text-xs text-white/50">
-            {INSUFFICIENT} None of these pages has a full audit in this workspace yet. Run a full audit on your key
-            pages to see their trust profile here.
+            {INSUFFICIENT} None of these pages has a full audit in this workspace yet. Run a full
+            audit on your key pages to see their trust profile here.
           </p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-white/60">
@@ -248,7 +291,8 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
             <span>Interpretability: {fmtPct(aggregate.avg_interpretability)}</span>
             <span>Reliability: {fmtPct(aggregate.avg_reliability)}</span>
             <span className="col-span-full text-white/40">
-              Averaged over {aggregate.nist_profiled} audited page{aggregate.nist_profiled === 1 ? '' : 's'}.
+              Averaged over {aggregate.nist_profiled} audited page
+              {aggregate.nist_profiled === 1 ? '' : 's'}.
             </span>
           </div>
         )}
@@ -262,7 +306,10 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
           </h2>
           <div className="space-y-2">
             {aggregate.top_failing_rules.map((r) => (
-              <div key={r.rule_id} className="flex items-start gap-3 p-2.5 rounded border border-white/[0.06]">
+              <div
+                key={r.rule_id}
+                className="flex items-start gap-3 p-2.5 rounded border border-white/[0.06]"
+              >
                 <TrendingUp className="h-3.5 w-3.5 ui-accent-text-strong mt-0.5 shrink-0" />
                 <p className="text-sm text-white/80 flex-1">{r.title}</p>
                 <span className="text-xs text-white/40 shrink-0">
@@ -276,7 +323,9 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
 
       {aggregate.top_remediations.length > 0 && (
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
-          <h2 className="text-sm font-semibold text-white mb-3">Recommended actions from full audits</h2>
+          <h2 className="text-sm font-semibold text-white mb-3">
+            Recommended actions from full audits
+          </h2>
           <ul className="space-y-1 text-sm text-white/70">
             {aggregate.top_remediations.map(({ action, count }) => (
               <li key={action} className="flex justify-between gap-3">
@@ -295,9 +344,14 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
             Lowest pages (below 40)
           </h2>
           {lowPages.slice(0, 8).map((p) => (
-            <div key={p.url} className="flex justify-between text-xs text-white/60 py-1 border-b border-white/[0.04] last:border-0">
+            <div
+              key={p.url}
+              className="flex justify-between text-xs text-white/60 py-1 border-b border-white/[0.04] last:border-0"
+            >
               <span className="truncate max-w-xs">{p.title || p.url}</span>
-              <span className={`font-semibold ml-3 ${scoreColor(p.readiness_score)}`}>{p.readiness_score}</span>
+              <span className={`font-semibold ml-3 ${scoreColor(p.readiness_score)}`}>
+                {p.readiness_score}
+              </span>
             </div>
           ))}
         </div>
@@ -309,7 +363,8 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
         ))}
       </div>
       <p className="text-[11px] text-white/30">
-        Readiness is scored from the evidence collected on each page during this crawl. Method {data.calculation_version}.
+        Readiness is scored from the evidence collected on each page during this crawl. Method{' '}
+        {data.calculation_version}.
       </p>
     </div>
   );
@@ -350,21 +405,27 @@ function ProgressView({
           <div className="flex items-center justify-between text-[11px] text-white/40">
             <span>
               {progress.completed}/{progress.total} pages
-              {progress.failed > 0 && <span className="text-red-400 ml-2">{progress.failed} failed</span>}
+              {progress.failed > 0 && (
+                <span className="text-red-400 ml-2">{progress.failed} failed</span>
+              )}
               {progress.skipped > 0 && <span className="ml-2">{progress.skipped} skipped</span>}
             </span>
             <span>
-              {progress.percent}%{progress.eta_seconds != null && ` · about ${progress.eta_seconds}s left`}
+              {progress.percent}%
+              {progress.eta_seconds != null && ` · about ${progress.eta_seconds}s left`}
             </span>
           </div>
           {progress.avg_score != null && (
             <p className="text-[11px] text-white/40">
-              Average readiness so far: <span className="ui-accent-text-strong">{progress.avg_score}</span>
+              Average readiness so far:{' '}
+              <span className="ui-accent-text-strong">{progress.avg_score}</span>
             </p>
           )}
         </>
       )}
-      <p className="text-[11px] text-white/30">You can leave this page. The crawl keeps running and its results stay in the history below.</p>
+      <p className="text-[11px] text-white/30">
+        You can leave this page. The crawl keeps running and its results stay in the history below.
+      </p>
     </div>
   );
 }
@@ -380,7 +441,8 @@ function PublicIntro() {
           AI Visibility Site Crawl
         </h1>
         <p className="text-sm text-white/60 mt-1">
-          Check every important page of your site for how ready it is to be found, understood and cited by AI answers.
+          Check every important page of your site for how ready it is to be found, understood and
+          cited by AI answers.
         </p>
         <div className="mt-4 flex gap-2">
           <Link
@@ -389,7 +451,10 @@ function PublicIntro() {
           >
             Sign in to crawl your site
           </Link>
-          <Link to="/pricing" className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white/80">
+          <Link
+            to="/pricing"
+            className="rounded-lg border border-white/15 px-4 py-2 text-sm text-white/80"
+          >
             See plans
           </Link>
         </div>
@@ -618,18 +683,23 @@ export default function AiSiteCrawlPage() {
           AI Visibility Site Crawl
         </h1>
         <p className="text-sm text-white/50 mt-1 max-w-2xl">
-          Pick a site from your workspace and check its pages for how ready they are to be found, understood and cited by
-          AI answers.
+          Pick a site from your workspace and check its pages for how ready they are to be found,
+          understood and cited by AI answers.
         </p>
       </div>
 
       {quotaError && <p className="text-sm text-red-400">{quotaError}</p>}
       {quota && !quota.enabled && (
-        <p className="text-sm text-amber-300">The crawl is switched off right now. Please try again later.</p>
+        <p className="text-sm text-amber-300">
+          The crawl is switched off right now. Please try again later.
+        </p>
       )}
 
       {!jobId && !result && !loadingResult && (
-        <form onSubmit={handleStart} className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 space-y-4">
+        <form
+          onSubmit={handleStart}
+          className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-5 space-y-4"
+        >
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label htmlFor="ai-crawl-site" className="block text-xs text-white/50 mb-1.5">
@@ -637,7 +707,8 @@ export default function AiSiteCrawlPage() {
               </label>
               {sites.length === 0 ? (
                 <p className="text-sm text-white/60">
-                  Your workspace has no sites yet. Add one with the site picker at the top of the page.
+                  Your workspace has no sites yet. Add one with the site picker at the top of the
+                  page.
                 </p>
               ) : (
                 <select
@@ -683,7 +754,9 @@ export default function AiSiteCrawlPage() {
                 max={quota?.page_cap ?? 1}
                 value={maxPages || ''}
                 onChange={(e) =>
-                  setMaxPages(Math.max(1, Math.min(Number(e.target.value) || 1, quota?.page_cap ?? 1)))
+                  setMaxPages(
+                    Math.max(1, Math.min(Number(e.target.value) || 1, quota?.page_cap ?? 1))
+                  )
                 }
                 className="w-full rounded-lg bg-white/[0.04] border border-white/[0.08] text-white px-3 py-2 text-sm"
               />
@@ -723,15 +796,18 @@ export default function AiSiteCrawlPage() {
 
           {quota?.trial && (
             <p className="text-xs text-white/50">
-              Free trial: {quota.trial.used_this_week} of {quota.trial.weekly_limit} crawls used this week,{' '}
-              {quota.trial.used_total} of {quota.trial.total_limit} in total.
-              {quota.trial.message && <span className="block text-amber-300 mt-1">{quota.trial.message}</span>}
+              Free trial: {quota.trial.used_this_week} of {quota.trial.weekly_limit} crawls used
+              this week, {quota.trial.used_total} of {quota.trial.total_limit} in total.
+              {quota.trial.message && (
+                <span className="block text-amber-300 mt-1">{quota.trial.message}</span>
+              )}
             </p>
           )}
           {busy && (
             <p className="text-xs text-amber-300">
-              Your plan runs {quota?.max_active_crawls} crawl{quota?.max_active_crawls === 1 ? '' : 's'} at a time and one
-              is running. Open it from the history below.
+              Your plan runs {quota?.max_active_crawls} crawl
+              {quota?.max_active_crawls === 1 ? '' : 's'} at a time and one is running. Open it from
+              the history below.
             </p>
           )}
 
@@ -747,13 +823,19 @@ export default function AiSiteCrawlPage() {
             disabled={!site || starting || !quota || !quota.enabled || trialBlocked || busy}
             className="flex items-center gap-2 px-4 py-2 rounded-lg bg-[color:var(--accent-primary)] text-[#06231c] text-sm font-medium disabled:opacity-40 disabled:cursor-not-allowed"
           >
-            {starting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Globe className="h-4 w-4" />}
+            {starting ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Globe className="h-4 w-4" />
+            )}
             {starting ? 'Starting…' : 'Start AI Site Crawl'}
           </button>
         </form>
       )}
 
-      {jobId && <ProgressView progress={progress} onCancel={handleCancel} cancelling={cancelling} />}
+      {jobId && (
+        <ProgressView progress={progress} onCancel={handleCancel} cancelling={cancelling} />
+      )}
 
       {loadingResult && (
         <div className="flex flex-col items-center gap-3 py-12 text-white/50">
@@ -794,7 +876,9 @@ export default function AiSiteCrawlPage() {
                 <span className="shrink-0 w-20 text-right">
                   {h.completed_urls}/{h.total_urls} pages
                 </span>
-                <span className={`shrink-0 w-10 text-right font-semibold ${scoreColor(h.avg_score)}`}>
+                <span
+                  className={`shrink-0 w-10 text-right font-semibold ${scoreColor(h.avg_score)}`}
+                >
                   {h.avg_score ?? '—'}
                 </span>
               </button>

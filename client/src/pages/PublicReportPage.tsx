@@ -95,7 +95,7 @@ function buildPublicReportOgImageUrl(domain: string, score: number, shareId: str
     score: String(normalizedScore),
     token: shareId,
   });
-  return `https://aivis.biz/api/public/audits/og-image?${query.toString()}`;
+  return `https://api.aivis.biz/api/public/audits/og-image?${query.toString()}`;
 }
 
 export default function PublicReportPage() {

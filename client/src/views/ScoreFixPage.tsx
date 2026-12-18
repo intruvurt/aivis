@@ -700,8 +700,8 @@ export default function ScoreFixPage() {
     ' • '
   );
   const scoreFixReadinessText = scoreFixPipelineReady
-    ? 'Automation pipeline ready: queue worker and GitHub App are configured for PR execution.'
-    : 'Automation pipeline not fully configured: remediation plans remain evidence-linked, but automatic PR execution requires Redis and GitHub App configuration.';
+    ? 'Automatic PR creation is ready on this server.'
+    : 'Remediation plans are ready. Automatic PR creation is not available on this server yet.';
 
   const finishOnboarding = () => {
     setOnboardingStep('done');
@@ -1105,8 +1105,8 @@ export default function ScoreFixPage() {
                   'Links evidence IDs to every change',
                   'Adds internal links via topical anchors',
                   scoreFixPipelineReady
-                    ? 'PR execution enabled by queue worker'
-                    : 'Automatic PR execution waits for queue worker setup',
+                    ? 'Automatic PR creation is enabled'
+                    : 'Automatic PR creation is not available yet',
                 ].map((item) => (
                   <div
                     key={item}

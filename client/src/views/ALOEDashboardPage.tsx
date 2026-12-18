@@ -566,7 +566,7 @@ export default function ALOEDashboardPage() {
         const body = await r.json().catch(() => ({}));
         const msg = body?.error || `Fix failed (${r.status})`;
         if (r.status === 503) {
-          toast.error('Fix queue is offline — Redis may be down. Try again shortly.', {
+          toast.error('Fixes are temporarily unavailable. Try again shortly.', {
             duration: 6000,
           });
         } else {

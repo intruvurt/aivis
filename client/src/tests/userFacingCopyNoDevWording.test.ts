@@ -11,6 +11,7 @@ const FILES = [
   'pages/AboutPage.tsx',
   'pages/PublicReportPage.tsx',
   'components/scan/ResultView.tsx',
+  'views/ScoreFixPage.tsx',
 ];
 
 const BANNED: RegExp[] = [
@@ -25,6 +26,7 @@ const BANNED: RegExp[] = [
   /wired to live backend/i,
   /public (audit )?(shell|payload)/i,
   /backend support queue/i,
+  /24\/7 BI&P/,
 ];
 
 describe('user-facing copy has no developer wording', () => {

@@ -132,6 +132,13 @@
 /notifications* / 200
 /team* / 200
 /referrals* / 200
+# SPA routes with no prerendered file: without these, Pages served the app with
+# an HTTP 404 status (found in the 18 Dec live sweep), so search engines saw
+# /tools as missing. Exact paths only, so /tools/<tool>/ static pages still win.
+/tools / 200
+/tools/ / 200
+/analytics / 200
+/analytics/ / 200
 
 # ── 404 catch-all ────────────────────────────────────────────────────────────
 # Cloudflare Pages natively serves 404.html (copied from index.html by prerender)

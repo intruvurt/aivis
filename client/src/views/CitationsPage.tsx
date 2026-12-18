@@ -3,6 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import { useAuthStore } from '../stores/authStore.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
+import { siteTargetUrl, useActiveSite } from '../utils/siteScope.js';
 import CitationTracker from '../components/CitationTracker.js';
 import CitationIntelligencePanel from '../components/CitationIntelligencePanel.js';
 import NicheRankingPanel from '../components/NicheRankingPanel.js';
@@ -247,10 +248,14 @@ export default function CitationsPage() {
   const hasAccess = hasPlanAccess(userTier, 'alignment');
   const hasSignal = hasPlanAccess(userTier, 'signal');
 
-  /* URL input state - a ?url= link (e.g. from Entity Console) wins, else the latest audited URL */
+  /* URL input state - a ?url= link (e.g. from Entity Console) wins, then the
+     site picked in the top bar (its last analysed URL, else its home page),
+     then the latest analysed URL when no site is picked. */
   const [searchParams] = useSearchParams();
   const linkedUrl = normalizePublicUrlInput(String(searchParams.get('url') || '').trim()) || '';
-  const defaultUrl = linkedUrl || latestResult?.url || '';
+  const activeSite = useActiveSite();
+  const siteDefaultUrl = siteTargetUrl(activeSite?.domain, latestResult?.url);
+  const defaultUrl = linkedUrl || siteDefaultUrl || latestResult?.url || '';
   const [urlInput, setUrlInput] = useState(defaultUrl);
   const [activeUrl, setActiveUrl] = useState(defaultUrl);
   const [brandSeed, setBrandSeed] = useState('');
@@ -392,6 +397,19 @@ export default function CitationsPage() {
       100
     );
   }, [urlInput]);
+
+  // Switching site in the top bar retargets the page to that site.
+  const lastSiteIdRef = useRef<string | null>(activeSite?.id ?? null);
+  React.useEffect(() => {
+    const id = activeSite?.id ?? null;
+    if (id === lastSiteIdRef.current) return;
+    lastSiteIdRef.current = id;
+    if (!linkedUrl && siteDefaultUrl) {
+      setUrlInput(siteDefaultUrl);
+      setActiveUrl(siteDefaultUrl);
+      setDemoMessage(null);
+    }
+  }, [activeSite?.id, linkedUrl, siteDefaultUrl]);
 
   React.useEffect(() => {
     if (defaultUrl && !activeUrl) {

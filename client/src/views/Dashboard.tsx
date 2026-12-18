@@ -28,6 +28,7 @@ import useFeatureStatus from '../hooks/useFeatureStatus.js';
 import { useScrollReveal } from '../hooks/useScrollReveal.js';
 import { useCountUp } from '../hooks/useCountUp.js';
 import { apiFetch } from '../utils/api.js';
+import { useActiveSite, withSiteId } from '../utils/siteScope.js';
 import { uiTierFromCanonical } from '@aivis/shared-types';
 import { getClientTierLimits } from '../lib/clientTierLimits.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
@@ -265,6 +266,9 @@ function buildShareTemplatePack(args: {
 
 export default function Dashboard() {
   const [audits, setAudits] = useState<AuditRecord[]>([]);
+  // Picked site in the top bar; null means no site picked (all audits).
+  const activeSite = useActiveSite();
+  const activeSiteId = activeSite?.id ?? null;
   const [loading, setLoading] = useState(true);
   const [platformStats, setPlatformStats] = useState<{
     total_audits: number;
@@ -304,7 +308,8 @@ export default function Dashboard() {
       }
 
       try {
-        const response = await apiFetch('/api/audits?limit=20');
+        setLoading(true);
+        const response = await apiFetch(withSiteId('/api/audits?limit=20', activeSiteId));
         const data = await response.json().catch(() => ({}));
 
         if (!response.ok) {
@@ -325,7 +330,7 @@ export default function Dashboard() {
     };
 
     void run();
-  }, [canLoadHistory]);
+  }, [canLoadHistory, activeSiteId]);
 
   useEffect(() => {
     apiFetch('/api/public/benchmarks')
@@ -519,6 +524,12 @@ export default function Dashboard() {
           ))}
         </section>
 
+        {activeSite && canLoadHistory && (
+          <p className="mb-3 text-xs text-white/60">
+            Showing audits of <span className="font-semibold text-white/80">{activeSite.domain}</span>.
+            Pick another site in the top bar.
+          </p>
+        )}
         {/* ── First-run empty state — no audits at all ─────────────────── */}
         {!loading && audits.length === 0 && <EmptyStateDashboard className="mb-6" />}
 

@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame.js';
 import { apiFetch } from '../utils/api.js';
+import { useActiveSite, withSiteId } from '../utils/siteScope.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -157,9 +158,13 @@ export default function ALOEPageLevelPage() {
   const [detail, setDetail] = useState<PageDetail | null>(null);
   const [loadingDetail, setLoadingDetail] = useState(false);
 
+  // Picked site in the top bar; null means no site picked (user-wide view).
+  const activeSiteId = useActiveSite()?.id ?? null;
+
   useEffect(() => {
     let cancelled = false;
-    apiFetch('/api/aloe/pages')
+    setLoading(true);
+    apiFetch(withSiteId('/api/aloe/pages', activeSiteId))
       .then((r) => r.json())
       .then((res) => {
         if (!cancelled) setPages(Array.isArray(res?.pages) ? res.pages : []);
@@ -171,7 +176,7 @@ export default function ALOEPageLevelPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeSiteId]);
 
   const loadDetail = async (pageId: string) => {
     setLoadingDetail(true);

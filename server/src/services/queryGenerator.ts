@@ -3,7 +3,7 @@ import {
   callAIProvider,
   ALIGNMENT_PRIMARY,
   FREE_PROVIDERS,
-  getObserverNonOpenRouterFallbacks,
+  getPaidNonOpenRouterFallbacks,
 } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
 import { buildEntityProfile } from './entityProfile.js';
@@ -264,7 +264,7 @@ export async function generateQueries(
       endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     })),
     ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
-    ...getObserverNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
+    ...getPaidNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
   ];
 
   for (const { provider, model, endpoint } of modelsToTry) {
@@ -481,7 +481,7 @@ export async function generateUnknownBrandQueries(
   const modelsToTry = [
     { provider: ALIGNMENT_PRIMARY.provider, model: ALIGNMENT_PRIMARY.model, endpoint: ALIGNMENT_PRIMARY.endpoint },
     ...FREE_PROVIDERS.slice(0, 4).map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
-    ...getObserverNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
+    ...getPaidNonOpenRouterFallbacks().map((p) => ({ provider: p.provider, model: p.model, endpoint: p.endpoint })),
   ];
 
   for (const { provider, model, endpoint } of modelsToTry) {

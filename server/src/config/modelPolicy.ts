@@ -134,75 +134,57 @@ export interface AuditModelProvenance {
  * at runtime by the health monitoring system.
  */
 export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
-    // High-quality free models (as of 2026)
+    // Owner-approved free list (18 Dec 2026), same order as FREE_PROVIDERS in
+    // services/aiProviders.ts. Retired IDs (hermes-3, mythomax) and wrong
+    // display names (Gemma IDs labelled Qwen/Llama/Mistral/Phi) were removed.
     {
-        modelId: 'google/gemma-4-31b-it:free',
-        displayName: 'Qwen 2.5 72B Instruct (Free)',
+        modelId: 'z-ai/glm-5.3:free',
+        displayName: 'GLM 5.3 (Free)',
         provider: 'openrouter',
         tier: 'free',
         capabilities: ['extraction', 'analysis', 'citation_validation'],
         priority: 1,
-        contextWindow: 32768,
+        contextWindow: 1000000,
         costWeight: 0,
     },
     {
         modelId: 'google/gemma-4-31b-it:free',
-        displayName: 'Llama 3.1 70B Instruct (Free)',
+        displayName: 'Gemma 4 31B (Free)',
         provider: 'openrouter',
         tier: 'free',
         capabilities: ['extraction', 'analysis', 'citation_validation'],
         priority: 2,
-        contextWindow: 131072,
+        contextWindow: 262144,
         costWeight: 0,
     },
     {
-        modelId: 'google/gemma-4-26b-a4b-it:free',
-        displayName: 'Mistral Nemo (Free)',
-        provider: 'openrouter',
-        tier: 'free',
-        capabilities: ['extraction', 'analysis'],
-        priority: 3,
-        contextWindow: 128000,
-        costWeight: 0,
-    },
-    {
-        modelId: 'google/gemma-4-31b-it:free',
-        displayName: 'Gemma 2 27B IT (Free)',
-        provider: 'openrouter',
-        tier: 'free',
-        capabilities: ['extraction', 'analysis'],
-        priority: 4,
-        contextWindow: 8192,
-        costWeight: 0,
-    },
-    {
-        modelId: 'google/gemma-4-26b-a4b-it:free',
-        displayName: 'Phi 3.5 Mini Instruct (Free)',
-        provider: 'openrouter',
-        tier: 'free',
-        capabilities: ['extraction'],
-        priority: 5,
-        contextWindow: 128000,
-        costWeight: 0,
-    },
-    {
-        modelId: 'nousresearch/hermes-3-llama-3.1-70b:free',
-        displayName: 'Hermes 3 Llama 3.1 70B (Free)',
+        modelId: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+        displayName: 'Nemotron 3 Ultra (Free)',
         provider: 'openrouter',
         tier: 'free',
         capabilities: ['extraction', 'analysis', 'citation_validation'],
-        priority: 6,
-        contextWindow: 131072,
+        priority: 3,
+        contextWindow: 1000000,
         costWeight: 0,
     },
     {
-        modelId: 'gryphe/mythomax-l2-13b:free',
-        displayName: 'MythoMax L2 13B (Free)',
+        modelId: 'google/gemma-4-26b-a4b-it:free',
+        displayName: 'Gemma 4 26B MoE (Free)',
         provider: 'openrouter',
         tier: 'free',
-        capabilities: ['extraction'],
-        priority: 7,
-        contextWindow: 4096,
+        capabilities: ['extraction', 'analysis', 'citation_validation'],
+        priority: 4,
+        contextWindow: 262144,
+        costWeight: 0,
+    },
+    {
+        modelId: 'openrouter/free',
+        displayName: 'OpenRouter Free Router',
+        provider: 'openrouter',
+        tier: 'free',
+        capabilities: ['extraction', 'analysis'],
+        priority: 5,
+        contextWindow: 200000,
         costWeight: 0,
     },
 ];
@@ -211,18 +193,8 @@ export const FREE_MODEL_REGISTRY: ModelRegistryEntry[] = [
  * Paid model registry - primary models per tier
  */
 export const PAID_MODEL_REGISTRY: Record<string, ModelRegistryEntry[]> = {
-    observer: [
-        {
-            modelId: 'openai/gpt-5-nano',
-            displayName: 'GPT-5 Nano',
-            provider: 'openrouter',
-            tier: 'paid',
-            capabilities: ['extraction'],
-            priority: 1,
-            contextWindow: 128000,
-            costWeight: 0.1,
-        },
-    ],
+    // Owner rule (18 Dec 2026): Observer (free) never uses a paid model.
+    observer: [],
     starter: [
         {
             modelId: 'openai/gpt-5-mini',
@@ -236,7 +208,7 @@ export const PAID_MODEL_REGISTRY: Record<string, ModelRegistryEntry[]> = {
         },
         {
             modelId: 'openai/gpt-4o-mini',
-            displayName: 'Claude 3.5 Haiku',
+            displayName: 'GPT-4o Mini',
             provider: 'openrouter',
             tier: 'paid',
             capabilities: ['extraction', 'analysis', 'citation_validation'],
@@ -342,7 +314,7 @@ export const TIER_MODEL_POLICY: TierModelPolicy[] = [
     {
         tier: 'observer',
         paid: PAID_MODEL_REGISTRY.observer,
-        free: FREE_MODEL_REGISTRY.filter(m => m.capabilities.includes('extraction')),
+        free: FREE_MODEL_REGISTRY,
     },
     {
         tier: 'starter',

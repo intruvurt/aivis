@@ -12,17 +12,30 @@ describe('BIX assistant provider chain', () => {
     }
   });
 
+  it('never routes chat through Claude on any tier (owner rule, 18 Dec 2026)', () => {
+    for (const tier of ['observer', 'starter', 'alignment', 'signal', 'agency', 'scorefix'] as const) {
+      for (const p of getAssistantProviderChain(tier)) {
+        expect(p.provider).not.toBe('anthropic');
+        expect(p.model.toLowerCase()).not.toContain('claude');
+        expect(p.model.toLowerCase().startsWith('anthropic/')).toBe(false);
+      }
+    }
+  });
+
   it('tries the fast model right after the primary model on paid tiers', () => {
     const models = getAssistantProviderChain('signal').map((p) => p.model);
-    expect(models[0]).toBe('anthropic/claude-sonnet-4.5');
     expect(models[1]).toBe('google/gemini-2.5-flash-lite');
   });
 
-  it('puts the fast paid model behind the free models for Observer', () => {
-    const models = getAssistantProviderChain('observer').map((p) => p.model);
-    const fast = models.indexOf('google/gemini-2.5-flash-lite');
-    expect(fast).toBeGreaterThan(0);
-    expect(fast).toBeLessThan(models.indexOf('anthropic/claude-sonnet-4.5'));
+  it('gives Observer only free models (or self-hosted Ollama), never a paid one', () => {
+    const chain = getAssistantProviderChain('observer');
+    expect(chain.length).toBeGreaterThan(0);
+    expect(chain[0].model).toBe('z-ai/glm-5.3:free');
+    for (const p of chain) {
+      const free = p.provider === 'ollama' || p.model.endsWith(':free') || p.model === 'openrouter/free';
+      expect(free, `${p.model} is not free`).toBe(true);
+    }
+    expect(chain.map((p) => p.model)).not.toContain('google/gemini-2.5-flash-lite');
   });
 });
 

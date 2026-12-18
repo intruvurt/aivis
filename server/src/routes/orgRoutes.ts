@@ -56,6 +56,19 @@ function requireSignal(req: Request, res: Response): boolean {
   return true;
 }
 
+/** True when the user is a member of any workspace in the org. */
+async function isOrgMember(orgId: string, userId: string): Promise<boolean> {
+  if (!orgId || !userId) return false;
+  const { rows } = await getPool().query(
+    `SELECT 1 FROM workspaces w
+       JOIN workspace_members wm ON wm.workspace_id = w.id
+      WHERE w.organization_id::text = $1::text AND wm.user_id::text = $2::text
+      LIMIT 1`,
+    [orgId, userId]
+  );
+  return rows.length > 0;
+}
+
 // ── GET /api/orgs - List orgs the user belongs to ────────────────────────────
 
 router.get('/', async (req: Request, res: Response) => {
@@ -71,7 +84,9 @@ router.get('/', async (req: Request, res: Response) => {
            SELECT id FROM workspaces WHERE organization_id = o.id
          )
          WHERE wm.user_id = $1
-         GROUP BY o.id, wm.role
+         -- Every selected column is listed: prod organizations.id has no declared
+         -- primary key, so GROUP BY o.id alone fails with 42803 (500 on /api/orgs).
+         GROUP BY o.id, o.name, o.slug, o.is_personal, o.created_at, wm.role
          ORDER BY o.created_at ASC`,
       [user.id]
     );
@@ -144,6 +159,9 @@ router.get('/:orgId/branding', workspaceRequired, async (req: Request, res: Resp
   const workspaceId = String((req as any).workspace?.id || '').trim();
   const userId = String((req as any).user?.id || '').trim();
   try {
+    if (!(await isOrgMember(String(req.params.orgId || '').trim(), userId))) {
+      return res.status(404).json({ success: false, error: 'Organization not found' });
+    }
     const branding = await getBranding(userId, workspaceId);
     return res.json({ success: true, data: branding ?? null });
   } catch {
@@ -156,6 +174,9 @@ router.put('/:orgId/branding', workspaceRequired, async (req: Request, res: Resp
   const workspaceId = String((req as any).workspace?.id || '').trim();
   const userId = String((req as any).user?.id || '').trim();
   try {
+    if (!(await isOrgMember(String(req.params.orgId || '').trim(), userId))) {
+      return res.status(404).json({ success: false, error: 'Organization not found' });
+    }
     const branding = await upsertBranding(userId, workspaceId, {
       company_name: req.body.company_name,
       logo_url: req.body.logo_url,

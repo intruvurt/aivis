@@ -11,7 +11,6 @@ import {
   Activity,
   Target,
   TrendingUp,
-  AlertTriangle,
   Layers,
   ArrowRight,
   Zap,
@@ -33,6 +32,58 @@ import {
   type CanonicalDimension,
 } from '@aivis/shared-types';
 import { buildBreadcrumbSchema, buildWebPageSchema } from '../lib/seoSchema.js';
+import {
+  MetricExplainerList,
+  ScoreBandChart,
+  ScoreBarChart,
+  type MetricExplainerItem,
+} from '../components/charts/MetricCharts.js';
+
+const BENCHMARK_METRIC_EXPLAINERS: MetricExplainerItem[] = [
+  {
+    name: 'Average site score',
+    what: 'How ready a typical audited site is to be read and quoted by AI answer engines, on a 0 to 100 scale.',
+    how: 'The mean of the overall visibility score of every audit in the corpus, rounded to a whole number.',
+    source:
+      'Completed AiVIS audits, plus cached scans of URLs that were never fully audited and backfilled historical audits. Each URL is counted once per source.',
+  },
+  {
+    name: 'Median score',
+    what: 'The middle site: half the corpus scores below it and half above. Less affected by a few very high or very low sites than the average.',
+    how: 'The 50th percentile of all audit scores.',
+    source: 'Same corpus as the average.',
+  },
+  {
+    name: 'Score below 50',
+    what: 'The share of sites that AI systems will struggle to cite because basic signals are missing or broken.',
+    how: 'Audits scoring 0 to 49, divided by all audits.',
+    source: 'The live score distribution.',
+  },
+  {
+    name: 'Citation-ready (70+)',
+    what: 'The share of sites whose pages are clear, crawlable and structured enough that AI can lift and attribute answers from them.',
+    how: 'Audits scoring 70 or more, divided by all audits. 70 is the threshold AiVIS uses for citation-ready.',
+    source: 'The live score distribution.',
+  },
+  {
+    name: 'Score distribution',
+    what: 'How the corpus spreads across four bands: not citation-ready (0 to 29), weak (30 to 49), partly ready (50 to 69) and citation-ready (70 and above).',
+    how: 'A count of audits in each band, shown as a share of the total.',
+    source: 'Every scored audit in the corpus.',
+  },
+  {
+    name: 'Average by category',
+    what: 'Which of the ten scoring categories sites do worst on, so you know where the common gaps are.',
+    how: 'For each category, the mean of that category score across every audit that recorded it. Older audits that used a different category set are left out.',
+    source: 'Category grades stored with each audit result.',
+  },
+  {
+    name: 'Category weight',
+    what: 'How much each category counts toward the overall score.',
+    how: 'Fixed weights from the shared scoring contract. They add up to 100%.',
+    source: 'The same scoring code the audit runs, so this page cannot drift from it.',
+  },
+];
 
 interface BenchmarkData {
   total_audits: number;
@@ -206,21 +257,14 @@ export default function AiVisibilityBenchmark() {
     (live?.category_averages ?? []).map((c) => [c.label, c] as const)
   );
 
-  const lowBandPct = live
-    ? Math.round(
-        (((live.distribution['0-29'] || 0) + (live.distribution['30-49'] || 0)) /
-          Math.max(live.total_audits, 1)) *
-          100
-      )
-    : 82;
-
-  const extractionFrictionPct = live
-    ? Math.round(
-        (((live.distribution['0-29'] || 0) + (live.distribution['50-69'] || 0)) /
-          Math.max(live.total_audits, 1)) *
-          100
-      )
-    : 64;
+  // Shares of the corpus by score band. Both come straight from the live
+  // distribution; when the API has not answered there is no number to show.
+  const pctOf = (count: number) =>
+    live && live.total_audits > 0 ? Math.round((count / live.total_audits) * 100) : null;
+  const belowFiftyPct = live
+    ? pctOf((live.distribution['0-29'] || 0) + (live.distribution['30-49'] || 0))
+    : null;
+  const citationReadyPct = live ? pctOf(live.distribution['70+'] || 0) : null;
 
   return (
     <div className="text-white relative overflow-hidden">
@@ -289,7 +333,7 @@ export default function AiVisibilityBenchmark() {
           className="mb-16"
         >
           <div className="text-xs font-semibold tracking-widest uppercase text-white/40 mb-6 text-center">
-            Key Findings · 2026 Study
+            Key Findings · Live Audit Corpus
           </div>
           <div className="grid md:grid-cols-3 gap-6">
             {/* Score Card */}
@@ -302,7 +346,7 @@ export default function AiVisibilityBenchmark() {
                 <Activity className="w-7 h-7 text-cyan-400" />
               </div>
               <div className="text-5xl font-black text-white mb-2 tabular-nums">
-                {live?.avg_score ?? 41}
+                {live ? live.avg_score : '—'}
                 <span className="text-white/30 text-2xl font-medium"> / 100</span>
               </div>
               <div className="text-white/70 font-semibold mb-1">Average Site Score</div>
@@ -319,11 +363,15 @@ export default function AiVisibilityBenchmark() {
                 <Target className="w-7 h-7 text-red-400" />
               </div>
               <div className="text-5xl font-black text-white mb-2 tabular-nums">
-                {lowBandPct}
-                <span className="text-red-400 text-2xl font-medium">%</span>
+                {belowFiftyPct ?? '—'}
+                {belowFiftyPct !== null && (
+                  <span className="text-red-400 text-2xl font-medium">%</span>
+                )}
               </div>
-              <div className="text-white/70 font-semibold mb-1">Missing JSON-LD</div>
-              <div className="text-xs text-white/50">Low baseline extractability band</div>
+              <div className="text-white/70 font-semibold mb-1">Score Below 50</div>
+              <div className="text-xs text-white/50">
+                Share of audited sites AI struggles to cite
+              </div>
             </motion.div>
 
             {/* JS-Rendering Card */}
@@ -336,11 +384,13 @@ export default function AiVisibilityBenchmark() {
                 <BarChart3 className="w-7 h-7 text-orange-400" />
               </div>
               <div className="text-5xl font-black text-white mb-2 tabular-nums">
-                {extractionFrictionPct}
-                <span className="text-orange-400 text-2xl font-medium">%</span>
+                {citationReadyPct ?? '—'}
+                {citationReadyPct !== null && (
+                  <span className="text-orange-400 text-2xl font-medium">%</span>
+                )}
               </div>
-              <div className="text-white/70 font-semibold mb-1">JS-Rendering Blocked</div>
-              <div className="text-xs text-white/50">Extraction friction risk signal</div>
+              <div className="text-white/70 font-semibold mb-1">Citation-Ready (70+)</div>
+              <div className="text-xs text-white/50">Share of audited sites scoring 70 or more</div>
             </motion.div>
           </div>
         </motion.section>
@@ -457,35 +507,17 @@ export default function AiVisibilityBenchmark() {
                 </div>
               </div>
 
-              {/* Distribution bars */}
-              <div className="space-y-3">
-                <div className="text-xs font-semibold text-white/40 uppercase tracking-widest mb-2">
-                  Score Distribution
-                </div>
-                {Object.entries(live.distribution).map(([bucket, count]) => {
-                  const pct =
-                    live.total_audits > 0 ? Math.round((count / live.total_audits) * 100) : 0;
-                  return (
-                    <div key={bucket} className="flex items-center gap-3">
-                      <span className="text-xs text-white/60 w-16 text-right font-mono">
-                        {bucket}
-                      </span>
-                      <div className="flex-1 h-5 rounded-full bg-white/5 overflow-hidden">
-                        <motion.div
-                          initial={{ width: 0 }}
-                          whileInView={{ width: `${Math.max(pct, 2)}%` }}
-                          viewport={{ once: true }}
-                          transition={{ duration: 0.8, ease: 'easeOut' }}
-                          className="h-full rounded-full bg-gradient-to-r from-cyan-500 to-blue-500"
-                        />
-                      </div>
-                      <span className="text-xs text-white/50 w-14 font-mono tabular-nums">
-                        {pct}%
-                      </span>
-                    </div>
-                  );
-                })}
+              {/* Distribution by score band */}
+              <div className="text-xs font-semibold text-white/40 uppercase tracking-widest mb-3">
+                Score Distribution
               </div>
+              <ScoreBandChart
+                items={Object.entries(live.distribution).map(([bucket, count]) => ({
+                  bucket,
+                  count,
+                }))}
+                total={live.total_audits}
+              />
             </motion.div>
           </motion.section>
         )}
@@ -507,7 +539,7 @@ export default function AiVisibilityBenchmark() {
               </h2>
               <p className="text-white/75 mb-6 max-w-[34ch] sm:max-w-lg mr-auto sm:mx-auto leading-[1.6]">
                 Enter your URL to instantly see how you compare against the{' '}
-                {live ? live.total_audits.toLocaleString() + '+' : '154'} sites in our dataset.
+                {live ? `${live.total_audits.toLocaleString()} sites` : 'sites'} in our dataset.
               </p>
               <div className="flex flex-col sm:flex-row gap-3 max-w-xl mr-auto sm:mx-auto">
                 <div className="relative flex-1">
@@ -597,79 +629,44 @@ export default function AiVisibilityBenchmark() {
           </div>
         </motion.section>
 
-        {/* ── Research findings ── */}
+        {/* ── Category averages chart + metric explainers ── */}
         <motion.section
           initial="hidden"
           whileInView="visible"
           viewport={{ once: true, margin: '-60px' }}
-          variants={stagger}
-          className="mb-16 grid md:grid-cols-2 gap-6"
+          variants={fadeUp}
+          transition={{ duration: 0.5 }}
+          className="mb-16 space-y-6"
         >
-          {/* Why 41/100 */}
-          <motion.div
-            variants={fadeUp}
-            transition={{ duration: 0.5 }}
-            className="rounded-2xl border border-white/10 bg-[#0d1117] p-8"
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-amber-500/10 border border-amber-500/20">
-                <AlertTriangle className="w-5 h-5 text-amber-400" />
-              </div>
-              <h2 className="text-xl font-bold text-white">Why The Average is Only 41/100</h2>
-            </div>
-            <p className="text-white/78 leading-[1.65] text-left">
-              Most websites rely entirely on Googlebot executing JavaScript to render their Single
-              Page Applications (React, Vue, Angular). However, nimble AI agents and RAG
-              web-fetchers often <strong className="text-white">do not execute JavaScript</strong>.
-              They scrape the raw HTML shell. If your content requires JS hydration, the bots see a
-              blank page.
+          <div className="rounded-2xl border border-white/10 bg-[#0d1117] p-6 sm:p-8">
+            <h2 className="text-xl font-bold text-white mb-1">Average Score by Category</h2>
+            <p className="text-sm text-white/60 mb-5 max-w-[70ch]">
+              The live average for each of the {SCORING_CATEGORIES.length} scoring categories across
+              every audit in the corpus. Short bars are where most sites lose points, so they are
+              the fixes most likely to lift a score.
             </p>
-          </motion.div>
+            <ScoreBarChart
+              items={SCORING_CATEGORIES.flatMap((cat) => {
+                const avg = categoryAverageByLabel.get(cat.label);
+                return avg
+                  ? [
+                      {
+                        label: cat.label,
+                        value: avg.avg_score,
+                        note: `${avg.sample_count.toLocaleString()} audits`,
+                      },
+                    ]
+                  : [];
+              }).sort((x, y) => x.value - y.value)}
+              emptyMessage="Insufficient validated evidence collected."
+            />
+          </div>
 
-          {/* Study results */}
-          <motion.div
-            variants={fadeUp}
-            transition={{ duration: 0.5 }}
-            className="rounded-2xl border border-white/10 bg-[#0d1117] p-8"
-          >
-            <div className="flex items-center gap-3 mb-5">
-              <div className="inline-flex items-center justify-center w-10 h-10 rounded-lg bg-violet-500/10 border border-violet-500/20">
-                <Layers className="w-5 h-5 text-violet-400" />
-              </div>
-              <h2 className="text-xl font-bold text-white">Original Study Results</h2>
-            </div>
-            <ul className="space-y-4">
-              <li className="flex gap-3">
-                <span className="mt-1 flex-shrink-0 w-2 h-2 rounded-full bg-red-400" />
-                <div className="text-left">
-                  <span className="font-semibold text-white">Entity Confusion:</span>
-                  <span className="text-white/75">
-                    {' '}
-                    72% of sites have no clear{' '}
-                    <code className="text-cyan-300 text-sm bg-cyan-500/10 px-1.5 py-0.5 rounded">
-                      Organization
-                    </code>{' '}
-                    or{' '}
-                    <code className="text-cyan-300 text-sm bg-cyan-500/10 px-1.5 py-0.5 rounded">
-                      WebSite
-                    </code>{' '}
-                    schema linking their brand to their founder or products.
-                  </span>
-                </div>
-              </li>
-              <li className="flex gap-3">
-                <span className="mt-1 flex-shrink-0 w-2 h-2 rounded-full bg-orange-400" />
-                <div className="text-left">
-                  <span className="font-semibold text-white">Crawl Budget Waste:</span>
-                  <span className="text-white/75">
-                    {' '}
-                    Deeply nested routing caused AI bots to abandon crawls after 3 pages on 45% of
-                    audited domains.
-                  </span>
-                </div>
-              </li>
-            </ul>
-          </motion.div>
+          <MetricExplainerList
+            title="What every benchmark number means"
+            items={BENCHMARK_METRIC_EXPLAINERS}
+            defaultOpen
+          />
         </motion.section>
 
         {/* ── CTA section ── */}

@@ -165,9 +165,9 @@ export function ResultView({ result }: Props) {
   const displayUrl = sanitizeDisplayUrl(result.url);
 
   const scores = {
-    crawl: result.scores.crawl ?? 50,
-    semantic: result.scores.semantic ?? 50,
-    authority: result.scores.authority ?? 50,
+    crawl: result.scores.crawl ?? null,
+    semantic: result.scores.semantic ?? null,
+    authority: result.scores.authority ?? null,
   };
 
   const snippetItems = useMemo(

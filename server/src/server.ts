@@ -281,6 +281,7 @@ import {
 } from "./services/postgresql.js";
 import { resolveWorkspaceForUser } from "./services/tenantService.js";
 import { mergeAuditResultFields, persistAuditRecord } from "./services/auditPersistenceService.js";
+import { evaluateSampleReportEligibility } from "./services/sampleReportEligibility.js";
 import { deriveAuditLifecycle, toAuditStorageStatus } from "./services/auditLifecycle.js";
 import {
   createAnalysisLedgerContext,
@@ -3812,6 +3813,7 @@ async function buildCiteLedgerFeed(limit: number): Promise<CiteLedgerFindingCard
   for (const row of rows) {
     if (cards.length >= safeLimit) break;
     const result = isRecord(row.result) ? (row.result as Record<string, unknown>) : {};
+    if (!evaluateSampleReportEligibility(result, row.nas_score).eligible) continue;
     const recs: Array<Record<string, unknown>> = Array.isArray(result.recommendations)
       ? (result.recommendations as Array<Record<string, unknown>>)
       : [];
@@ -3878,6 +3880,8 @@ app.get("/api/public/r/:domain/:findingSlug", async (req, res) => {
 
     for (const row of rows) {
       const result = isRecord(row.result) ? (row.result as Record<string, unknown>) : {};
+      // Direct URL access: excluded reports return 404 here. They are kept, not deleted.
+      if (!evaluateSampleReportEligibility(result, row.nas_score).eligible) continue;
       const recs: Array<Record<string, unknown>> = Array.isArray(result.recommendations)
         ? (result.recommendations as Array<Record<string, unknown>>)
         : [];

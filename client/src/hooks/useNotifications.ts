@@ -128,6 +128,12 @@ export default function useNotifications() {
   const blockedUntilMsRef = useRef(0);
   const authBlockedUntilMsRef = useRef(0);
   const lastBlockedTokenRef = useRef<string | null>(null);
+  // Consecutive 401/403 answers, across token changes. A refresh hands out a
+  // new token, which used to lift the block at once; if the server still
+  // rejects it, every refresh produced another 401 (the console storm seen on
+  // 16 Dec). After a few in a row, wait before trying again.
+  const consecutiveAuthFailuresRef = useRef(0);
+  const authRetryNotBeforeMsRef = useRef(0);
 
   const playNotificationDing = useCallback(() => {
     try {
@@ -170,7 +176,11 @@ export default function useNotifications() {
     }
 
     const activeToken = useAuthStore.getState().token ?? null;
-    if (lastBlockedTokenRef.current && lastBlockedTokenRef.current !== activeToken) {
+    if (
+      lastBlockedTokenRef.current &&
+      lastBlockedTokenRef.current !== activeToken &&
+      nowMs >= authRetryNotBeforeMsRef.current
+    ) {
       authBlockedUntilMsRef.current = 0;
       lastBlockedTokenRef.current = null;
     }
@@ -240,6 +250,12 @@ export default function useNotifications() {
           // kept re-probing a session the server had already rejected.
           authBlockedUntilMsRef.current = Number.MAX_SAFE_INTEGER;
           lastBlockedTokenRef.current = useAuthStore.getState().token ?? null;
+          consecutiveAuthFailuresRef.current += 1;
+          // First rejection: a new token may retry at once. From the second
+          // in a row: 1 min, 2 min, 4 min ... capped at 15 min.
+          const failures = consecutiveAuthFailuresRef.current;
+          authRetryNotBeforeMsRef.current =
+            failures <= 1 ? 0 : Date.now() + Math.min(60_000 * 2 ** (failures - 2), 15 * 60_000);
           return false;
         }
         if (res.status >= 500 || res.status === 429 || res.status === 408) {
@@ -304,6 +320,8 @@ export default function useNotifications() {
       blockedUntilMsRef.current = 0;
       authBlockedUntilMsRef.current = 0;
       lastBlockedTokenRef.current = null;
+      consecutiveAuthFailuresRef.current = 0;
+      authRetryNotBeforeMsRef.current = 0;
 
       setNotifications(nextItems);
       setUnreadCount(nextUnread);

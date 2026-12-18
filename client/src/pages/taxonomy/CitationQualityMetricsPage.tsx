@@ -209,6 +209,52 @@ export default function CitationQualityMetricsPage() {
         </dl>
       </section>
 
+      <section id={DOC.results.id} aria-labelledby="results-title" className="mb-12 scroll-mt-24">
+        <h2 id="results-title" className="text-2xl font-bold text-white mb-3">
+          {DOC.results.heading}
+        </h2>
+        <p className="text-slate-300 leading-relaxed mb-5">{DOC.results.intro}</p>
+        <div className="overflow-x-auto rounded-xl border border-white/10">
+          <table className="w-full text-left text-sm">
+            <caption className="sr-only">Mention Inclusion Rate by AI engine</caption>
+            <thead className="bg-white/[0.04] text-slate-300">
+              <tr>
+                {DOC.results.columns.map((c) => (
+                  <th key={c} scope="col" className="px-3 py-2 font-medium">
+                    {c}
+                  </th>
+                ))}
+              </tr>
+            </thead>
+            <tbody className="text-slate-200">
+              {DOC.results.engines.map((row) => (
+                <tr key={row.engine} className="border-t border-white/10">
+                  <th scope="row" className="px-3 py-2 font-medium text-white">
+                    {row.engine}
+                  </th>
+                  <td className="px-3 py-2">{row.answered}</td>
+                  <td className="px-3 py-2">{row.named}</td>
+                  <td className="px-3 py-2">{row.mir}</td>
+                  <td className="px-3 py-2">{row.unbranded}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+        <ul className="mt-5 space-y-2 list-disc pl-5 text-slate-300 leading-relaxed">
+          {DOC.results.overall.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <h3 className="text-lg font-semibold text-white mt-6 mb-2">Weak spots</h3>
+        <ul className="space-y-2 list-disc pl-5 text-slate-300 leading-relaxed">
+          {DOC.results.weakSpots.map((line) => (
+            <li key={line}>{line}</li>
+          ))}
+        </ul>
+        <p className="text-slate-400 text-sm mt-4">{DOC.results.notMeasured}</p>
+      </section>
+
       <section aria-labelledby="metrics-faq" className="mb-12">
         <h2 id="metrics-faq" className="text-2xl font-bold text-white mb-4">
           Questions

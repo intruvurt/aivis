@@ -56,9 +56,17 @@ describe('citation quality metrics content', () => {
     }
   });
 
-  it('publishes no metric values, only definitions', () => {
-    const text = JSON.stringify(DOC);
+  it('keeps values out of the definitions; values live only in results', () => {
+    const text = JSON.stringify({ metrics: DOC.metrics, grade: DOC.grade, faq: DOC.faq });
     expect(text).not.toMatch(/\b(scored|scores|averages?)\s+\d+(\.\d+)?\s*(%|\/100)/i);
+  });
+
+  it('per-engine results add up', () => {
+    for (const e of DOC.results.engines) {
+      expect(e.named, e.engine).toBeLessThanOrEqual(e.answered);
+      expect(e.mir, e.engine).toBe(`${Math.round((100 * e.named) / e.answered)}%`);
+    }
+    expect(DOC.results.columns).toHaveLength(5);
   });
 
   it('CRS and grade weights add up to 100%', () => {

@@ -29,17 +29,17 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       });
 
       const result = await chatWithFallback(
-        'openai/gpt-5-nano',
+        'anthropic/claude-sonnet-4.5',
         'Test prompt for paid model',
-        { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+        { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
       );
 
       // Verify paid model was used without fallback
-      expect(result.modelUsed).toBe('openai/gpt-5-nano');
+      expect(result.modelUsed).toBe('anthropic/claude-sonnet-4.5');
       expect(result.provenance?.fallbackUsed).toBe(false);
       expect(result.provenance?.tier).toBe('paid');
-      expect(result.provenance?.requestedModel).toBe('openai/gpt-5-nano');
-      expect(result.provenance?.actualModel).toBe('openai/gpt-5-nano');
+      expect(result.provenance?.requestedModel).toBe('anthropic/claude-sonnet-4.5');
+      expect(result.provenance?.actualModel).toBe('anthropic/claude-sonnet-4.5');
       expect(result.provenance?.attemptSequence).toBeDefined();
       expect(result.provenance?.attemptSequence?.length).toBeGreaterThan(0);
 
@@ -48,7 +48,7 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
         (a: any) => a.success === true && a.tier === 'paid'
       );
       expect(successAttempt).toBeDefined();
-      expect(successAttempt?.modelId).toBe('openai/gpt-5-nano');
+      expect(successAttempt?.modelId).toBe('anthropic/claude-sonnet-4.5');
     });
   });
 
@@ -63,19 +63,19 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       });
 
       const result = await chatWithFallback(
-        'openai/gpt-5-nano',
+        'anthropic/claude-sonnet-4.5',
         'Test prompt',
-        { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+        { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
       );
 
       // Verify fallback was used
       expect(result.provenance?.fallbackUsed).toBe(true);
       expect(result.provenance?.fallbackReason).toBe('paid_credits_exhausted');
-      expect(result.modelUsed).not.toBe('openai/gpt-5-nano'); // Should be a free model
+      expect(result.modelUsed).not.toBe('anthropic/claude-sonnet-4.5'); // Should be a free model
 
       // Verify provenance shows the credit exhaustion and free model
       expect(result.provenance?.tier).toBe('free');
-      expect(result.provenance?.actualModel).not.toBe('openai/gpt-5-nano');
+      expect(result.provenance?.actualModel).not.toBe('anthropic/claude-sonnet-4.5');
 
       // Verify attempt sequence has paid model failure then free model success
       expect(result.provenance?.attemptSequence).toBeDefined();
@@ -105,15 +105,15 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       });
 
       const result = await chatWithFallback(
-        'openai/gpt-5-nano',
+        'anthropic/claude-sonnet-4.5',
         'Test prompt',
-        { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+        { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
       );
 
       // Verify chained fallback worked
       expect(result.provenance?.fallbackUsed).toBe(true);
       expect(result.provenance?.fallbackReason).toBe('paid_credits_exhausted');
-      expect(result.modelUsed).not.toBe('openai/gpt-5-nano');
+      expect(result.modelUsed).not.toBe('anthropic/claude-sonnet-4.5');
 
       // Verify attempt sequence has all 4 attempts
       expect(result.provenance?.attemptSequence).toBeDefined();
@@ -142,9 +142,9 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       // not a fabricated success.
       await expect(
         chatWithFallback(
-          'openai/gpt-5-nano',
+          'anthropic/claude-sonnet-4.5',
           'Test prompt',
-          { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+          { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
         )
       ).rejects.toThrow(/All models in fallback chain .* failed: .*insufficient credits.*model unavailable/);
 
@@ -162,15 +162,15 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       });
 
       const result = await chatWithFallback(
-        'openai/gpt-5-nano',
+        'anthropic/claude-sonnet-4.5',
         'Test prompt',
-        { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+        { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
       );
 
       // Verify provenance is part of the result
       expect(result.provenance).toBeDefined();
-      expect(result.provenance?.requestedModel).toBe('openai/gpt-5-nano');
-      expect(result.provenance?.actualModel).toBe('openai/gpt-5-nano');
+      expect(result.provenance?.requestedModel).toBe('anthropic/claude-sonnet-4.5');
+      expect(result.provenance?.actualModel).toBe('anthropic/claude-sonnet-4.5');
       expect(result.provenance?.fallbackUsed).toBe(false);
 
       // Verify the provenance has all required fields
@@ -197,15 +197,15 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       });
 
       const result = await chatWithFallback(
-        'openai/gpt-5-nano',
+        'anthropic/claude-sonnet-4.5',
         'Test prompt',
-        { tier: 'observer' as const, capability: 'extraction' as const, stage: 'extraction' as const }
+        { tier: 'scorefix' as const, capability: 'extraction' as const, stage: 'extraction' as const }
       );
 
       // Verify provenance fields are present and correct
       const provenance = result.provenance!;
-      expect(provenance.requestedModel).toBe('openai/gpt-5-nano');
-      expect(provenance.actualModel).toBe('openai/gpt-5-nano'); // paid model served the request
+      expect(provenance.requestedModel).toBe('anthropic/claude-sonnet-4.5');
+      expect(provenance.actualModel).toBe('anthropic/claude-sonnet-4.5'); // paid model served the request
       expect(provenance.tier).toBe('paid');
       expect(provenance.fallbackUsed).toBe(false);
       expect(provenance.attemptSequence).toBeDefined();
@@ -216,6 +216,32 @@ describe('Runtime Model Fallback + Provenance Verification', () => {
       expect(attempts.length).toBe(1); // Paid succeeded
       expect(attempts[0].tier).toBe('paid');
       expect(attempts[0].success).toBe(true);
+    });
+  });
+
+  describe('Observer is free-only (owner rule, 18 Dec 2026)', () => {
+    it('has no paid models in the Observer policy', () => {
+      expect(PAID_MODEL_REGISTRY.observer).toEqual([]);
+      for (const m of getPolicy('observer').free) {
+        expect(m.tier).toBe('free');
+        expect(m.modelId.endsWith(':free') || m.modelId === 'openrouter/free').toBe(true);
+      }
+    });
+
+    it('serves an Observer request from a free model without any paid attempt', async () => {
+      ;(openrouterPrompt as any).mockResolvedValueOnce({
+        choices: [{ message: { content: 'free response' } }],
+      });
+
+      const result = await chatWithFallback('openai/gpt-5-mini', 'Test prompt', {
+        tier: 'observer' as const,
+        capability: 'extraction' as const,
+        stage: 'extraction' as const,
+      });
+
+      expect(result.modelUsed).toBe('z-ai/glm-5.3:free');
+      expect(result.provenance?.tier).toBe('free');
+      expect(result.provenance?.attemptSequence?.every((a: any) => a.tier === 'free')).toBe(true);
     });
   });
 });

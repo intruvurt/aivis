@@ -114,7 +114,11 @@ Rules:
 - Phrase them exactly as a real person types them - casual grammar is fine.
 - Return ONLY valid JSON: {"queries": ["...", "...", ...]} with exactly ${count} items, nothing else.`;
 
+    // Citation tests are Alignment+, so this runs on a paid chain (GPT-5 Mini
+    // first). Without a tier, chatWithFallback defaults to the free-only
+    // Observer policy.
     const { content } = await chatWithFallback('openai/gpt-5-mini', prompt, {
+        tier: 'starter',
         temperature: 0.8,
         responseFormat: 'json_object',
         maxTokens: 500,

@@ -266,13 +266,22 @@ export const ALIGNMENT_PRIMARY = normalizeAiProvider(auditModelChain[0]);
 export const UPLOAD_AUDIT_PRIMARY = normalizeAiProvider('meta-llama/llama-3.3-70b-instruct');
 
 // ── Free model providers (Observer tier - $0.00 per scan) ──
-// Only :free models still listed in OpenRouter's public catalog (checked
-// 15 Dec 2026, GET /api/v1/models). The earlier non-Google free entries
-// (gpt-oss-120b:free, nemotron-3-super/nano:free, minimax-m2.5:free) were
-// retired, so every call to them failed. Gemma :free can 404 on accounts with
-// strict data-policy settings (https://openrouter.ai/settings/privacy);
-// callers keep non-OpenRouter fallbacks after this list for that case.
+// Owner rule (18 Dec 2026): Observer uses only the best free models, never a
+// paid one. Approved list, best first, from three model makers so one
+// OpenRouter data-policy block (e.g. on Google's Gemma) can't take every free
+// model down at once. `openrouter/free` is OpenRouter's own router across its
+// free catalog and is the last free resort. Free limits are 20 req/min and
+// 50 req/day per account until $10 of credit has been bought once (then
+// 1,000/day). Re-check this list against GET /api/v1/models when OpenRouter's
+// free catalog changes (modelCatalogCheck.ts flags retired IDs).
 export const FREE_PROVIDERS: AiProvider[] = [
+  {
+    provider: 'openrouter',
+    model: 'z-ai/glm-5.3:free',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    displayName: 'GLM 5.3 (Free)',
+    label: 'GLM 5.3',
+  },
   {
     provider: 'openrouter',
     model: 'google/gemma-4-31b-it:free',
@@ -282,10 +291,24 @@ export const FREE_PROVIDERS: AiProvider[] = [
   },
   {
     provider: 'openrouter',
+    model: 'nvidia/nemotron-3-ultra-550b-a55b:free',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    displayName: 'Nemotron 3 Ultra (Free)',
+    label: 'Nemotron 3 Ultra',
+  },
+  {
+    provider: 'openrouter',
     model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
     displayName: 'Gemma 4 26B MoE (Free)',
     label: 'Gemma 4 26B MoE',
+  },
+  {
+    provider: 'openrouter',
+    model: 'openrouter/free',
+    endpoint: 'https://openrouter.ai/api/v1/chat/completions',
+    displayName: 'OpenRouter Free Router',
+    label: 'OpenRouter Free',
   },
 ];
 
@@ -330,18 +353,10 @@ export function getPaidNonOpenRouterFallbacks(): AiProviderConfig[] {
  * These are only used when OpenRouter free routing is unavailable/policy-blocked.
  */
 export function getObserverNonOpenRouterFallbacks(): AiProviderConfig[] {
+  // Owner rule (18 Dec 2026): Observer never falls back to a paid model, so
+  // native DeepSeek (paid per token) is not offered here. Only self-hosted
+  // Ollama, which has no per-call cost, remains.
   const fallbacks: AiProviderConfig[] = [];
-
-  if (process.env.DEEPSEEK_API_KEY) {
-    // Prefer native DeepSeek when available to avoid OpenRouter policy routing limits.
-    fallbacks.push({
-      provider: 'deepseek' as AiProviderName,
-      model: 'deepseek-chat',
-      endpoint: 'https://api.deepseek.com/chat/completions',
-      displayName: 'DeepSeek V3 (Native Fallback)',
-      label: 'DeepSeek V3 Native',
-    });
-  }
 
   if (process.env.OLLAMA_BASE_URL) {
     fallbacks.push({

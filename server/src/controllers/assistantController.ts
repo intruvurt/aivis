@@ -53,27 +53,40 @@ function uniqueProviders(providers: AiProvider[]): AiProvider[] {
 // chat budget before the next model gets a turn.
 const ASSISTANT_SKIP_MODELS = new Set<string>(['x-ai/grok-4.3']);
 
+// Owner rule (18 Dec 2026): BIX never uses Claude, on any tier.
+function isClaudeModel(provider: AiProvider): boolean {
+  const model = String(provider.model || '').toLowerCase();
+  return provider.provider === 'anthropic' || model.startsWith('anthropic/') || model.includes('claude');
+}
+
 // Fast conversational model tried right after the primary model so a slow or
 // failing primary still leaves budget for a real answer.
 const ASSISTANT_FAST_MODELS = new Set<string>(['google/gemini-2.5-flash-lite']);
 
 export function getAssistantProviderChain(tier: CanonicalTier): AiProvider[] {
-  const paidOpenRouter = PROVIDERS.filter(
-    (provider) => provider.provider === 'openrouter' && !ASSISTANT_SKIP_MODELS.has(provider.model),
-  );
+  const freeOpenRouter = FREE_PROVIDERS.filter((provider) => !isClaudeModel(provider));
+  // Ollama is self-hosted (no per-call cost), so it stays as the last resort.
   const ollamaProviders = PROVIDERS.filter((provider) => provider.provider === 'ollama');
+
+  if (tier === 'observer') {
+    // Owner rule (18 Dec 2026): Observer (free) users only get free models.
+    // No paid fallback: if every free model fails, BIX returns its normal
+    // "try again" fallback reply instead of spending on a paid model.
+    return uniqueProviders([...freeOpenRouter, ...ollamaProviders]);
+  }
+
+  const paidOpenRouter = PROVIDERS.filter(
+    (provider) =>
+      provider.provider === 'openrouter' &&
+      !ASSISTANT_SKIP_MODELS.has(provider.model) &&
+      !isClaudeModel(provider),
+  );
   const [primary, ...restPaid] = paidOpenRouter;
   const fastPaid = restPaid.filter((p) => ASSISTANT_FAST_MODELS.has(p.model));
   const otherPaid = restPaid.filter((p) => !ASSISTANT_FAST_MODELS.has(p.model));
 
-  if (tier === 'observer') {
-    // Free models first, then the fast paid model, so a rate-limited free
-    // model never leaves an Observer user with a 502.
-    return uniqueProviders([...FREE_PROVIDERS, ...fastPaid, ...(primary ? [primary] : []), ...otherPaid, ...ollamaProviders]);
-  }
-
   // Paid tiers: primary model, then the fast model, then the rest.
-  return uniqueProviders([...(primary ? [primary] : []), ...fastPaid, ...otherPaid, ...FREE_PROVIDERS, ...ollamaProviders]);
+  return uniqueProviders([...(primary ? [primary] : []), ...fastPaid, ...otherPaid, ...freeOpenRouter, ...ollamaProviders]);
 }
 
 /**
@@ -732,7 +745,7 @@ Scores use an A-F grading scale. Most sites score C or D on their first audit.
 Most sites score C or D on their first audit. Do not describe 50 as "average" — it means active blockers.
 
 ## AI Models Used
-- **Free Observer tier:** lower-cost models via OpenRouter (free-tier Gemma 4 models with a Gemini Flash Lite fallback). Each report lists the exact model that produced it.
+- **Free Observer tier:** free models only, via OpenRouter (GLM 5.3, Gemma 4 and NVIDIA Nemotron free versions). Each report lists the exact model that produced it.
 - **Starter / Alignment tier:** Claude Sonnet 4.5 (primary analysis) with a paid fallback chain
 - **Signal triple-check pipeline:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 weighted score consensus
 - **Score Fix AutoFix PR:** Claude Sonnet 4.5 → Grok 4.3 → GLM 5.2 (3 independent model families)
@@ -1602,8 +1615,8 @@ export async function handleAssistantMessage(req: Request, res: Response) {
     }
 
     // Try a tier-aware provider chain with broad fallback coverage.
-    // Observer: free -> paid -> ollama
-    // Alignment/Signal: paid -> free -> ollama
+    // Observer: free -> ollama (never paid)
+    // Paid tiers: paid (no Claude) -> free -> ollama
     let aiResponse: string | null = null;
     let lastProviderFailure: string | null = null;
     const providerChain = getAssistantProviderChain(tier);

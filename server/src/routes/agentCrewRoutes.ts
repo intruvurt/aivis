@@ -33,6 +33,8 @@ import {
 
 const router = Router();
 
+// 403, not 503: the client treats 503 as a transient gateway failure and backs off
+// every GET on the origin for up to 2 minutes, so a closed-beta gate must not use it.
 const CLOSED_BETA_PAYLOAD = {
   success: false,
   status: 'coming_soon',
@@ -208,7 +210,7 @@ router.get('/capabilities', (_req: Request, res: Response) => {
 // ── GET /status ───────────────────────────────────────────────────────────────
 router.get('/status', (_req: Request, res: Response) => {
   if (isAgentCrewClosedBeta()) {
-    return res.status(503).json(CLOSED_BETA_PAYLOAD);
+    return res.status(403).json(CLOSED_BETA_PAYLOAD);
   }
   return res.json({
     success: true,
@@ -239,7 +241,7 @@ router.get('/access', (req: Request, res: Response) => {
 // beta to listed beta testers.
 router.use((req: Request, res: Response, next) => {
   if (!hasCrewAccess(req)) {
-    return res.status(503).json(CLOSED_BETA_PAYLOAD);
+    return res.status(403).json(CLOSED_BETA_PAYLOAD);
   }
   return next();
 });

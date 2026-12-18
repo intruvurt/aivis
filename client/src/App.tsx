@@ -57,7 +57,6 @@ const ScoreFixPage = React.lazy(() => import('./views/ScoreFixPage.js'));
 const PlaybookPage = React.lazy(() => import('./views/PlaybookPage.js'));
 const AgentToolsDashboard = React.lazy(() => import('./views/AgentToolsDashboard.js'));
 const AnswerSdkPage = React.lazy(() => import('./views/AnswerSdkPage.js'));
-const SiteCrawlPage = React.lazy(() => import('./views/SiteCrawlPage.js'));
 const AiSiteCrawlPage = React.lazy(() => import('./views/AiSiteCrawlPage.js'));
 const PipelinePage = React.lazy(() => import('./views/PipelinePage.js'));
 const DatasetStudioPage = React.lazy(() => import('./views/DatasetStudioPage.js'));
@@ -973,7 +972,7 @@ export default function App() {
               <Route path="semantic-queries" element={<SemanticQueryLibraryPage />} />
               <Route path="brand-integrity" element={<BrandIntegrityPage />} />
               <Route path="score-fix" element={<ScoreFixPage />} />
-              <Route path="site-crawl" element={<SiteCrawlPage />} />
+              <Route path="site-crawl" element={<Navigate to="/app/ai-site-crawl" replace />} />
               <Route path="ai-site-crawl" element={<AiSiteCrawlPage />} />
               <Route path="pipeline" element={<PipelinePage />} />
               <Route path="dataset" element={<DatasetStudioPage />} />

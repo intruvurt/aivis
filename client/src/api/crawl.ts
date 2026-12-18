@@ -60,70 +60,120 @@ export interface SiteCrawlSummary {
   created_at: string;
 }
 
-// ── AI Visibility Site Crawl ─────────────────────────────────────────────────
+// ── AI Site Crawl (multisite job engine, /api/site-crawl) ────────────────────
+export type CrawlDiscoveryMethod = 'sitemap' | 'navigation' | 'hybrid';
+
+export interface CrawlFailingRule {
+  rule_id: string;
+  title: string;
+  severity: string;
+  evidence_ids: string[];
+}
+
 export interface AiCrawlPage {
   url: string;
   depth: number;
-  status: 'ok' | 'error';
-  title?: string;
-  canonical_url?: string;
+  status: 'ok' | 'error' | 'skipped' | 'pending';
+  title: string | null;
+  canonical_url: string | null;
+  http_status_code: number | null;
   word_count: number;
   links_discovered: number;
-  scrape_method?: string;
-  visibility_score: number;
-  rule_score?: number;
-  top_failing_rules?: string[];
+  scrape_method: string | null;
+  /** Evidence-backed readiness score computed during this crawl. */
+  readiness_score: number | null;
+  failing_rules: CrawlFailingRule[];
+  issues: SiteHealthIssueType[];
+  /** Latest full audit of this exact URL in the workspace, if any. */
+  audit: { id: string; score: number | null; audited_at: string | null } | null;
   nist_rmf_profile: Record<string, unknown> | null;
-  nist_profile_source: 'audit_cache' | 'none';
-  issues: string[];
-  error?: string;
+  error: string | null;
 }
 
 export interface AiSiteCrawlResult {
-  discovery: {
-    method_used: string;
-    total_urls_discovered: number;
-    urls_analyzed: number;
-    urls_queued: number;
-    discovery_time_ms: number;
-  };
-  budget: {
+  job: {
+    id: string;
+    site_id: string | null;
+    root_url: string;
+    status: string;
+    discovery_method: string;
+    page_cap: number;
     tier: string;
-    max_pages: number;
-    max_depth: number;
-    processing_budget_ms: number;
-    parallelism: number;
-    elapsed_ms: number;
-    timed_out: boolean;
+    created_at: string;
+    started_at: string | null;
+    completed_at: string | null;
+    elapsed_ms: number | null;
+    error: string | null;
   };
-  pages: AiCrawlPage[];
+  counts: { discovered: number; analyzed: number; failed: number; skipped: number; pending: number };
   aggregate: {
-    avg_visibility: number;
-    avg_transparency: number;
-    avg_interpretability: number;
-    avg_reliability: number;
-    avg_composite_trustworthiness: number;
-    critical_pages: string[];
-    top_remediations: { action: string; count: number }[];
+    avg_readiness: number | null;
+    pages_scored: number;
+    pages_below_40: number;
+    nist_profiled: number;
+    avg_transparency: number | null;
+    avg_interpretability: number | null;
+    avg_reliability: number | null;
+    avg_composite_trustworthiness: number | null;
+    top_failing_rules: Array<{ rule_id: string; title: string; pages: number }>;
+    top_remediations: Array<{ action: string; count: number }>;
   };
-  navigation_graph: {
-    root: string;
-    nodes: { id: string; label: string; depth: number }[];
-    edges: { source: string; target: string }[];
-    depth: number;
-  };
+  navigation_graph: { root: string; nodes: number; edges: number; max_depth: number };
+  pages: AiCrawlPage[];
+  calculation_version: string;
 }
 
-export function startAiSiteCrawl(payload: {
-  url: string;
-  maxPages?: number;
-  maxDepth?: number;
-  discoveryMethod?: 'sitemap' | 'navigation' | 'hybrid';
-}) {
-  return apiFetch<{ success: boolean; data: AiSiteCrawlResult }>('/api/analyze/site-crawl', {
-    method: 'POST',
-    body: JSON.stringify(payload),
-  });
+export interface SiteCrawlQuota {
+  success: boolean;
+  enabled: boolean;
+  allowed: boolean;
+  tier: string;
+  page_cap: number;
+  max_depth: number;
+  max_active_crawls: number;
+  active_crawls: number;
+  trial: {
+    used_this_week: number;
+    used_total: number;
+    weekly_limit: number;
+    total_limit: number;
+    can_start: boolean;
+    message: string | null;
+  } | null;
+}
+
+export interface SiteCrawlJobSummary {
+  id: string;
+  site_id: string | null;
+  root_url: string;
+  status: string;
+  discovery_method: string | null;
+  page_cap: number;
+  total_urls: number;
+  completed_urls: number;
+  failed_urls: number;
+  skipped_urls: number;
+  avg_score: number | null;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+export function getSiteCrawlQuota() {
+  return apiFetch<SiteCrawlQuota>('/api/site-crawl/quota');
+}
+
+export function listSiteCrawlJobs(siteId: string | null, limit = 10) {
+  const q = new URLSearchParams({ limit: String(limit) });
+  if (siteId) q.set('siteId', siteId);
+  return apiFetch<{ success: boolean; data: SiteCrawlJobSummary[] }>(`/api/site-crawl?${q}`);
+}
+
+export function getSiteCrawlResults(jobId: string) {
+  return apiFetch<{ success: boolean; data: AiSiteCrawlResult }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/results`,
+    { method: 'GET', timeoutMs: 30_000 }
+  );
 }
 
 // ── Site Crawl Jobs ───────────────────────────────────────────────────────────
@@ -131,11 +181,13 @@ export interface SiteCrawlJobStartResponse {
   success: boolean;
   status: string;
   job_id: string;
+  site_id: string;
   root_url: string;
-  input_source: string;
   page_cap: number;
+  max_depth: number;
+  discovery_method: CrawlDiscoveryMethod;
   concurrency: number;
-  message: string;
+  trial: boolean;
 }
 
 export interface SiteCrawlJobProgress {
@@ -151,14 +203,16 @@ export interface SiteCrawlJobProgress {
   avg_score: number | null;
   lowest_scoring: Array<{ url: string; score: number }>;
   top_issues: Array<{ rule: string; count: number }>;
+  status?: string;
+  error?: string | null;
 }
 
 export function startSiteCrawlJob(payload: {
-  rootUrl: string;
-  inputSource?: 'sitemap' | 'deep_discovery' | 'csv' | 'json' | 'txt';
+  siteId: string;
+  rootUrl?: string;
   pageCap?: number;
-  options?: Record<string, unknown>;
-  urls?: string[];
+  maxDepth?: number;
+  discoveryMethod?: CrawlDiscoveryMethod;
 }) {
   return apiFetch<SiteCrawlJobStartResponse>('/api/site-crawl/start', {
     method: 'POST',
@@ -169,8 +223,7 @@ export function startSiteCrawlJob(payload: {
 export function getSiteCrawlJobProgress(jobId: string) {
   return apiFetch<SiteCrawlJobProgress>(`/api/site-crawl/${encodeURIComponent(jobId)}/progress`, {
     method: 'GET',
-    // Long-running job polling — allow override to 120s
-    timeoutMs: 120_000,
+    timeoutMs: 30_000,
   });
 }
 

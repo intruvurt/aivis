@@ -391,16 +391,9 @@ const TOOL_LAUNCHERS: ToolLauncher[] = [
     icon: Info,
   },
   {
-    title: 'Site Crawl',
+    title: 'AI Site Crawl',
     description:
-      'AEO extractability scan across your full site — catch citation blockers that single-URL audits miss.',
-    to: '/app/site-crawl',
-    icon: Globe,
-  },
-  {
-    title: 'AI Visibility Crawl',
-    description:
-      'Multi-page AEO readiness analysis with NIST AI RMF trust profiles, entity graph, and cross-page citation signals.',
+      'Check every page of a site in your workspace for AI readiness and see the problems shared by the most pages.',
     to: '/app/ai-site-crawl',
     icon: Globe,
   },

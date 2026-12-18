@@ -95,11 +95,11 @@ const RESEARCH_GROUPS: ToolGroup[] = [
         color: 'text-[#c8ffd8]',
       },
       {
-        to: '/app/site-crawl',
+        to: '/app/ai-site-crawl',
         label: 'Site Crawl',
         labelKey: 'navItems.siteCrawl',
         icon: Layers,
-        desc: 'Multi-page extraction crawl',
+        desc: 'Check every page of a site for AI readiness',
         descKey: 'navItems.siteCrawlDesc',
         minTier: 'alignment',
         color: 'text-[#22ff6e]',

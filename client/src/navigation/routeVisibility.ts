@@ -12,9 +12,6 @@ const INTERNAL_ROUTE_RULES: InternalRouteRule[] = [
 const DISABLED_ROUTE_RULES: DisabledRouteRule[] = [
   { mode: 'exact', path: '/drift-agent' },
   { mode: 'exact', path: '/app/drift-agent' },
-  // Crawl execution is held until launch sign-off (the page's run button is
-  // disabled), so keep it out of navigation instead of showing a dead tool.
-  { mode: 'exact', path: '/app/ai-site-crawl' },
 ];
 
 function normalizePath(pathname: string): string {

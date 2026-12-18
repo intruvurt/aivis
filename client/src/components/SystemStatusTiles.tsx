@@ -74,7 +74,7 @@ export default function SystemStatusTiles() {
           timestamp={s.api?.timestamp}
         />
         <Tile
-          title="Analyze (DB / Redis / LLM)"
+          title="Analyze"
           ok={s.analyze?.ok}
           status={analyzeFriendly}
           timestamp={s.analyze?.timestamp}

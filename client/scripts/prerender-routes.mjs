@@ -10,6 +10,13 @@ const ENTITY_FACTS = JSON.parse(
   fs.readFileSync(new URL('../src/seo/entityFacts.json', import.meta.url), 'utf8')
 );
 
+// Citation quality metric definitions, shared with the React page
+// (src/pages/taxonomy/CitationQualityMetricsPage.tsx) so the crawler HTML,
+// the JSON-LD and the app page can't drift apart.
+const CITATION_METRICS = JSON.parse(
+  fs.readFileSync(new URL('../src/seo/citationQualityMetrics.json', import.meta.url), 'utf8')
+);
+
 /* eslint-env node */
 // generated route metadata helpers (removed temporary `no-unused-vars` suppression)
 // Note: `no-useless-escape` is intentionally left enabled to catch
@@ -1557,6 +1564,12 @@ const routes = [
     title: 'BRAG Evidence Trails, Verifiable Finding Identity | AiVIS Cite Ledger',
     description:
       'Every AiVIS Cite Ledger finding receives a BRAG ID generated deterministically from its source and content hash. The BRAG trail links the finding to its evidence, the Cite Ledger entry, and the pipeline stage that produced it.',
+  },
+  {
+    path: '/methodology/citation-quality-metrics',
+    title: `${CITATION_METRICS.title} | AiVIS Cite Ledger`,
+    description: CITATION_METRICS.description,
+    ogType: 'article',
   },
   {
     path: '/methodology/entity-resolution-model',
@@ -3288,6 +3301,67 @@ const routeSpecificEnrichment = {
     },
   },
 };
+
+// Citation quality metrics page: one section per metric (definition, formula,
+// scale, data status), plus DefinedTermSet + FAQPage JSON-LD from the same JSON.
+function buildCitationMetricsEnrichment(doc) {
+  const terms = [...doc.metrics, { ...doc.grade, id: 'citation-quality-grade' }];
+  const liveCount = doc.metrics.filter((m) => m.status === 'live').length;
+  return {
+    tldr: doc.lead,
+    sections: [
+      {
+        heading: 'Which numbers AiVIS publishes',
+        id: 'data-policy',
+        paragraphs: [
+          doc.dataPolicy,
+          `Today ${liveCount} of ${doc.metrics.length} metrics are measured in live AiVIS checks.`,
+        ],
+      },
+      ...terms.map((m) => ({
+        heading: m.name,
+        id: m.id,
+        paragraphs: [
+          m.definition,
+          `Formula: ${m.formula}`,
+          `Scale: ${m.scale}`,
+          `Data: ${m.status ? `${doc.statusLabels[m.status]}. ` : ''}${m.statusNote}`,
+        ],
+      })),
+      {
+        heading: 'Questions',
+        id: 'metrics-faq',
+        paragraphs: doc.faq.map((f) => `${f.question} ${f.answer}`),
+      },
+    ],
+    buildExtraHead(canonicalUrl) {
+      const setId = `${canonicalUrl}#terms`;
+      return [
+        jsonLdScript({
+          '@context': 'https://schema.org',
+          '@type': 'DefinedTermSet',
+          '@id': setId,
+          name: 'AiVIS citation quality metrics',
+          description: doc.description,
+          url: canonicalUrl,
+          publisher: { '@id': 'https://aivis.biz/#organization' },
+          dateModified: doc.dateModified,
+          hasDefinedTerm: terms.map((m) => ({
+            '@type': 'DefinedTerm',
+            '@id': `${canonicalUrl}#${m.id}`,
+            name: m.name,
+            termCode: m.id,
+            url: `${canonicalUrl}#${m.id}`,
+            description: `${m.definition} Formula: ${m.formula}. Scale: ${m.scale}`,
+            inDefinedTermSet: setId,
+          })),
+        }),
+        jsonLdScript({ ...buildFaqSchema(doc.faq), '@id': `${canonicalUrl}#faq` }),
+      ].join('\n');
+    },
+  };
+}
+routeSpecificEnrichment[CITATION_METRICS.path] = buildCitationMetricsEnrichment(CITATION_METRICS);
 
 function renderSection(section) {
   const paragraphs = (section.paragraphs || [])

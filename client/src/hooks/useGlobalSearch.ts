@@ -120,6 +120,19 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     keywords: ['brag', 'evidence', 'trail', 'finding', 'id'],
   },
   {
+    label: 'Citation Quality Metrics',
+    path: '/methodology/citation-quality-metrics',
+    keywords: [
+      'citation',
+      'quality',
+      'metrics',
+      'precision',
+      'recall',
+      'share of voice',
+      'formula',
+    ],
+  },
+  {
     label: 'Entity Resolution',
     path: '/methodology/entity-resolution-model',
     keywords: ['entity', 'resolution', 'identity', 'merge', 'canonical'],

@@ -694,8 +694,8 @@ export default function EvidenceRegistryPage() {
                   </p>
                   <h2 className="mt-0.5 text-base font-bold text-white">Pattern Registry</h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Recommendations and failed SEO checks across your last {audits.length} audits,
-                    grouped by title. Recurring means seen in 3 or more audits.
+                    Recommendations and failed SEO checks across your workspace's last {audits.length} audits
+                    (this workspace only, not cross-site), grouped by title. Recurring means seen in 3 or more audits.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">

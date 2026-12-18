@@ -10,8 +10,10 @@
  *   • Known authoritative sources for the domain (averaged alignment, citation
  *     counts) → surfaced as "previously observed authorities" + used to
  *     prioritise recommendations toward sources that already cite this domain.
- *   • Proven fix patterns for the domain's recurring issue signatures → the fix
- *     engine reuses high-success patches instead of regenerating.
+ *   • Proven fix patterns → the fix engine reuses high-success patches instead
+ *     of regenerating. These are CROSS-SITE aggregates: fix_pattern_registry has
+ *     one row per issue signature across every site, with no source-site column.
+ *     They are not verified for this domain and are labelled that way.
  *
  * IMPORTANT: priors are ADDITIVE CONTEXT. They are never folded into the
  * deterministic rule score, same page evidence → same score, no drift. Priors
@@ -37,6 +39,28 @@ export interface LearnedFixPattern {
   bestPatchType: string | null;
   successRate: number; // 0-1
   attempts: number;
+  /** Always 'cross_site': aggregated over every site that produced the attempts. */
+  scope: 'cross_site';
+  /** Never true here: the pattern was learned on other sites, not verified for this domain. */
+  domainVerified: false;
+  /** Source sites are not recorded per pattern, so they are not disclosed. */
+  sourceSites: null;
+}
+
+/**
+ * Maps fix_pattern_registry rows to priors. Pure, so the labelling is testable.
+ * Every row is cross-site: the table is not filtered by domain.
+ */
+export function mapFixPatternRows(rows: ReadonlyArray<Record<string, unknown>>): LearnedFixPattern[] {
+  return rows.map((r) => ({
+    issueSignature: String(r.issue_signature || ''),
+    bestPatchType: r.best_patch_type ? String(r.best_patch_type) : null,
+    successRate: Number(Number(r.success_rate || 0).toFixed(4)),
+    attempts: Number(r.attempts || 0),
+    scope: 'cross_site' as const,
+    domainVerified: false as const,
+    sourceSites: null,
+  }));
 }
 
 export interface DomainLearnedPriors {
@@ -127,7 +151,7 @@ export async function getDomainLearnedPriors(
       observedInScans: Number(r.observed_in_scans || 0),
     }));
 
-    // Proven fix patterns (tier-agnostic, domain-relevant recurring issues).
+    // Proven fix patterns: cross-site, tier-agnostic, not filtered by domain.
     const { rows: patternRows } = await pool
       .query(
         `SELECT issue_signature, best_patch_type, success_rate, attempts
@@ -139,18 +163,13 @@ export async function getDomainLearnedPriors(
       )
       .catch(() => ({ rows: [] as any[] }));
 
-    const fixPatterns: LearnedFixPattern[] = (patternRows as any[]).map((r) => ({
-      issueSignature: String(r.issue_signature || ''),
-      bestPatchType: r.best_patch_type ? String(r.best_patch_type) : null,
-      successRate: Number(Number(r.success_rate || 0).toFixed(4)),
-      attempts: Number(r.attempts || 0),
-    }));
+    const fixPatterns: LearnedFixPattern[] = mapFixPatternRows(patternRows as Record<string, unknown>[]);
 
     const hasHistory = authorities.length > 0 || fixPatterns.length > 0;
     const digest = hasHistory
       ? `${priorScans} prior scan(s); ${authorities.length} known authorities` +
         (authorities[0] ? ` (top: ${authorities[0].sourceDomain} @ ${(authorities[0].avgAlignment * 100).toFixed(0)}%)` : '') +
-        `; ${fixPatterns.length} proven fix pattern(s)`
+        `; ${fixPatterns.length} cross-site fix pattern(s), not verified for this domain`
       : `${priorScans} prior scan(s); no derived authorities or fix patterns yet`;
 
     return { domain, hasHistory, priorScans, authorities, fixPatterns, digest };

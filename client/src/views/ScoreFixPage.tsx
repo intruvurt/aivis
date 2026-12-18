@@ -983,9 +983,9 @@ export default function ScoreFixPage() {
                   {
                     icon: AuditEngineIcon,
                     label: 'Goal',
-                    value: 'Continuous competitor gap closure',
+                    value: 'Close the gaps competitors leave open',
                   },
-                  { icon: Search, label: 'Focus', value: '24/7 BI&P fix ops' },
+                  { icon: Search, label: 'Focus', value: 'Fixes for your highest-impact gaps' },
                   {
                     icon: Workflow,
                     label: 'Method',

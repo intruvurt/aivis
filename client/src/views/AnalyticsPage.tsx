@@ -2827,12 +2827,12 @@ export default function AnalyticsPage() {
                         </div>
                       ) : (
                         <p className="text-sm text-white/60">
-                          No live compliance payload available from the backend endpoint.
+                          No compliance data is available yet.
                         </p>
                       )}
                       <ChartExplainer
                         tone="cyan"
-                        text="Compliance panel reflects backend-reported security posture and attestation state for executive review."
+                        text="This panel shows your current security posture and attestation status."
                       />
                     </div>
 

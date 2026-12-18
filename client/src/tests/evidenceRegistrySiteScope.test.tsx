@@ -43,7 +43,7 @@ beforeEach(() => {
 describe('Cite Ledger page per site', () => {
   it("reads the picked site's latest audit for the ledger, not the newest audit anywhere", async () => {
     render(<EvidenceRegistryPage />);
-    await waitFor(() => screen.getByText('Pattern Registry'));
+    await waitFor(() => screen.getByText('Site Pattern Registry'));
     const paths = apiFetch.mock.calls.map(([p]) => String(p));
     expect(paths).toContain(`/api/audits?limit=40&site_id=${SITE}`);
     expect(paths.some((p) => p.includes(`/audit/${SITE_AUDIT}/projection`))).toBe(true);
@@ -53,13 +53,14 @@ describe('Cite Ledger page per site', () => {
   it('shows only the site layer by default and the labelled global layer on request', async () => {
     render(<EvidenceRegistryPage />);
     await waitFor(() => screen.getByText('Shop only fix'));
+    expect(screen.getByText('Site Pattern Registry')).toBeTruthy();
     expect(screen.queryByText('Other site fix')).toBeNull();
 
     fireEvent.click(screen.getByRole('button', { name: 'All my sites (global)' }));
     await waitFor(() => screen.getByText('Other site fix'));
-    expect(screen.getByText(/Global layer/)).toBeTruthy();
-    expect(screen.getByText(/not findings verified for any one site/)).toBeTruthy();
-    expect(screen.getByText('other.io')).toBeTruthy();
+    expect(screen.getByText('Cross-site Pattern Registry')).toBeTruthy();
+    expect(screen.getByText(/not verified findings for any one site/)).toBeTruthy();
+    expect(screen.getByText(/Seen on other\.io/)).toBeTruthy();
   });
 
   it('without a picked site, sends no site_id and shows the global layer', async () => {

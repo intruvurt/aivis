@@ -232,8 +232,8 @@ export default function ALOEGapIntelligencePage() {
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
-            <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Live source</p>
-            <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80">/api/aloe/gaps</p>
+            <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Based on</p>
+            <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80">Your latest audits</p>
           </div>
         </div>
       </section>

@@ -34,6 +34,7 @@ import { parseGFHTML, mergeEvidenceWithGF, injectGFOnlyItems } from '../services
 import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreenshot, isGeekflareAvailable } from '../services/geekflareService.js';
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot, FAMILY_WEIGHT } from '../services/audit/ruleEngine.js';
+import { canonicalLabelsForFamilies } from '../services/scoring/avsV3Registry.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import {
   assertScoreIntegrity,
@@ -3383,6 +3384,13 @@ async function runSingleJobInner(
       });
       (finalResult as Record<string, unknown>).structural_score = structuralForGap;
       (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;
+      // Coverage travels with the score so the UI can show how much was checked.
+      (finalResult as Record<string, unknown>).scoring_coverage = scoreSnapshot?.scoring_coverage
+        ? {
+          ...scoreSnapshot.scoring_coverage,
+          unverified_dimensions: canonicalLabelsForFamilies(scoreSnapshot.scoring_coverage.unverified_families),
+        }
+        : null;
       (finalResult as Record<string, unknown>).citation_gap = citationGap;
     } catch {
       /* non-fatal */

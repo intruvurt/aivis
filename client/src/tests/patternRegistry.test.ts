@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildPatternRegistry, formatSourceSites, type PatternAuditRow } from '../utils/patternRegistry';
+import { buildPatternRegistry, type PatternAuditRow } from '../utils/patternRegistry';
 
 const audit = (url: string, titles: string[], score = 50, seoFail: string[] = []): PatternAuditRow => ({
   url,
@@ -43,14 +43,5 @@ describe('buildPatternRegistry', () => {
 
   it('returns nothing for no audits', () => {
     expect(buildPatternRegistry([])).toEqual([]);
-  });
-});
-
-describe('formatSourceSites', () => {
-  it('names one site, or the top site plus a count', () => {
-    expect(formatSourceSites(['a.com'])).toBe('a.com');
-    expect(formatSourceSites(['a.com', 'b.com'])).toBe('a.com +1 site');
-    expect(formatSourceSites(['a.com', 'b.com', 'c.com'])).toBe('a.com +2 sites');
-    expect(formatSourceSites([])).toBe('unknown site');
   });
 });

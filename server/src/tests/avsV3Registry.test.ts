@@ -5,6 +5,7 @@ import {
     RULE_FAMILY_TO_DIMENSION,
     SCORED_FAMILY_WEIGHT,
     CANONICAL_WEIGHTS_BY_LABEL,
+    canonicalLabelsForFamilies,
 } from '../services/scoring/avsV3Registry.js';
 import { FAMILY_WEIGHT, computeScore } from '../services/audit/ruleEngine.js';
 import { FAMILY_MAX } from '../services/interpretationEngine.js';
@@ -76,4 +77,12 @@ describe('AVS-v3 scoring registry', () => {
     // keeps its full weight, so unmeasured evidence reads as a pass. Fixing this
     // changes scores, so it ships as a separate versioned change.
     it.todo('treats a family with no evaluated rules as unavailable, not as full points');
+
+    it('turns rule families into canonical display labels for coverage text', () => {
+        expect(canonicalLabelsForFamilies(['authority', 'trust', 'ecommerce'])).toEqual([
+            'Authority & E-E-A-T',
+            'Security & Trust Signals',
+        ]);
+        expect(canonicalLabelsForFamilies([])).toEqual([]);
+    });
 });

@@ -24,6 +24,7 @@ import TextSummaryView from '../components/TextSummaryView.js';
 import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 import EntityProfilePanel from '../components/EntityProfilePanel.js';
 import { LiveProbePanel, ScrapedHeadingsPanel } from '../components/AuditEvidencePanels.js';
+import ScoringCoverageNote, { type ScoringCoverageInput } from '../components/scoring/ScoringCoverageNote';
 
 interface PublicAuditResponse {
   id: string;
@@ -750,7 +751,7 @@ export default function PublicReportPage() {
           <p className="text-white/55 mt-2 text-sm">
             {audit
               ? 'This report models retrieval visibility and citation probability using evidence-backed diagnostics.'
-              : 'The public audit shell loaded, but the scan payload could not be resolved.'}
+              : 'This report page opened, but the scan results could not be loaded.'}
           </p>
           {resolvedEntitySlug && (
             <div className="mt-3">
@@ -832,9 +833,9 @@ export default function PublicReportPage() {
               <p className="text-sm text-amber-200/90 font-medium">Possible causes</p>
               <ul className="mt-2 space-y-1 text-xs text-white/65">
                 <li>Audit is private or the share record is missing.</li>
-                <li>Scan is still processing and payload is not published yet.</li>
+                <li>The scan is still running and the report is not published yet.</li>
                 <li>The share slug does not map to an existing public scan.</li>
-                <li>The public payload expired or failed to generate.</li>
+                <li>The shared report expired or could not be generated.</li>
               </ul>
             </div>
           )}
@@ -866,7 +867,7 @@ export default function PublicReportPage() {
                   {publicAuditState === 'audit_processing' &&
                     'The audit request is still processing. Reopen this public URL once processing completes.'}
                   {publicAuditState === 'audit_missing_evidence_chain' &&
-                    'The public shell resolved, but the evidence chain payload was incomplete.'}
+                    'This report opened, but some of its evidence could not be loaded.'}
                   {publicAuditState === 'audit_unavailable' &&
                     'No public audit record was resolved for this identifier.'}
                 </p>
@@ -995,6 +996,9 @@ export default function PublicReportPage() {
                 )}
               </div>
               <p className="text-sm text-white/70">{audit.url}</p>
+              <ScoringCoverageNote
+                coverage={(reportResult as { scoring_coverage?: ScoringCoverageInput } | null)?.scoring_coverage}
+              />
               {audit.result?.geekflare?.lighthouse && (
                 <div className="mt-4 pt-4 border-t border-emerald-400/20">
                   <p className="text-xs uppercase tracking-wide text-emerald-200/70 mb-3">

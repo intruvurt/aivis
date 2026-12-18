@@ -18,10 +18,9 @@ import {
 import AppPageFrame from '../components/AppPageFrame.js';
 import Spinner from '../components/Spinner.js';
 import apiFetch from '../utils/api.js';
-import { useActiveSite, withSiteId } from '../utils/siteScope.js';
+import { siteHostOf, useActiveSite, withSiteId } from '../utils/siteScope.js';
 import {
   buildPatternRegistry,
-  formatSourceSites,
   type PatternAuditRow,
   type RegistryPattern,
   type RegistryScope,
@@ -41,7 +40,9 @@ interface AuditRow extends PatternAuditRow {
 
 /** Real ledger entry IDs are long (`ledger:<auditId>:<kind>:<ref>`); show the tail. */
 function shortLedgerId(id: string): string {
-  const parts = String(id || '').split(':').filter(Boolean);
+  const parts = String(id || '')
+    .split(':')
+    .filter(Boolean);
   const tail = parts.length > 2 ? parts.slice(2).join(':') : String(id || '');
   return tail.length > 28 ? `${tail.slice(0, 27)}…` : tail;
 }
@@ -63,7 +64,10 @@ const DIMENSION_COLORS: Record<CanonicalDimension, { color: string; bar: string 
 };
 
 const MAX_DIMENSION_WEIGHT = Math.max(...CANONICAL_DIMENSIONS.map((k) => CANONICAL_WEIGHTS[k]));
-const DIMENSION_WEIGHT_TOTAL = CANONICAL_DIMENSIONS.reduce((sum, k) => sum + CANONICAL_WEIGHTS[k], 0);
+const DIMENSION_WEIGHT_TOTAL = CANONICAL_DIMENSIONS.reduce(
+  (sum, k) => sum + CANONICAL_WEIGHTS[k],
+  0
+);
 
 const SCORING_DIMENSIONS = CANONICAL_DIMENSIONS.map((key) => ({
   key,
@@ -175,11 +179,19 @@ export default function EvidenceRegistryPage() {
   const registry = useMemo(() => buildPatternRegistry(registryAudits), [registryAudits]);
   const ledgerAudits = activeSite ? siteAudits : allAudits;
 
+  const registrySiteCount = useMemo(
+    () => new Set(registryAudits.map((audit) => siteHostOf(audit.url) || 'unknown site')).size,
+    [registryAudits]
+  );
+
   const filteredRegistry = useMemo(() => {
     return registry.filter((item) => {
       const matchesFilter = categoryFilter === 'all' || item.category === categoryFilter;
       const q = query.trim().toLowerCase();
-      const matchesQuery = !q || item.label.toLowerCase().includes(q);
+      const matchesQuery =
+        !q ||
+        item.label.toLowerCase().includes(q) ||
+        item.sourceSites.some((site) => site.toLowerCase().includes(q));
       return matchesFilter && matchesQuery;
     });
   }, [registry, categoryFilter, query]);
@@ -584,8 +596,8 @@ export default function EvidenceRegistryPage() {
               <span className="font-semibold text-slate-200">G</span>rading
             </p>
             <p className="mb-6 text-sm text-slate-400">
-              Every ledger entry has an ID and points to the evidence it was built from. When you fix
-              an issue and audit again, the new run records the result next to the old one.
+              Every ledger entry has an ID and points to the evidence it was built from. When you
+              fix an issue and audit again, the new run records the result next to the old one.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -635,15 +647,38 @@ export default function EvidenceRegistryPage() {
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Live Traceability
-                  </p>
-                  <h2 className="mt-0.5 text-base font-bold text-white">Pattern Registry</h2>
-                  <p className="mt-0.5 text-xs text-slate-400">
                     {effectiveScope === 'site' && activeSite
-                      ? `Recommendations and failed SEO checks from your last ${registryAudits.length} audits of ${activeSite.domain} only, grouped by title.`
-                      : `Global layer: recommendations and failed SEO checks across your last ${registryAudits.length} audits of all your sites, grouped by title. These are cross-site observations, not findings verified for any one site. Each row lists the sites it came from.`}{' '}
-                    Recurring means seen in 3 or more audits.
+                      ? `This site · ${activeSite.domain}`
+                      : 'Cross-site · Aggregated'}
                   </p>
+                  <h2 className="mt-0.5 text-base font-bold text-white">
+                    {effectiveScope === 'site' && activeSite
+                      ? 'Site Pattern Registry'
+                      : 'Cross-site Pattern Registry'}
+                  </h2>
+                  <p className="mt-0.5 text-xs text-slate-400">
+                    {effectiveScope === 'site' && activeSite ? (
+                      <>
+                        Recommendations and failed SEO checks from your last{' '}
+                        {registryAudits.length} audits of {activeSite.domain} only, grouped by
+                        title. Recurring means seen in 3 or more audits.
+                      </>
+                    ) : (
+                      <>
+                        Recommendations and failed SEO checks from your last{' '}
+                        {registryAudits.length} audits across {registrySiteCount}{' '}
+                        {registrySiteCount === 1 ? 'site' : 'sites'}, grouped by title. Recurring
+                        means seen in 3 or more audits.
+                      </>
+                    )}
+                  </p>
+                  {effectiveScope === 'global' && (
+                    <p className="mt-1 text-xs text-slate-500">
+                      These are patterns across all the sites you audited, not verified findings
+                      for any one site. Each row lists the sites it came from. Open a site's audit
+                      report for its own findings.
+                    </p>
+                  )}
                   {activeSite && (
                     <div
                       role="group"
@@ -675,7 +710,7 @@ export default function EvidenceRegistryPage() {
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search patterns"
+                      placeholder="Search patterns or sites"
                       className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-orange-400 focus:outline-none"
                     />
                   </div>
@@ -698,9 +733,8 @@ export default function EvidenceRegistryPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-[minmax(0,1.2fr)_150px_120px_100px_80px_150px] gap-4 border-b border-slate-700/60 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 border-b border-slate-700/60 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               <span>Pattern</span>
-              <span>Seen on</span>
               <span>Category</span>
               <span title="Sum over audits of (100 − score) ÷ 10, so issues on lower-scoring audits rank higher. Failed SEO checks add 2 each.">
                 Priority
@@ -722,17 +756,18 @@ export default function EvidenceRegistryPage() {
                 {pagedRegistry.map((item) => (
                   <div
                     key={item.id}
-                    className="grid grid-cols-[minmax(0,1.2fr)_150px_120px_100px_80px_150px] gap-4 px-5 py-3"
+                    className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 px-5 py-3"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">{item.label}</p>
+                      <p
+                        className="truncate text-[11px] text-slate-500"
+                        title={`Source sites: ${item.sourceSites.join(', ')}`}
+                      >
+                        Seen on {item.sourceSites.slice(0, 2).join(', ')}
+                        {item.sourceSites.length > 2 ? ` +${item.sourceSites.length - 2} more` : ''}
+                      </p>
                     </div>
-                    <span
-                      className="truncate font-mono text-xs text-slate-400"
-                      title={`Source sites: ${item.sourceSites.join(', ')}`}
-                    >
-                      {formatSourceSites(item.sourceSites)}
-                    </span>
                     <span className="text-xs capitalize text-slate-400">
                       {item.category.replace('_', ' ')}
                     </span>

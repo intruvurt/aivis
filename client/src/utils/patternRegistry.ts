@@ -113,11 +113,3 @@ export function buildPatternRegistry(audits: PatternAuditRow[]): RegistryPattern
     }))
     .sort((a, b) => b.impactScore - a.impactScore);
 }
-
-/** Short provenance text for a row, e.g. "example.com" or "example.com +2 sites". */
-export function formatSourceSites(sites: string[]): string {
-  if (sites.length === 0) return 'unknown site';
-  if (sites.length === 1) return sites[0];
-  const rest = sites.length - 1;
-  return `${sites[0]} +${rest} site${rest === 1 ? '' : 's'}`;
-}

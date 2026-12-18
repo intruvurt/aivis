@@ -1,0 +1,186 @@
+{
+  "path": "/methodology/citation-quality-metrics",
+  "title": "How AiVIS Grades AI Citations: 13 Citation Quality Metrics",
+  "description": "Definitions, formulas and scales for the 13 metrics AiVIS uses to grade AI citations: precision, recall, claim fidelity, attribution, share of voice, share of citation and more.",
+  "dateModified": "2026-12-18",
+  "lead": "AiVIS grades AI citations in three layers. Per-citation metrics check whether one answer cited you correctly. Page and site metrics check how often and how accurately AI answers use your site. Benchmark metrics compare your brand with competitors over time. Each metric below has a plain definition, the exact formula, and the scale it is reported on.",
+  "statusLabels": {
+    "live": "Measured in live AiVIS checks",
+    "defined": "Defined, no published numbers yet"
+  },
+  "dataPolicy": "AiVIS publishes numbers only for metrics it measures from real AI answers. Metrics marked \"Defined, no published numbers yet\" need inputs that the live checks do not record today, such as a reviewer's accuracy grade or a list of prompts where your page is the expected source. Until those inputs exist, AiVIS shows the definition and formula but no score.",
+  "layers": [
+    {
+      "id": "per-citation",
+      "name": "Per-citation quality",
+      "summary": "Is this specific citation good?"
+    },
+    {
+      "id": "page-site",
+      "name": "Page and site quality",
+      "summary": "How often, and how accurately, do AI answers use this page or site?"
+    },
+    {
+      "id": "benchmark",
+      "name": "Benchmark and trend",
+      "summary": "How does the brand compare with competitors, and is it moving?"
+    }
+  ],
+  "metrics": [
+    {
+      "id": "citation-precision",
+      "name": "Citation Precision",
+      "layer": "per-citation",
+      "definition": "Citation Precision is the share of citations to your domain that are accurate: the link is right, the brand is right, and the claim matches your page.",
+      "formula": "Precision = valid citations to your domain ÷ all citations to your domain × 100",
+      "scale": "0 to 100%. Each citation gets an accuracy grade of 0 (wrong or made up), 1 (partly right) or 2 (correct). A citation is valid when its grade is 1 or higher.",
+      "status": "defined",
+      "statusNote": "Needs an accuracy grade for each citation. Live AiVIS checks do not grade citation accuracy yet."
+    },
+    {
+      "id": "citation-recall",
+      "name": "Citation Recall",
+      "layer": "per-citation",
+      "definition": "Citation Recall is the share of prompts where your page should be cited in which an AI answer actually cites it with a valid citation.",
+      "formula": "Recall = prompts with a valid citation to you ÷ prompts where a citation to you was expected × 100",
+      "scale": "0 to 100%. A prompt counts as a hit when at least one citation to your domain has an accuracy grade of 1 or higher.",
+      "status": "defined",
+      "statusNote": "Needs a list of prompts where your page is the expected source. AiVIS does not store that list yet."
+    },
+    {
+      "id": "claim-fidelity",
+      "name": "Claim Fidelity",
+      "layer": "per-citation",
+      "definition": "Claim Fidelity measures how well an AI answer keeps the meaning of the claim it took from your page.",
+      "formula": "Claim Fidelity = sum of claim grades ÷ (3 × number of claims graded) × 100",
+      "scale": "Each claim is graded 0 to 3: 3 fully kept, 2 partly kept, 1 distorted, 0 missing or contradicted. The result is reported 0 to 100.",
+      "status": "defined",
+      "statusNote": "Needs a grade for each claim. Live AiVIS checks do not grade claims yet."
+    },
+    {
+      "id": "attribution-correctness",
+      "name": "Attribution Correctness",
+      "layer": "per-citation",
+      "definition": "Attribution Correctness checks whether the AI answer credits your claim to your brand, and not to a competitor or another entity.",
+      "formula": "Attribution Correctness = correctly attributed citations ÷ citations graded × 100",
+      "scale": "Each citation is 1 (credited to the right brand) or 0 (credited to the wrong brand). The result is reported 0 to 100%.",
+      "status": "defined",
+      "statusNote": "Needs an attribution grade for each citation. Live AiVIS checks do not record it yet."
+    },
+    {
+      "id": "source-explicitness",
+      "name": "Source Explicitness",
+      "layer": "per-citation",
+      "definition": "Source Explicitness measures how directly the AI answer points to you as the source.",
+      "formula": "Source Explicitness = average explicitness grade ÷ 2 × 100",
+      "scale": "Each citation is graded 2 (links your URL), 1 (names your domain or brand without a link) or 0 (implied, or no source given). The result is reported 0 to 100.",
+      "status": "defined",
+      "statusNote": "Needs an explicitness grade for each citation. Live AiVIS checks do not grade it yet."
+    },
+    {
+      "id": "citation-readiness-score",
+      "name": "Citation Readiness Score (CRS)",
+      "layer": "page-site",
+      "definition": "Citation Readiness Score is a 0 to 100 composite of how ready a page is to be cited correctly by AI answers. It is not the same as the AiVIS audit score, which uses ten weighted scoring families.",
+      "formula": "CRS = 10% AI crawler access + 15% schema quality + 15% entity clarity + 15% extractability + 25% citation accuracy + 20% claim fidelity. If a component has no data, its weight is dropped and the remaining weights are rescaled to add up to 100%.",
+      "scale": "0 to 100. Every component is scored 0 to 100 before weighting.",
+      "status": "defined",
+      "statusNote": "Citation accuracy and claim fidelity need graded citations, so a full CRS is not published yet."
+    },
+    {
+      "id": "citation-frequency",
+      "name": "Citation Frequency (CF)",
+      "layer": "page-site",
+      "definition": "Citation Frequency is how often AI answers cite your domain per prompt tested.",
+      "formula": "CF = citations to your domain ÷ prompts tested × 100",
+      "scale": "0 and up. It can pass 100 when one answer cites you more than once. It is capped at 100 inside the overall grade.",
+      "status": "defined",
+      "statusNote": "Live AiVIS checks record whether each answer cited you, but do not report this rate yet."
+    },
+    {
+      "id": "mention-inclusion-rate",
+      "name": "Mention Inclusion Rate (MIR)",
+      "layer": "page-site",
+      "definition": "Mention Inclusion Rate is the share of tested prompts where the AI answer names your brand, with or without a link.",
+      "formula": "MIR = prompts whose answer mentions your brand ÷ prompts measured × 100",
+      "scale": "0 to 100%. Prompts that failed because an AI provider returned an error, and prompts that were skipped, are left out of the count, so an outage never lowers the rate.",
+      "status": "live",
+      "statusNote": "Reported as the mention rate in every AiVIS citation test, overall and per AI platform."
+    },
+    {
+      "id": "attribute-accuracy-score",
+      "name": "Attribute Accuracy Score (AAS)",
+      "layer": "page-site",
+      "definition": "Attribute Accuracy Score is the share of key facts about your brand, such as product name, price, features and category, that AI answers state correctly.",
+      "formula": "AAS = attributes stated correctly ÷ attributes checked × 100",
+      "scale": "Each attribute is 1 (correct) or 0 (wrong or missing). The result is reported 0 to 100%.",
+      "status": "defined",
+      "statusNote": "AiVIS does not run attribute fact checks against AI answers yet."
+    },
+    {
+      "id": "ai-share-of-voice",
+      "name": "AI Share of Voice (AI-SOV)",
+      "layer": "benchmark",
+      "definition": "AI Share of Voice is your brand's share of all brand mentions in AI answers to the tested prompts.",
+      "formula": "AI-SOV = your brand mentions ÷ (your brand mentions + competitor mentions) × 100",
+      "scale": "0 to 100%.",
+      "status": "live",
+      "statusNote": "Measured in the AI answer checks that run with an AiVIS audit."
+    },
+    {
+      "id": "share-of-citation",
+      "name": "Share of Citation (SOC)",
+      "layer": "benchmark",
+      "definition": "Share of Citation is your domain's share of all source links that AI answers cite. It shows how often AI treats you as a source.",
+      "formula": "SOC = cited links on your domain ÷ all cited links × 100",
+      "scale": "0 to 100%.",
+      "status": "live",
+      "statusNote": "Measured in the AI answer checks that run with an AiVIS audit."
+    },
+    {
+      "id": "brand-recommendation-rate",
+      "name": "Brand Recommendation Rate (BRR)",
+      "layer": "benchmark",
+      "definition": "Brand Recommendation Rate is the share of tested prompts where the AI answer explicitly recommends your brand.",
+      "formula": "BRR = prompts where the answer recommends your brand ÷ prompts tested × 100",
+      "scale": "0 to 100%.",
+      "status": "defined",
+      "statusNote": "AiVIS does not yet record whether a mention is a recommendation."
+    },
+    {
+      "id": "visibility-trend-index",
+      "name": "Visibility Trend Index (VTI)",
+      "layer": "benchmark",
+      "definition": "Visibility Trend Index tracks how your AI visibility has moved since a baseline date, which is set to 100.",
+      "formula": "VTI = 100 × average of (current ÷ baseline) for MIR, CF, AI-SOV and SOC. A metric whose baseline is 0 is left out.",
+      "scale": "100 means no change from the baseline. 120 means 20% above it, 80 means 20% below it.",
+      "status": "defined",
+      "statusNote": "Needs repeated runs compared against a stored baseline. Not published yet."
+    }
+  ],
+  "grade": {
+    "name": "Citation Quality Grade",
+    "definition": "The Citation Quality Grade rolls five metrics into one 0 to 100 score and a letter grade.",
+    "formula": "Grade score = 40% CRS + 20% CF (capped at 100) + 15% SOC + 15% AAS + 10% BRR",
+    "scale": "A is 90 or more, B is 80 to 89.9, C is 70 to 79.9, D is 60 to 69.9, F is below 60.",
+    "statusNote": "CRS, AAS and BRR are not published yet, so no Citation Quality Grade is published yet. A grade with missing inputs would be misleading."
+  },
+  "faq": [
+    {
+      "question": "How does AiVIS grade AI citations?",
+      "answer": "AiVIS grades AI citations with 13 metrics in three layers: per-citation quality (precision, recall, claim fidelity, attribution correctness, source explicitness), page and site quality (Citation Readiness Score, Citation Frequency, Mention Inclusion Rate, Attribute Accuracy Score), and benchmark metrics (AI Share of Voice, Share of Citation, Brand Recommendation Rate, Visibility Trend Index). Five of them combine into a Citation Quality Grade: 40% CRS, 20% CF, 15% SOC, 15% AAS and 10% BRR."
+    },
+    {
+      "question": "What is the difference between Mention Inclusion Rate and Citation Frequency?",
+      "answer": "Mention Inclusion Rate counts prompts where the AI answer names your brand, with or without a link. Citation Frequency counts citations to your domain per prompt tested. A brand can be mentioned often and still rarely be cited as a source."
+    },
+    {
+      "question": "Which AiVIS citation metrics are measured from live AI answers today?",
+      "answer": "Mention Inclusion Rate, AI Share of Voice and Share of Citation are measured in live AiVIS checks today. The other metrics need inputs the live checks do not record yet, such as a graded accuracy score per citation, so AiVIS publishes their definitions and formulas but no numbers."
+    },
+    {
+      "question": "Why does AiVIS not publish a score for every metric?",
+      "answer": "A metric without real input data would be a made-up number. AiVIS shows a score only when it comes from observed AI answers, and marks the rest as defined but not yet measured."
+    }
+  ]
+}

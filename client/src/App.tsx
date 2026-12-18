@@ -236,6 +236,9 @@ const AboutAivisPage = React.lazy(() => import('./pages/taxonomy/AboutAivisPage.
 const WhatIsAivisPage = React.lazy(() => import('./pages/taxonomy/WhatIsAivisPage.js'));
 const WhyAivisExistsPage = React.lazy(() => import('./pages/taxonomy/WhyAivisExistsPage.js'));
 const CiteLedgerPage = React.lazy(() => import('./pages/taxonomy/CiteLedgerPage.js'));
+const CitationQualityMetricsPage = React.lazy(
+  () => import('./pages/taxonomy/CitationQualityMetricsPage.js')
+);
 const WhatIsCiteLedgerPage = React.lazy(() => import('./pages/taxonomy/WhatIsCiteLedgerPage.js'));
 const TripleCheckProtocolPage = React.lazy(
   () => import('./pages/taxonomy/TripleCheckProtocolPage.js')
@@ -759,6 +762,10 @@ export default function App() {
               <Route path="/cite-ledger" element={<CiteLedgerPage />} />
               <Route path="/brag-methodology" element={<BragEvidenceTrailsPage />} />
               <Route path="/methodology/cite-ledger" element={<CiteLedgerPage />} />
+              <Route
+                path="/methodology/citation-quality-metrics"
+                element={<CitationQualityMetricsPage />}
+              />
               <Route path="/what-is-cite-ledger" element={<WhatIsCiteLedgerPage />} />
               <Route
                 path="/methodology/triple-check-protocol"

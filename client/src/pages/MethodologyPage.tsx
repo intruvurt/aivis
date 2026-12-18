@@ -1262,6 +1262,28 @@ export default function MethodologyPage() {
           </p>
         </section>
 
+        {/* ── Citation quality metrics (full definitions on their own page) ─── */}
+        <section id="citation-quality-metrics" className="mt-12 scroll-mt-24">
+          <h2 className="text-2xl font-semibold tracking-tight text-white">
+            How AiVIS grades AI citations
+          </h2>
+          <p className="mt-3 text-base leading-7 text-white/60">
+            The audit score measures whether a page is ready to be cited. Citation quality is a
+            separate question: when an AI answer does use your site, was the citation accurate?
+            AiVIS grades that with 13 metrics in three layers: per-citation quality (precision,
+            recall, claim fidelity, attribution, source explicitness), page and site quality
+            (Citation Readiness Score, Citation Frequency, Mention Inclusion Rate, Attribute
+            Accuracy Score), and benchmarks (AI Share of Voice, Share of Citation, Brand
+            Recommendation Rate, Visibility Trend Index).
+          </p>
+          <Link
+            to="/methodology/citation-quality-metrics"
+            className="mt-4 inline-block text-cyan-300 hover:underline"
+          >
+            See every metric's definition, formula and scale
+          </Link>
+        </section>
+
         {/* ── Citation readiness classification ──────────────────────────────── */}
         <section id="methodology-faq" className="mt-12 scroll-mt-24">
           <h2 className="text-2xl font-semibold tracking-tight text-white">

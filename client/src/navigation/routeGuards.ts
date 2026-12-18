@@ -133,6 +133,12 @@ function isPublicRoute(rawPathname: string): boolean {
   if (pathname.startsWith('/scan/')) return true;
   // Shared audit reports are public by design (share links, report slugs).
   if (pathname.startsWith('/audits/')) return true;
+  // The other public share-link forms App.tsx routes to PublicReportPage. The
+  // '/reports' tier rule below caught /reports/public/<id> and sent logged-out
+  // visitors to sign-in (18 Dec live check).
+  if (pathname.startsWith('/reports/public/')) return true;
+  if (pathname.startsWith('/report/public/')) return true;
+  if (/^\/s\/[^/]+\/[^/]+/.test(pathname)) return true;
 
   // Everything else outside /app is a public page (blog, guide, help, contact,
   // white paper, trust, press, tier explainers...). The allow-list above went

@@ -46,8 +46,27 @@ interface RegistryPattern {
   label: string;
   category: 'schema' | 'content' | 'entity' | 'mandatory_seo';
   observedCount: number;
+  /** Hostnames of the audited sites this pattern was seen on (source-site attribution). */
+  sites: string[];
   impactScore: number;
   status: 'recurring' | 'emerging';
+}
+
+function siteOf(url?: string): string {
+  const raw = String(url || '').trim();
+  if (!raw) return 'unknown site';
+  try {
+    return new URL(/^https?:\/\//i.test(raw) ? raw : `https://${raw}`).hostname.replace(
+      /^www\./,
+      ''
+    );
+  } catch {
+    return raw;
+  }
+}
+
+function addSite(item: RegistryPattern, site: string) {
+  if (!item.sites.includes(site)) item.sites.push(site);
 }
 
 function normalizeCategory(raw?: string): RegistryPattern['category'] {
@@ -61,7 +80,9 @@ function normalizeCategory(raw?: string): RegistryPattern['category'] {
 
 /** Real ledger entry IDs are long (`ledger:<auditId>:<kind>:<ref>`); show the tail. */
 function shortLedgerId(id: string): string {
-  const parts = String(id || '').split(':').filter(Boolean);
+  const parts = String(id || '')
+    .split(':')
+    .filter(Boolean);
   const tail = parts.length > 2 ? parts.slice(2).join(':') : String(id || '');
   return tail.length > 28 ? `${tail.slice(0, 27)}…` : tail;
 }
@@ -83,7 +104,10 @@ const DIMENSION_COLORS: Record<CanonicalDimension, { color: string; bar: string 
 };
 
 const MAX_DIMENSION_WEIGHT = Math.max(...CANONICAL_DIMENSIONS.map((k) => CANONICAL_WEIGHTS[k]));
-const DIMENSION_WEIGHT_TOTAL = CANONICAL_DIMENSIONS.reduce((sum, k) => sum + CANONICAL_WEIGHTS[k], 0);
+const DIMENSION_WEIGHT_TOTAL = CANONICAL_DIMENSIONS.reduce(
+  (sum, k) => sum + CANONICAL_WEIGHTS[k],
+  0
+);
 
 const SCORING_DIMENSIONS = CANONICAL_DIMENSIONS.map((key) => ({
   key,
@@ -171,6 +195,7 @@ export default function EvidenceRegistryPage() {
     const map = new Map<string, RegistryPattern>();
 
     audits.forEach((audit) => {
+      const site = siteOf(audit.url);
       const recs = Array.isArray(audit.recommendations) ? audit.recommendations : [];
       recs.forEach((rec, idx) => {
         const label = (rec.title || rec.description || `Pattern ${idx + 1}`).trim();
@@ -188,6 +213,7 @@ export default function EvidenceRegistryPage() {
             label,
             category: normalizeCategory(rec.category || rec.implementation || rec.title),
             observedCount: 1,
+            sites: [site],
             impactScore: weight,
             status: 'emerging',
           });
@@ -196,6 +222,7 @@ export default function EvidenceRegistryPage() {
 
         prev.observedCount += 1;
         prev.impactScore += weight;
+        addSite(prev, site);
       });
 
       const seo = audit.seo_diagnostics;
@@ -211,6 +238,7 @@ export default function EvidenceRegistryPage() {
               label,
               category: 'mandatory_seo',
               observedCount: 1,
+              sites: [site],
               impactScore: 2,
               status: 'emerging',
             });
@@ -218,6 +246,7 @@ export default function EvidenceRegistryPage() {
           }
           prev.observedCount += 1;
           prev.impactScore += 2;
+          addSite(prev, site);
         });
       }
     });
@@ -230,11 +259,19 @@ export default function EvidenceRegistryPage() {
       .sort((a, b) => b.impactScore - a.impactScore);
   }, [audits]);
 
+  const registrySiteCount = useMemo(
+    () => new Set(audits.map((audit) => siteOf(audit.url))).size,
+    [audits]
+  );
+
   const filteredRegistry = useMemo(() => {
     return registry.filter((item) => {
       const matchesFilter = categoryFilter === 'all' || item.category === categoryFilter;
       const q = query.trim().toLowerCase();
-      const matchesQuery = !q || item.label.toLowerCase().includes(q);
+      const matchesQuery =
+        !q ||
+        item.label.toLowerCase().includes(q) ||
+        item.sites.some((site) => site.toLowerCase().includes(q));
       return matchesFilter && matchesQuery;
     });
   }, [registry, categoryFilter, query]);
@@ -639,8 +676,8 @@ export default function EvidenceRegistryPage() {
               <span className="font-semibold text-slate-200">G</span>rading
             </p>
             <p className="mb-6 text-sm text-slate-400">
-              Every ledger entry has an ID and points to the evidence it was built from. When you fix
-              an issue and audit again, the new run records the result next to the old one.
+              Every ledger entry has an ID and points to the evidence it was built from. When you
+              fix an issue and audit again, the new run records the result next to the old one.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
@@ -690,12 +727,20 @@ export default function EvidenceRegistryPage() {
               <div className="flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
                 <div>
                   <p className="text-xs font-semibold uppercase tracking-[0.14em] text-slate-500">
-                    Live Traceability
+                    Cross-site · Aggregated
                   </p>
-                  <h2 className="mt-0.5 text-base font-bold text-white">Pattern Registry</h2>
+                  <h2 className="mt-0.5 text-base font-bold text-white">
+                    Cross-site Pattern Registry
+                  </h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Recommendations and failed SEO checks across your last {audits.length} audits,
-                    grouped by title. Recurring means seen in 3 or more audits.
+                    Recommendations and failed SEO checks from your last {audits.length} audits
+                    across {registrySiteCount} {registrySiteCount === 1 ? 'site' : 'sites'}, grouped
+                    by title. Recurring means seen in 3 or more audits.
+                  </p>
+                  <p className="mt-1 text-xs text-slate-500">
+                    These are patterns across all the sites you audited, not verified findings for
+                    any one site. Each row lists the sites it came from. Open a site's audit report
+                    for its own findings.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -704,7 +749,7 @@ export default function EvidenceRegistryPage() {
                     <input
                       value={query}
                       onChange={(e) => setQuery(e.target.value)}
-                      placeholder="Search patterns"
+                      placeholder="Search patterns or sites"
                       className="w-full rounded-lg border border-slate-700 bg-slate-950 py-2 pl-9 pr-3 text-sm text-slate-100 placeholder-slate-500 focus:border-orange-400 focus:outline-none"
                     />
                   </div>
@@ -750,6 +795,13 @@ export default function EvidenceRegistryPage() {
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">{item.label}</p>
+                      <p
+                        className="truncate text-[11px] text-slate-500"
+                        title={item.sites.join(', ')}
+                      >
+                        Seen on {item.sites.slice(0, 2).join(', ')}
+                        {item.sites.length > 2 ? ` +${item.sites.length - 2} more` : ''}
+                      </p>
                     </div>
                     <span className="text-xs capitalize text-slate-400">
                       {item.category.replace('_', ' ')}

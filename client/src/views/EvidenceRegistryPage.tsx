@@ -19,7 +19,13 @@ import AppPageFrame from '../components/AppPageFrame.js';
 import Spinner from '../components/Spinner.js';
 import apiFetch from '../utils/api.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
-import type { EvidenceLedgerProjection } from '@aivis/shared-types';
+import {
+  CANONICAL_DIMENSIONS,
+  CANONICAL_WEIGHTS,
+  CANONICAL_DIMENSION_LABELS,
+  type CanonicalDimension,
+  type EvidenceLedgerProjection,
+} from '@aivis/shared-types';
 
 interface AuditRow {
   id?: string;
@@ -41,7 +47,7 @@ interface RegistryPattern {
   category: 'schema' | 'content' | 'entity' | 'mandatory_seo';
   observedCount: number;
   impactScore: number;
-  status: 'verified' | 'candidate';
+  status: 'recurring' | 'emerging';
 }
 
 function normalizeCategory(raw?: string): RegistryPattern['category'] {
@@ -53,110 +59,45 @@ function normalizeCategory(raw?: string): RegistryPattern['category'] {
   return 'content';
 }
 
-function bragId(index: number): string {
-  return `CL-${String(index + 1).padStart(4, '0')}`;
+/** Real ledger entry IDs are long (`ledger:<auditId>:<kind>:<ref>`); show the tail. */
+function shortLedgerId(id: string): string {
+  const parts = String(id || '').split(':').filter(Boolean);
+  const tail = parts.length > 2 ? parts.slice(2).join(':') : String(id || '');
+  return tail.length > 28 ? `${tail.slice(0, 27)}…` : tail;
 }
 
-const SEVEN_DIMENSIONS = [
-  {
-    label: 'Schema & Structured Data',
-    weight: 18,
-    color: 'text-orange-300',
-    bar: 'bg-orange-400',
-    width: 'w-[100%]',
-  },
-  {
-    label: 'Entity & Heading Signals',
-    weight: 14,
-    color: 'ui-accent-text',
-    bar: 'ui-accent-bg-bar',
-    width: 'w-[78%]',
-  },
-  {
-    label: 'Authority & E-E-A-T',
-    weight: 12,
-    color: 'text-sky-300',
-    bar: 'bg-sky-400',
-    width: 'w-[67%]',
-  },
-  {
-    label: 'Meta Tags & Open Graph',
-    weight: 10,
-    color: 'text-indigo-300',
-    bar: 'bg-indigo-400',
-    width: 'w-[56%]',
-  },
-  {
-    label: 'Content Depth',
-    weight: 10,
-    color: 'text-violet-300',
-    bar: 'bg-violet-400',
-    width: 'w-[56%]',
-  },
-  {
-    label: 'Crawlability & Bot Access',
-    weight: 8,
-    color: 'text-teal-300',
-    bar: 'bg-teal-400',
-    width: 'w-[44%]',
-  },
-  {
-    label: 'Renderability & Page Speed',
-    weight: 8,
-    color: 'text-emerald-300',
-    bar: 'bg-emerald-400',
-    width: 'w-[44%]',
-  },
-  {
-    label: 'Citation Signal Quality',
-    weight: 8,
-    color: 'text-amber-300',
-    bar: 'bg-amber-400',
-    width: 'w-[44%]',
-  },
-  {
-    label: 'Indexability & Link Graph',
-    weight: 6,
-    color: 'text-rose-300',
-    bar: 'bg-rose-400',
-    width: 'w-[33%]',
-  },
-  {
-    label: 'Indexability & Link Graph',
-    weight: 6,
-    color: 'text-rose-300',
-    bar: 'bg-rose-400',
-    width: 'w-[33%]',
-  },
-  {
-    label: 'Security & Trust Signals',
-    weight: 6,
-    color: 'text-pink-300',
-    bar: 'bg-pink-400',
-    width: 'w-[33%]',
-  },
-  {
-    label: 'Authority & E-E-A-T',
-    weight: 12,
-    color: 'text-sky-300',
-    bar: 'bg-sky-400',
-    width: 'w-[67%]',
-  },
-  {
-    label: 'Schema & Structured Data',
-    weight: 18,
-    color: 'text-orange-300',
-    bar: 'bg-orange-400',
-    width: 'w-[100%]',
-  },
-];
+// Display colors per canonical dimension. Labels and weights come from the
+// canonical AVS-v3 registry in @aivis/shared-types (the same table the scorer
+// uses), so this page cannot drift from the scoring model.
+const DIMENSION_COLORS: Record<CanonicalDimension, { color: string; bar: string }> = {
+  schema_structured_data: { color: 'text-orange-300', bar: 'bg-orange-400' },
+  entity_heading_signals: { color: 'ui-accent-text', bar: 'ui-accent-bg-bar' },
+  authority_eeat: { color: 'text-sky-300', bar: 'bg-sky-400' },
+  meta_tags_open_graph: { color: 'text-indigo-300', bar: 'bg-indigo-400' },
+  content_depth: { color: 'text-violet-300', bar: 'bg-violet-400' },
+  crawlability_bot_access: { color: 'text-teal-300', bar: 'bg-teal-400' },
+  renderability_page_speed: { color: 'text-emerald-300', bar: 'bg-emerald-400' },
+  citation_signal_quality: { color: 'text-amber-300', bar: 'bg-amber-400' },
+  indexability_link_graph: { color: 'text-rose-300', bar: 'bg-rose-400' },
+  security_trust_signals: { color: 'text-pink-300', bar: 'bg-pink-400' },
+};
+
+const MAX_DIMENSION_WEIGHT = Math.max(...CANONICAL_DIMENSIONS.map((k) => CANONICAL_WEIGHTS[k]));
+const DIMENSION_WEIGHT_TOTAL = CANONICAL_DIMENSIONS.reduce((sum, k) => sum + CANONICAL_WEIGHTS[k], 0);
+
+const SCORING_DIMENSIONS = CANONICAL_DIMENSIONS.map((key) => ({
+  key,
+  label: CANONICAL_DIMENSION_LABELS[key],
+  weight: CANONICAL_WEIGHTS[key],
+  widthPct: Math.round((CANONICAL_WEIGHTS[key] / MAX_DIMENSION_WEIGHT) * 100),
+  ...DIMENSION_COLORS[key],
+}));
 
 const COMPARISON_ROWS = [
-  'Evidence-based scoring',
+  'Evidence-based findings',
   'Page-specific proof',
   'AI citation focus',
   'Traceable audit trail',
-  'Real-time validation',
 ];
 
 function StatusBadge({ status }: { status: 'pass' | 'partial' | 'fail' }) {
@@ -181,6 +122,7 @@ export default function EvidenceRegistryPage() {
   const [loading, setLoading] = useState(true);
   const [audits, setAudits] = useState<AuditRow[]>([]);
   const [latestProjection, setLatestProjection] = useState<EvidenceLedgerProjection | null>(null);
+  const [projectionLocked, setProjectionLocked] = useState(false);
   const [query, setQuery] = useState('');
   const [categoryFilter, setCategoryFilter] = useState<'all' | RegistryPattern['category']>('all');
   const [expandedEntries, setExpandedEntries] = useState<Set<string>>(new Set());
@@ -206,7 +148,9 @@ export default function EvidenceRegistryPage() {
           const projectionResponse = await apiFetch(
             `/api/cite-ledger/audit/${encodeURIComponent(latestAuditId)}/projection`
           );
-          if (projectionResponse.ok) {
+          if (projectionResponse.status === 403) {
+            if (!cancelled) setProjectionLocked(true);
+          } else if (projectionResponse.ok) {
             const projectionPayload = (await projectionResponse.json().catch(() => null)) as {
               projection?: EvidenceLedgerProjection;
             } | null;
@@ -245,7 +189,7 @@ export default function EvidenceRegistryPage() {
             category: normalizeCategory(rec.category || rec.implementation || rec.title),
             observedCount: 1,
             impactScore: weight,
-            status: 'candidate',
+            status: 'emerging',
           });
           return;
         }
@@ -268,7 +212,7 @@ export default function EvidenceRegistryPage() {
               category: 'mandatory_seo',
               observedCount: 1,
               impactScore: 2,
-              status: 'candidate',
+              status: 'emerging',
             });
             return;
           }
@@ -281,7 +225,7 @@ export default function EvidenceRegistryPage() {
     return [...map.values()]
       .map((item) => ({
         ...item,
-        status: item.observedCount >= 3 ? ('verified' as const) : ('candidate' as const),
+        status: item.observedCount >= 3 ? ('recurring' as const) : ('emerging' as const),
       }))
       .sort((a, b) => b.impactScore - a.impactScore);
   }, [audits]);
@@ -311,24 +255,6 @@ export default function EvidenceRegistryPage() {
       setRegistryPage(totalRegistryPages);
     }
   }, [registryPage, totalRegistryPages]);
-
-  const seoHealth = useMemo(() => {
-    let pass = 0;
-    let warn = 0;
-    let fail = 0;
-
-    audits.forEach((audit) => {
-      const seo = audit.seo_diagnostics;
-      if (!seo) return;
-      Object.values(seo).forEach((check) => {
-        if (check?.status === 'pass') pass += 1;
-        else if (check?.status === 'warn') warn += 1;
-        else if (check?.status === 'fail') fail += 1;
-      });
-    });
-
-    return { pass, warn, fail };
-  }, [audits]);
 
   function toggleEntry(id: string) {
     setExpandedEntries((prev) => {
@@ -360,7 +286,7 @@ export default function EvidenceRegistryPage() {
                 System of Record
               </span>
               <span className="font-mono text-[10px] uppercase tracking-widest text-slate-500">
-                v2.0 · Immutable
+                Hash-chained
               </span>
             </div>
             <h1 className="text-3xl font-bold tracking-tight text-white sm:text-4xl">
@@ -385,7 +311,7 @@ export default function EvidenceRegistryPage() {
                 }}
                 className="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-5 py-2.5 text-sm font-semibold text-slate-200 hover:border-slate-500 transition-colors"
               >
-                See Example Ledger
+                See Latest Ledger
               </button>
             </div>
           </section>
@@ -408,7 +334,7 @@ export default function EvidenceRegistryPage() {
                   text: 'Assigns evidence IDs to every finding',
                 },
                 { icon: <FileText className="h-4 w-4" />, text: 'Tracks changes over time' },
-                { icon: <Lock className="h-4 w-4" />, text: 'Prevents inflated or fake scores' },
+                { icon: <Lock className="h-4 w-4" />, text: 'Hash-chains entries so edits show' },
               ].map((item, i) => (
                 <div
                   key={i}
@@ -441,7 +367,7 @@ export default function EvidenceRegistryPage() {
               <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Ledger Entries</p>
                 <p className="mt-2 text-3xl font-semibold text-white">
-                  {latestProjection?.totals.entryCount ?? registry.length}
+                  {latestProjection ? latestProjection.totals.entryCount : '—'}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   Strict claims in the latest stored projection
@@ -452,7 +378,9 @@ export default function EvidenceRegistryPage() {
                 <p
                   className={`mt-2 text-3xl font-semibold ${(latestProjection?.totals.netImpact ?? 0) >= 0 ? 'ui-accent-text' : 'text-rose-300'}`}
                 >
-                  {latestProjection?.totals.netImpact ?? 0}
+                  {latestProjection
+                    ? `${latestProjection.totals.netImpact > 0 ? '+' : ''}${latestProjection.totals.netImpact}`
+                    : '—'}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   Aggregate score delta from the latest ledger projection
@@ -461,8 +389,7 @@ export default function EvidenceRegistryPage() {
               <div className="rounded-2xl border border-slate-700 bg-slate-900 p-4">
                 <p className="text-xs uppercase tracking-[0.14em] text-slate-400">Evidence Count</p>
                 <p className="mt-2 text-3xl font-semibold ui-accent-text">
-                  {latestProjection?.totals.evidenceCount ??
-                    seoHealth.fail + seoHealth.warn + seoHealth.pass}
+                  {latestProjection ? latestProjection.totals.evidenceCount : '—'}
                 </p>
                 <p className="mt-1 text-xs text-slate-500">
                   Underlying evidence refs in the latest projection
@@ -492,7 +419,7 @@ export default function EvidenceRegistryPage() {
                 </div>
 
                 <div className="divide-y divide-slate-800">
-                  {latestProjection.entries.slice(0, 12).map((entry, idx) => {
+                  {latestProjection.entries.slice(0, 12).map((entry) => {
                     const id = entry.id;
                     const expanded = expandedEntries.has(id);
                     return (
@@ -501,8 +428,11 @@ export default function EvidenceRegistryPage() {
                           onClick={() => toggleEntry(id)}
                           className="flex w-full items-start gap-4 px-5 py-4 text-left hover:bg-slate-800/40 transition-colors"
                         >
-                          <span className="mt-0.5 shrink-0 font-mono text-[11px] text-orange-400/80">
-                            {bragId(idx)}
+                          <span
+                            className="mt-0.5 max-w-[11rem] shrink-0 truncate font-mono text-[11px] text-orange-400/80"
+                            title={entry.id}
+                          >
+                            {shortLedgerId(entry.id)}
                           </span>
                           <div className="min-w-0 flex-1">
                             <div className="flex flex-wrap items-center gap-2">
@@ -572,13 +502,37 @@ export default function EvidenceRegistryPage() {
                     );
                   })}
                 </div>
+                {latestProjection.entries.length > 12 && (
+                  <p className="border-t border-slate-800 px-5 py-3 text-xs text-slate-500">
+                    Showing 12 of {latestProjection.entries.length} entries from this audit.
+                  </p>
+                )}
+              </div>
+            ) : projectionLocked ? (
+              <div className="rounded-2xl border border-slate-700 bg-slate-900 px-6 py-12 text-center">
+                <Lock className="mx-auto mb-3 h-8 w-8 text-slate-600" />
+                <p className="text-sm font-medium text-slate-300">
+                  The ledger view is included from the Alignment plan
+                </p>
+                <p className="mt-1 text-xs text-slate-500">
+                  Your audits are still recorded. Upgrade to see each ledger entry and its evidence.
+                </p>
+                <a
+                  href="/pricing"
+                  className="mt-4 inline-flex items-center gap-2 rounded-lg bg-orange-500 px-4 py-2 text-sm font-semibold text-white hover:bg-orange-400 transition-colors"
+                >
+                  See plans
+                  <ArrowRight className="h-4 w-4" />
+                </a>
               </div>
             ) : (
               <div className="rounded-2xl border border-slate-700 bg-slate-900 px-6 py-12 text-center">
                 <Database className="mx-auto mb-3 h-8 w-8 text-slate-600" />
-                <p className="text-sm font-medium text-slate-300">No ledger projection yet</p>
+                <p className="text-sm font-medium text-slate-300">No ledger entries yet</p>
                 <p className="mt-1 text-xs text-slate-500">
-                  Run your first audit to populate the cite ledger.
+                  {audits.length > 0
+                    ? 'Your latest audit has no ledger entries stored. Run a new audit to record them.'
+                    : 'Run your first audit to populate the cite ledger.'}
                 </p>
                 <a
                   href="/app/scan"
@@ -624,7 +578,7 @@ export default function EvidenceRegistryPage() {
                   {[
                     'Evidence-based only, real page data',
                     'Page-specific analysis per URL',
-                    'Every score is auditable via BRAG ID',
+                    'Every finding links to its ledger entry',
                     'No hidden logic, trace any finding',
                   ].map((item) => (
                     <li key={item} className="flex items-start gap-2">
@@ -643,16 +597,22 @@ export default function EvidenceRegistryPage() {
               Scoring Model
             </p>
             <h2 className="mb-1 text-xl font-bold text-white">The Ten Scoring Families</h2>
-            <p className="mb-6 text-sm text-slate-400">Weighted, engineered, and non-negotiable.</p>
+            <p className="mb-6 text-sm text-slate-400">
+              The same {SCORING_DIMENSIONS.length} weighted families the audit scorer uses. Weights
+              total {DIMENSION_WEIGHT_TOTAL}%.
+            </p>
             <div className="space-y-3">
-              {SEVEN_DIMENSIONS.map((dim) => (
-                <div key={dim.label}>
+              {SCORING_DIMENSIONS.map((dim) => (
+                <div key={dim.key}>
                   <div className="mb-1.5 flex items-center justify-between">
                     <span className={`text-sm font-medium ${dim.color}`}>{dim.label}</span>
                     <span className="font-mono text-xs text-slate-400">{dim.weight}%</span>
                   </div>
                   <div className="h-1.5 w-full overflow-hidden rounded-full bg-slate-800">
-                    <div className={`h-full rounded-full ${dim.bar} ${dim.width}`} />
+                    <div
+                      className={`h-full rounded-full ${dim.bar}`}
+                      style={{ width: `${dim.widthPct}%` }}
+                    />
                   </div>
                 </div>
               ))}
@@ -660,8 +620,8 @@ export default function EvidenceRegistryPage() {
             <div className="mt-5 flex items-start gap-2 rounded-lg border ui-accent-border-soft ui-accent-bg-subtle px-4 py-3">
               <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 ui-accent-text-strong" />
               <p className="text-xs ui-accent-text-soft">
-                Hard caps apply if critical signals are missing. A perfect content score cannot
-                compensate for missing schema or broken crawl signals.
+                Score caps apply when a hard-blocker check fails, such as missing JSON-LD or blocked
+                AI crawlers. A strong content score cannot lift a page past that cap.
               </p>
             </div>
           </section>
@@ -679,18 +639,18 @@ export default function EvidenceRegistryPage() {
               <span className="font-semibold text-slate-200">G</span>rading
             </p>
             <p className="mb-6 text-sm text-slate-400">
-              Every issue has a BRAG ID. Every BRAG ID maps to real evidence. Every fix updates the
-              ID state in the ledger.
+              Every ledger entry has an ID and points to the evidence it was built from. When you fix
+              an issue and audit again, the new run records the result next to the old one.
             </p>
 
             <div className="grid gap-4 sm:grid-cols-2">
               <div className="rounded-xl border border-rose-500/30 bg-rose-500/5 p-4">
                 <p className="mb-2 font-mono text-[10px] uppercase tracking-widest text-rose-400">
-                  Before Fix
+                  Example: before fix
                 </p>
                 <div className="flex items-center gap-3">
                   <span className="rounded border border-slate-600 bg-slate-800 px-3 py-1.5 font-mono text-sm text-orange-300">
-                    CL-0421
+                    author-schema
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-600" />
                   <span className="rounded border border-rose-500/40 bg-rose-500/10 px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest text-rose-300">
@@ -698,17 +658,16 @@ export default function EvidenceRegistryPage() {
                   </span>
                 </div>
                 <p className="mt-3 text-xs text-slate-400">
-                  Author schema missing. No{' '}
-                  <code className="font-mono text-slate-300">&lt;author&gt;</code> detected.
+                  No author found in the page's JSON-LD.
                 </p>
               </div>
               <div className="rounded-xl border ui-accent-border-strong ui-accent-bg-subtle p-4">
                 <p className="mb-2 font-mono text-[10px] uppercase tracking-widest ui-accent-text-strong">
-                  After Fix
+                  Example: after re-audit
                 </p>
                 <div className="flex items-center gap-3">
                   <span className="rounded border border-slate-600 bg-slate-800 px-3 py-1.5 font-mono text-sm text-orange-300">
-                    CL-0421
+                    author-schema
                   </span>
                   <ArrowRight className="h-4 w-4 text-slate-600" />
                   <span className="rounded border ui-accent-border-strong ui-accent-bg-soft px-3 py-1.5 font-mono text-xs font-semibold uppercase tracking-widest ui-accent-text">
@@ -716,12 +675,12 @@ export default function EvidenceRegistryPage() {
                   </span>
                 </div>
                 <p className="mt-3 text-xs text-slate-400">
-                  Author schema added. Audit trail updated in real-time.
+                  Author added to JSON-LD. The next audit records the pass.
                 </p>
               </div>
             </div>
             <p className="mt-4 text-center text-xs text-slate-500">
-              That's your moat. Traceable. Immutable. Unfakeable.
+              Illustrative example. Your own entries appear in the ledger above.
             </p>
           </section>
 
@@ -735,7 +694,8 @@ export default function EvidenceRegistryPage() {
                   </p>
                   <h2 className="mt-0.5 text-base font-bold text-white">Pattern Registry</h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Click any score → see evidence → see page location → see fix instructions
+                    Recommendations and failed SEO checks across your last {audits.length} audits,
+                    grouped by title. Recurring means seen in 3 or more audits.
                   </p>
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
@@ -770,7 +730,9 @@ export default function EvidenceRegistryPage() {
             <div className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 border-b border-slate-700/60 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               <span>Pattern</span>
               <span>Category</span>
-              <span>Impact</span>
+              <span title="Sum over audits of (100 − score) ÷ 10, so issues on lower-scoring audits rank higher. Failed SEO checks add 2 each.">
+                Priority
+              </span>
               <span>Observed</span>
               <span>Status</span>
             </div>
@@ -795,9 +757,9 @@ export default function EvidenceRegistryPage() {
                     <span className="font-mono text-xs text-slate-400">{item.impactScore}</span>
                     <span className="font-mono text-xs text-slate-400">{item.observedCount}×</span>
                     <span
-                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'verified' ? 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft' : 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft'}`}
+                      className={`inline-flex w-max items-center gap-1 rounded-full border px-2 py-0.5 text-[11px] font-medium ${item.status === 'recurring' ? 'ui-accent-border-strong ui-accent-bg-soft ui-accent-text-soft' : 'border-slate-600 bg-slate-800 text-slate-300'}`}
                     >
-                      {item.status === 'verified' ? (
+                      {item.status === 'recurring' ? (
                         <ShieldCheck className="h-3.5 w-3.5" />
                       ) : (
                         <AlertTriangle className="h-3.5 w-3.5" />
@@ -851,18 +813,18 @@ export default function EvidenceRegistryPage() {
               {[
                 {
                   icon: <Zap className="h-5 w-5 text-rose-400" />,
-                  heading: "AI doesn't rank",
-                  body: "AI answer engines don't use PageRank. They use trust signals, and missing signals mean you simply don't exist in the answer.",
+                  heading: 'Ranking is not enough',
+                  body: 'Answer engines pick sources they can read, extract and trust. A page can rank and still be left out of the answer when those signals are missing.',
                 },
                 {
                   icon: <AlertTriangle className="h-5 w-5 ui-accent-text-strong" />,
                   heading: 'Weak evidence = displacement',
-                  body: "If your evidence signals are weaker than a competitor's, AI models cite them instead. No ranking involved, pure trust weighting.",
+                  body: "If your evidence signals are weaker than a competitor's, answer engines are more likely to cite them instead.",
                 },
                 {
                   icon: <ShieldCheck className="h-5 w-5 ui-accent-text-strong" />,
                   heading: 'CITE LEDGER = trust layer',
-                  body: 'Every finding in your ledger maps directly to a trust signal AI models evaluate. Fix the evidence, increase citation probability.',
+                  body: 'Every finding in your ledger maps to a signal the audit checks. Fix the evidence, then audit again to confirm the change.',
                 },
               ].map((card) => (
                 <div
@@ -933,8 +895,8 @@ export default function EvidenceRegistryPage() {
               </span>
             </h2>
             <p className="mx-auto mb-6 max-w-md text-sm text-slate-400">
-              CITE LEDGER is not a score generator. It's a system of record, like Stripe logs or a
-              blockchain explorer, but for AI citation trust.
+              CITE LEDGER is a system of record for your audits: what was checked, what evidence was
+              found, and what changed between runs.
             </p>
             <a
               href="/app/scan"

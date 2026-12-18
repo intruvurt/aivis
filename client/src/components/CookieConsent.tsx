@@ -98,16 +98,6 @@ export function hasConsent(): boolean {
   return safeGet(KEY) === 'accepted' || readConsentCookie() === 'accepted';
 }
 
-/**
- * Whether the visitor has made any consent choice (accepted or rejected).
- * Use this to decide whether to show the banner; use hasConsent() to decide
- * whether analytics may run.
- */
-export function hasConsentDecision(): boolean {
-  const value = safeGet(KEY) || readConsentCookie();
-  return value === 'accepted' || value === 'dismissed' || value === 'rejected';
-}
-
 /** Revoke cookie consent */
 export function revokeConsent(): void {
   try {

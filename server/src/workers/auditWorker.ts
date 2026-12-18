@@ -1,4 +1,5 @@
 import { computeGoogleSchemaComplianceFromResult } from '../services/schemaComplianceService.js';
+import { structuredDataCount } from './structuredDataCount.js';
 import { createHash } from 'crypto';
 import { scrapeWebsite, prewarmBrowser } from '../services/scraper.js';
 import { runContentForensics } from '../services/contentForensics.js';
@@ -927,9 +928,7 @@ function buildRetrievalStateModel(input: {
   const robotsPresent = !!input.scraped?.data?.robots?.present;
   const llmsPresent = !!input.scraped?.data?.llmsTxt?.present;
   const sitemapPresent = !!input.scraped?.data?.sitemap?.present;
-  const schemaCount = Array.isArray(input.scraped?.data?.structuredData?.items)
-    ? input.scraped.data.structuredData.items.length
-    : 0;
+  const schemaCount = structuredDataCount(input.scraped?.data?.structuredData);
 
   const discovery = clamp01((Number(robotsPresent) + Number(sitemapPresent) + Number(llmsPresent)) / 3);
   const extraction = clamp01(presentEvidence / totalEvidence);
@@ -1047,10 +1046,10 @@ function buildArtifactReceiptEvents(input: {
     },
     {
       artifact: 'structured_data',
-      value: `schemas ${Array.isArray(sd?.items) ? sd.items.length : 0}`,
+      value: `schemas ${structuredDataCount(sd)}`,
       source,
-      confidence: Array.isArray(sd?.items) && sd.items.length > 0 ? 0.97 : 0.2,
-      assessment: Array.isArray(sd?.items) && sd.items.length > 0 ? 'entity structure detected' : 'entity structure weak',
+      confidence: structuredDataCount(sd) > 0 ? 0.97 : 0.2,
+      assessment: structuredDataCount(sd) > 0 ? 'entity structure detected' : 'entity structure weak',
     },
     {
       artifact: 'evidence_ledger',
@@ -1235,7 +1234,7 @@ function buildAuditArtifactSnapshot(input: {
       `Sitemap URLs: ${Number(input.discoverySelection?.sitemapCandidateCount || sitemap.urlCount || 0)}`,
       `Sitemap docs visited: ${Number(input.discoverySelection?.sitemapDocumentsVisited || 0)} (indexes: ${Number(input.discoverySelection?.sitemapIndexDocumentsVisited || 0)})`,
       `LLMs: ${llmsTxt.present ? 'present' : 'missing'}`,
-      `Structured data items: ${Array.isArray(structuredData?.items) ? structuredData.items.length : 0}`,
+      `Structured data items: ${structuredDataCount(structuredData)}`,
       entityDiscovery
         ? `Entity discovery: ${entityDiscovery.profile.detectedEntity} (${entityDiscovery.profile.entityConfidence}%)`
         : 'Entity discovery: pending',

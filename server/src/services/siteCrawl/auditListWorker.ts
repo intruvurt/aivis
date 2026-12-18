@@ -1,4 +1,10 @@
 import {
+  auditChargeFor,
+  currentChargeMonth,
+  refundFailedAuditCharge,
+  type AuditCharge,
+} from "../auditChargeRefund.js";
+import {
   finishAuditList,
   getAuditListById,
   getAuditScore,
@@ -37,7 +43,15 @@ export interface AuditListDeps {
     url: string;
     list: AuditListRow;
     itemId: string;
+    charge: AuditCharge | undefined;
   }): Promise<string>;
+  /** Gives back a failed audit's charge; once per audit id. */
+  refund?(args: {
+    auditId: string;
+    userId: string;
+    charge: AuditCharge;
+    reason: string;
+  }): Promise<boolean>;
   getJob(jobId: string): Promise<{ state: string; error?: string } | null>;
   getScore?(auditId: string): Promise<number | null>;
   sleep?(ms: number): Promise<void>;
@@ -46,6 +60,19 @@ export interface AuditListDeps {
 }
 
 const active = new Set<string>();
+
+function chargeOf(item: {
+  charged_at: string | null;
+  charged_via: string | null;
+}): AuditCharge | undefined {
+  if (!item.charged_at) return undefined;
+  if (item.charged_via !== "monthly" && item.charged_via !== "pack_credit")
+    return undefined;
+  return {
+    via: item.charged_via,
+    month: currentChargeMonth(new Date(item.charged_at)),
+  };
+}
 
 export function isAuditListActive(listId: string): boolean {
   return active.has(listId);
@@ -68,6 +95,7 @@ export async function runAuditList(
   const now = deps.now ?? (() => Date.now());
   const getScore = deps.getScore ?? getAuditScore;
   const pollMs = deps.pollMs ?? POLL_MS;
+  const refund = deps.refund ?? refundFailedAuditCharge;
 
   try {
     for (;;) {
@@ -92,6 +120,7 @@ export async function runAuditList(
           continue;
         }
 
+        let charge = chargeOf(item);
         if (!item.charged_at) {
           try {
             const charged = await deps.charge({
@@ -99,8 +128,9 @@ export async function runAuditList(
               traceId: `auditlist:${item.id}`,
               tier: list.tier,
             });
+            charge = auditChargeFor(charged.viaPackCredits);
             await updateAuditListItem(item.id, {
-              charged_via: charged.viaPackCredits ? "pack_credit" : "monthly",
+              charged_via: charge.via,
               charged_at: new Date().toISOString(),
             });
           } catch (err: any) {
@@ -115,6 +145,7 @@ export async function runAuditList(
           url: checked.url,
           list,
           itemId: item.id,
+          charge,
         });
         await updateAuditListItem(item.id, {
           status: "auditing",
@@ -135,11 +166,28 @@ export async function runAuditList(
           finished_at: new Date().toISOString(),
         });
       } else if (!job || job.state === "failed" || job.state === "dead") {
+        const reason = job?.error
+          ? String(job.error).slice(0, 240)
+          : "The audit didn't finish.";
+        const charge = chargeOf(item);
+        // The queue refunds a failed job too; the refund runs once per audit
+        // id, so this also covers a job record that expired before it was seen.
+        let returned = false;
+        if (charge && item.audit_id) {
+          returned = await refund({
+            auditId: item.audit_id,
+            userId: list.user_id,
+            charge,
+            reason,
+          })
+            .then(() => true)
+            .catch(() => false);
+        }
         await updateAuditListItem(item.id, {
           status: "failed",
-          error: job?.error
-            ? String(job.error).slice(0, 300)
-            : "The audit didn't finish.",
+          error: returned
+            ? `${reason.replace(/\.?\s*$/, ".")} The audit it used has been returned.`
+            : reason,
           finished_at: new Date().toISOString(),
         });
       } else if (now() - startedMs > ITEM_TIMEOUT_MS) {

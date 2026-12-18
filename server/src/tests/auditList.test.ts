@@ -98,6 +98,8 @@ function deps(over: Partial<AuditListDeps> = {}) {
       return { state };
     }),
     sleep: async () => undefined,
+    refund: vi.fn(async () => true),
+    refund: vi.fn(async () => true),
     ...over,
   } as any;
   return d;
@@ -207,9 +209,40 @@ describe("URL-list audit run", () => {
     await runAuditList("L1", d);
     expect(db.items[0]).toMatchObject({
       status: "failed",
-      error: "Site timed out",
+      error: "Site timed out. The audit it used has been returned.",
     });
     expect(db.items[1].status).toBe("completed");
+  });
+
+  it("gives back the audit a failed page used, and says so", async () => {
+    seed(["https://a.com/"]);
+    const d = deps({
+      charge: vi.fn(async () => ({ viaPackCredits: true })),
+      enqueue: vi.fn(async ({ itemId, charge }: any) => {
+        expect(charge).toMatchObject({ via: "pack_credit" });
+        return `job-${itemId}`;
+      }),
+      getJob: vi.fn(async () => ({ state: "dead", error: "Site timed out" })),
+    });
+    await runAuditList("L1", d);
+    expect(d.refund).toHaveBeenCalledTimes(1);
+    expect(d.refund).toHaveBeenCalledWith(
+      expect.objectContaining({
+        auditId: "job-i1",
+        userId: "u1",
+        charge: expect.objectContaining({ via: "pack_credit" }),
+      }),
+    );
+    expect(db.items[0].error).toBe(
+      "Site timed out. The audit it used has been returned.",
+    );
+  });
+
+  it("does not refund a page that was never charged", async () => {
+    seed(["https://bad.local/"]);
+    const d = deps();
+    await runAuditList("L1", d);
+    expect(d.refund).not.toHaveBeenCalled();
   });
 
   it("cancelling marks unstarted pages as not run", async () => {

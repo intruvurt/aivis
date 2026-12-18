@@ -185,6 +185,7 @@ import {
   getAvailablePackCredits,
 } from "./services/scanPackCredits.js";
 import { chargeAuditPackCredit, PACK_CREDIT_GONE_RESPONSE } from "./services/auditPackCharge.js";
+import { auditChargeFor } from "./services/auditChargeRefund.js";
 import { createUserNotification } from "./services/notificationService.js";
 import {
   buildAuditReportHtml,
@@ -16900,6 +16901,13 @@ app.post(
           idempotencyKey: `${ownerUserId}:${targetUrl}`,
           quotaSource: "internal-system",
           quotaVerifiedAt: new Date().toISOString(),
+          // What this audit used, so a final failure refunds it. A ledger
+          // reservation (USAGE_LEDGER_RESERVATION) is settled by its own flow.
+          charge: req.usingPackCredits
+            ? auditChargeFor(true)
+            : !req.usageSkipIncrement && !(req as any).usageReservationId
+              ? auditChargeFor(false)
+              : undefined,
         });
 
         const streamUrl = `/api/analyze/timeline/${queuedSession.id}/stream`;

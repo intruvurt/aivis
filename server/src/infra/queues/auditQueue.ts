@@ -1,4 +1,5 @@
 import { randomBytes, randomUUID } from 'crypto';
+import { refundFailedAuditCharge, type AuditCharge } from '../../services/auditChargeRefund.js';
 import { getRedis } from '../redis.js';
 import { getPool } from '../../services/postgresql.js';
 import {
@@ -61,6 +62,8 @@ export type AuditQueueJobData = {
   idempotencyKey?: string;
   quotaVerifiedAt?: string;
   quotaSource?: 'atomic-check' | 'internal-system';
+  /** How this audit was paid for; a final failure refunds it. */
+  charge?: AuditCharge;
 };
 
 export type AuditArtifactSnapshot = {
@@ -546,7 +549,7 @@ export async function failAuditJob(
     void releaseDedupSlot(
       job.payload.idempotencyKey || `${job.payload.userId}:${job.payload.url}`,
       id,
-    );
+    );    refundOnFinalFailure(job);
   }
 
   if (job.state === 'dead') {
@@ -567,6 +570,24 @@ export async function failAuditJob(
       }),
     );
   }
+}
+
+/** Owner rule (18 Dec): a failed audit gives back the audit or pack credit it used. Once per job. */
+function refundOnFinalFailure(job: StoredJob): void {
+  const charge = job.payload?.charge;
+  if (!charge) return;
+  void refundFailedAuditCharge({
+    auditId: job.id,
+    userId: job.payload.userId,
+    charge,
+    reason: String(job.error || '').slice(0, 300),
+  })
+    .then((refunded) => {
+      if (refunded) console.log(`[AuditRefund] job=${job.id} via=${charge.via}`);
+    })
+    .catch((err: unknown) => {
+      console.error(`[AuditRefund] job=${job.id} refund failed: ${(err as Error)?.message || err}`);
+    });
 }
 
 export async function recoverStuckAuditJobs(maxLockAgeMs = Math.max(30_000, Number(process.env.AUDIT_QUEUE_STUCK_LOCK_MS || 3.5 * 60 * 1000))): Promise<number> {
@@ -607,6 +628,7 @@ export async function recoverStuckAuditJobs(maxLockAgeMs = Math.max(30_000, Numb
         job.stage = 'dead';
         await persistJob(job);
         console.error(`[JobDead] queue=audit job=${job.id} recovered-stale exhausted attempts=${nextAttempt}/${maxAttempts}`);
+        refundOnFinalFailure(job);
         recovered += 1;
         continue;
       }

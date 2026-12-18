@@ -3223,6 +3223,13 @@ function buildCitationMetricsEnrichment(doc) {
         id: 'metrics-faq',
         paragraphs: doc.faq.map((f) => `${f.question} ${f.answer}`),
       },
+      {
+        heading: 'Source code',
+        id: 'source-code',
+        paragraphs: [
+          'The citation quality schema and Python scorer are open source in the aivis repository: https://github.com/intruvurt/aivis/tree/main/tools/citation-quality',
+        ],
+      },
     ],
     buildExtraHead(canonicalUrl) {
       const setId = `${canonicalUrl}#terms`;

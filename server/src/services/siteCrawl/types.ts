@@ -21,14 +21,7 @@ export type PageJobStatus =
 import type { CanonicalTier } from '@aivis/shared-types';
 export type { CanonicalTier };
 
-export const CRAWL_TIER_LIMITS: Record<CanonicalTier, number> = {
-  observer: 0,
-  starter: 50,
-  alignment: 250,
-  signal: 1000,
-  scorefix: 500,
-  agency: 2000,
-};
+export type CrawlDiscoveryMethod = "sitemap" | "navigation" | "hybrid";
 
 export const CRAWL_CONCURRENCY: Record<CanonicalTier, number> = {
   observer: 0,
@@ -79,6 +72,8 @@ export interface SiteCrawlJob {
   error: string | null;
   options: CrawlJobOptions;
   checkpoint_cursor: number;
+  site_id?: string | null;
+  discovery_method?: CrawlDiscoveryMethod | null;
 }
 
 export interface CrawlJobOptions {
@@ -89,6 +84,8 @@ export interface CrawlJobOptions {
   excludePatterns: string[];
   deduplicateQueryStrings: boolean;
   overwriteExisting: boolean;
+  /** sitemap = sitemap URLs only, navigation = internal links only, hybrid = both. */
+  discoveryMethod?: CrawlDiscoveryMethod;
 }
 
 export interface PageCrawlJob {
@@ -120,6 +117,9 @@ export interface CrawlProgress {
   avg_score: number | null;
   lowest_scoring: Array<{ url: string; score: number }>;
   top_issues: Array<{ rule: string; count: number }>;
+  /** Job state, so a client can stop polling on failure or cancel. */
+  status?: CrawlJobStatus;
+  error?: string | null;
 }
 
 export interface DiscoveredUrl {

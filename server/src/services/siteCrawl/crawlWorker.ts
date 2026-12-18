@@ -1,6 +1,7 @@
 import { randomUUID } from "crypto";
 import {
   claimNextPageBatch,
+  countWaitingPages,
   getCrawlJob,
   incrementJobCounters,
   markPageComplete,
@@ -18,7 +19,14 @@ export type AuditRunner = (
   workspaceId: string | null,
   tier: string,
   batchId: string,
-) => Promise<{ auditId: string | null; score: number | null }>;
+) => Promise<CrawlPageOutcome>;
+
+export interface CrawlPageOutcome {
+  auditId: string | null;
+  score: number | null;
+  topFailingRules?: unknown[];
+  scrapeMethod?: string | null;
+}
 
 interface WorkerState {
   jobId: string;
@@ -42,7 +50,8 @@ export async function startCrawlWorker(job: SiteCrawlJob, auditRunner: AuditRunn
   };
   activeWorkers.set(job.id, state);
 
-  await updateCrawlJobStatus(job.id, "running", { started_at: new Date().toISOString() });
+  await updateCrawlJobStatus(job.id, "running", job.started_at ? {} : { started_at: new Date().toISOString() });
+  console.log(`[SiteCrawlWorker:${state.workerId}] started job=${job.id} root=${job.root_url} concurrency=${job.concurrency}`);
 
   state.stalledTimer = setInterval(async () => {
     const recovered = await requeueStalledPages(job.id, 120_000);
@@ -91,7 +100,9 @@ async function runDispatchLoop(
 
     const pages = await claimNextPageBatch(job.id, slotsAvailable, state.workerId);
     if (pages.length === 0) {
-      if (state.inflight === 0) break;
+      // Retries and rate-limited pages wait in 'pending' with a future
+      // queued_at. Only finish once nothing is waiting or in flight.
+      if (state.inflight === 0 && (await countWaitingPages(job.id)) === 0) break;
       await sleep(WORKER_CONFIG.pollIntervalMs);
       continue;
     }
@@ -115,6 +126,9 @@ async function runDispatchLoop(
     await updateCrawlJobStatus(job.id, "completed", {
       completed_at: new Date().toISOString(),
     });
+    console.log(
+      `[SiteCrawlWorker:${state.workerId}] completed job=${job.id} pages=${finalState.completed_urls} failed=${finalState.failed_urls} skipped=${finalState.skipped_urls}`,
+    );
   }
 }
 
@@ -130,22 +144,26 @@ async function processPage(
     await sleep(WORKER_CONFIG.retryBackoffMs[idx]);
   }
 
+  let timeoutHandle: ReturnType<typeof setTimeout> | null = null;
   const timeoutPromise = new Promise<never>((_, reject) => {
-    setTimeout(() => reject(new Error("Page audit timeout")), WORKER_CONFIG.pageTimeoutMs);
+    timeoutHandle = setTimeout(() => reject(new Error("Page audit timeout")), WORKER_CONFIG.pageTimeoutMs);
   });
 
   try {
-    const { auditId, score } = await Promise.race([
+    const outcome = await Promise.race([
       auditRunner(page.url, job.user_id, job.workspace_id, job.tier, batchId),
       timeoutPromise,
     ]);
 
-    await markPageComplete(page.id, auditId, score);
+    await markPageComplete(page.id, outcome.auditId, outcome.score, {
+      topFailingRules: outcome.topFailingRules,
+      scrapeMethod: outcome.scrapeMethod ?? null,
+    });
     await incrementJobCounters(job.id, { completed: 1 });
   } catch (err: any) {
     const message = String(err?.message || "Unknown error");
 
-    if (isRateLimitError(message)) {
+    if (isRateLimitError(message) && page.attempt_count < WORKER_CONFIG.maxRetries) {
       await markPageRateLimited(page.id, WORKER_CONFIG.rateLimitBackoffMs);
       return;
     }
@@ -164,6 +182,8 @@ async function processPage(
     }
 
     console.warn(`[SiteCrawlWorker:${state.workerId}] page failed: ${page.url} ${message}`);
+  } finally {
+    if (timeoutHandle) clearTimeout(timeoutHandle);
   }
 }
 

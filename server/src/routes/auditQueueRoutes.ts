@@ -7,6 +7,7 @@ import { enqueueAuditJob, getAuditJob } from "../infra/queues/auditQueue.js";
 import { TIER_LIMITS } from "@aivis/shared-types";
 import { getOrCreateTraceId } from '../services/controlPlane.js';
 import { enforceAuditQuotaOrThrow, QuotaEnforcementError } from '../services/quotaEnforcement.js';
+import { auditChargeFor, type AuditCharge } from '../services/auditChargeRefund.js';
 import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
 import { queuePriorityForTier } from '../services/policyKernel.js';
 
@@ -73,13 +74,15 @@ router.post(
     if (!url)
       return res.status(400).json({ success: false, error: "url is required" });
 
+    let charge: AuditCharge;
     try {
-      await enforceAuditQuotaOrThrow({
+      const quota = await enforceAuditQuotaOrThrow({
         userId,
         traceId,
         tierHint: tier,
         actionLabel: 'queue_audit_dispatch',
       });
+      charge = auditChargeFor(quota.viaPackCredits);
     } catch (error: unknown) {
       if (error instanceof QuotaEnforcementError) {
         return res.status(403).json({
@@ -126,6 +129,7 @@ router.post(
       idempotencyKey,
       quotaSource: 'atomic-check',
       quotaVerifiedAt: new Date().toISOString(),
+      charge,
     });
     return res.status(202).json({
       success: true,
@@ -153,8 +157,10 @@ router.post(
     if (!userId) return res.status(401).json({ success: false, error: "Unauthorized" });
     if (!url) return res.status(400).json({ success: false, error: "url is required" });
 
+    let charge: AuditCharge;
     try {
-      await enforceAuditQuotaOrThrow({ userId, traceId, tierHint: tier, actionLabel: 'instant_audit_dispatch' });
+      const quota = await enforceAuditQuotaOrThrow({ userId, traceId, tierHint: tier, actionLabel: 'instant_audit_dispatch' });
+      charge = auditChargeFor(quota.viaPackCredits);
     } catch (error: unknown) {
       if (error instanceof QuotaEnforcementError) {
         return res.status(403).json({ success: false, error: 'QUOTA_EXCEEDED', code: error.code, metric: error.metric, limit: error.limit, used: error.current, reset_in_seconds: error.reset_in_seconds, plan: error.plan, upgrade_url: error.upgrade_url, traceId });
@@ -179,6 +185,7 @@ router.post(
       idempotencyKey,
       quotaSource: 'atomic-check',
       quotaVerifiedAt: new Date().toISOString(),
+      charge,
     });
     return res.status(202).json({ success: true, status: 'queued', traceId, scanId: traceId, jobId: String(job), queueName: 'audit-queue', quota_warning: res.locals.quotaWarning ?? null });
   },

@@ -67,7 +67,7 @@ export const defaultAuditListDeps: AuditListDeps = {
     });
     return { viaPackCredits: r.viaPackCredits };
   },
-  async enqueue({ url, list, itemId }) {
+  async enqueue({ url, list, itemId, charge }) {
     const tier = String(list.tier || "observer").toLowerCase();
     return enqueueAuditJob({
       url,
@@ -82,6 +82,7 @@ export const defaultAuditListDeps: AuditListDeps = {
       idempotencyKey: `auditlist:${itemId}`,
       quotaSource: "atomic-check",
       quotaVerifiedAt: new Date().toISOString(),
+      charge,
     });
   },
   async getJob(jobId) {
@@ -109,14 +110,12 @@ async function gate(
   const user = req.user as any;
   const ent = resolveCrawlEntitlement(user, new Date());
   if (!ent.allowed) {
-    res
-      .status(403)
-      .json({
-        success: false,
-        code: ent.code,
-        error: ent.error,
-        required_tier: "alignment",
-      });
+    res.status(403).json({
+      success: false,
+      code: ent.code,
+      error: ent.error,
+      required_tier: "alignment",
+    });
     return null;
   }
   return {
@@ -157,13 +156,11 @@ export async function startAuditList(
   if (!ok) return;
   const parsed = parseUrlList(readListInput(req.body));
   if (!parsed.urls.length) {
-    return res
-      .status(400)
-      .json({
-        success: false,
-        code: "NO_URLS",
-        error: "Add at least one web address.",
-      });
+    return res.status(400).json({
+      success: false,
+      code: "NO_URLS",
+      error: "Add at least one web address.",
+    });
   }
   if (Number(req.body?.confirmCount) !== parsed.urls.length) {
     return res.status(409).json({

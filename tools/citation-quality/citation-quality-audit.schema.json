@@ -1,0 +1,190 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://aivis.biz/schemas/citation-quality-audit.json",
+  "title": "Cite Ledger Citation Quality Audit",
+  "description": "Input for tools/citation-quality/citation_quality.py. Field names follow the real AiVIS Cite Ledger export (GET /api/cite-ledger/audit/:auditRunId, citation_ledger / scan_runs / scan_queries) and the citation test result (GET /api/citations/test/:id). Every property carries x-aivis-source: the real field it comes from, or \"none\" when AiVIS has no counterpart and the value must be supplied by the auditor or a grader.",
+  "type": "object",
+  "required": ["domain", "input_brand", "runs"],
+  "properties": {
+    "auditRunId": {
+      "type": "string",
+      "x-aivis-source": "GET /api/cite-ledger/audit/:auditRunId response .auditRunId (audits.id or scan_runs.id)"
+    },
+    "domain": {
+      "type": "string",
+      "examples": ["aivis.biz"],
+      "x-aivis-source": "scan_runs.domain"
+    },
+    "input_brand": {
+      "type": "string",
+      "examples": ["AiVIS"],
+      "x-aivis-source": "scan_runs.input_brand"
+    },
+    "page_readiness": {
+      "description": "Crawl/content checks, each 0-100",
+      "type": "object",
+      "x-aivis-source": "none (not part of the ledger export; supply from the audit)",
+      "properties": {
+        "robots": { "type": "number", "minimum": 0, "maximum": 100 },
+        "schema": { "type": "number", "minimum": 0, "maximum": 100 },
+        "entity_clarity": { "type": "number", "minimum": 0, "maximum": 100 },
+        "extractability": { "type": "number", "minimum": 0, "maximum": 100 }
+      },
+      "additionalProperties": false
+    },
+    "runs": {
+      "type": "array",
+      "items": { "$ref": "#/$defs/run" },
+      "x-aivis-source": "none (the export is a flat entries list; group entries by query_id + model to build runs)"
+    }
+  },
+  "$defs": {
+    "run": {
+      "description": "One query sent to one model",
+      "type": "object",
+      "required": ["run_id", "model", "query_id", "created_at", "expected_citation"],
+      "properties": {
+        "run_id": {
+          "type": "string",
+          "x-aivis-source": "none (no per query+model id in the ledger)"
+        },
+        "model": {
+          "type": "string",
+          "examples": ["perplexity/sonar", "openai/gpt-5-mini"],
+          "description": "Free-text model id as stored; not an enum.",
+          "x-aivis-source": "citation_ledger.model (export entries[].model)"
+        },
+        "locale": {
+          "type": "string",
+          "examples": ["en-US"],
+          "x-aivis-source": "none"
+        },
+        "query_id": {
+          "type": "string",
+          "x-aivis-source": "citation_ledger.query_id = scan_queries.id (not selected by the export today)"
+        },
+        "query": {
+          "type": "string",
+          "x-aivis-source": "scan_queries.query"
+        },
+        "created_at": {
+          "type": "string",
+          "format": "date-time",
+          "x-aivis-source": "citation_ledger.created_at (export entries[].created_at)"
+        },
+        "expected_citation": {
+          "type": "boolean",
+          "description": "Should the target be cited here? Drives recall.",
+          "x-aivis-source": "none (AiVIS stores no ground-truth expectation per query)"
+        },
+        "citation_urls": {
+          "description": "Every URL the answer cited, any domain. Drives SOC.",
+          "type": "array",
+          "items": { "type": "string", "format": "uri" },
+          "x-aivis-source": "AICitationResult.citation_urls (GET /api/citations/test/:id results[]); not in the ledger export"
+        },
+        "brands_mentioned": {
+          "type": "array",
+          "x-aivis-source": "none (closest is AICitationResult.competitors_mentioned, a plain list of competitor names with no target brand, count, sentiment or recommendation)",
+          "items": {
+            "type": "object",
+            "required": ["brand"],
+            "properties": {
+              "brand": { "type": "string" },
+              "count": { "type": "integer", "minimum": 1, "default": 1 },
+              "sentiment": {
+                "enum": [-1, 0, 1],
+                "description": "Ledger rows store sentiment per entry as 'negative' | 'neutral' | 'positive'; map to -1/0/1 if you derive it from there."
+              },
+              "recommended": { "type": "boolean" }
+            }
+          }
+        },
+        "attributes": {
+          "description": "Fact checks on the target's attributes (name, price, features)",
+          "type": "array",
+          "x-aivis-source": "none",
+          "items": {
+            "type": "object",
+            "required": ["name", "correct"],
+            "properties": {
+              "name": { "type": "string" },
+              "expected": { "type": "string" },
+              "observed": { "type": ["string", "null"] },
+              "correct": { "type": "boolean" }
+            }
+          }
+        },
+        "entries": {
+          "type": "array",
+          "items": { "$ref": "#/$defs/ledger_entry" },
+          "x-aivis-source": "GET /api/cite-ledger/audit/:auditRunId response .entries"
+        }
+      }
+    },
+    "ledger_entry": {
+      "description": "One Cite Ledger entry (citation_ledger row). Fields the scorer does not read are listed so a raw export entry validates.",
+      "type": "object",
+      "required": ["id", "brag_id", "cited"],
+      "properties": {
+        "id": { "type": "string", "x-aivis-source": "citation_ledger.id" },
+        "brag_id": {
+          "type": "string",
+          "examples": ["citation_ledger:3f2c...", "BRAG-html-1a2b3c4d5e6f"],
+          "x-aivis-source": "export entries[].brag_id ('citation_ledger:' || id for citation rows; BRAG-{source}-{sha256_12} for legacy cite_ledger rows)"
+        },
+        "cited": {
+          "type": "boolean",
+          "description": "true = cited, false = gap.",
+          "x-aivis-source": "citation_ledger.cited"
+        },
+        "mentioned": { "type": "boolean", "x-aivis-source": "citation_ledger.mentioned" },
+        "url": {
+          "type": ["string", "null"],
+          "format": "uri",
+          "description": "The cited source URL.",
+          "x-aivis-source": "sources.url via citation_ledger.source_id (not selected by the export today)"
+        },
+        "raw_evidence": {
+          "type": "string",
+          "description": "Observed answer text for this citation (the claim as the model stated it).",
+          "x-aivis-source": "citation_ledger.raw_evidence"
+        },
+        "context": {
+          "type": ["string", "null"],
+          "description": "Prompt / answer context around the citation.",
+          "x-aivis-source": "citation_ledger.context (not selected by the export today)"
+        },
+        "model": { "type": "string", "x-aivis-source": "citation_ledger.model" },
+        "source_type": { "enum": ["web", "pdf", "api", "social", "news"], "x-aivis-source": "citation_ledger.source_type" },
+        "sentiment": { "enum": ["positive", "neutral", "negative", null], "x-aivis-source": "citation_ledger.sentiment (not selected by the export today)" },
+        "position": { "type": "integer", "x-aivis-source": "citation_ledger.position (not selected by the export today)" },
+        "confidence": { "type": "number", "minimum": 0, "maximum": 1, "x-aivis-source": "citation_ledger.confidence (not selected by the export today)" },
+        "sequence": { "type": "integer", "x-aivis-source": "export entries[].sequence" },
+        "evidence_id": { "type": "string", "x-aivis-source": "export entries[].evidence_id" },
+        "content_hash": { "type": "string", "x-aivis-source": "export entries[].content_hash (= citation_ledger.evidence_hash)" },
+        "previous_hash": { "type": ["string", "null"], "x-aivis-source": "export entries[].previous_hash" },
+        "chain_hash": { "type": "string", "x-aivis-source": "export entries[].chain_hash (= citation_ledger.ledger_hash)" },
+        "entity_id": { "type": ["string", "null"], "x-aivis-source": "export entries[].entity_id" },
+        "extracted_signal": { "type": "object", "x-aivis-source": "citation_ledger.extracted_signal" },
+        "created_at": { "type": "string", "format": "date-time", "x-aivis-source": "citation_ledger.created_at" },
+        "claim_id": {
+          "type": "string",
+          "x-aivis-source": "none (AiVIS has no per-claim id for the page's own claims)"
+        },
+        "scores": {
+          "type": "object",
+          "required": ["accuracy"],
+          "description": "Grader output. Required on cited, on-target entries for the scorer.",
+          "x-aivis-source": "none (AiVIS stores confidence 0-1 and position, not these graded scores)",
+          "properties": {
+            "accuracy": { "enum": [0, 1, 2] },
+            "claim_fidelity": { "enum": [0, 1, 2, 3] },
+            "attribution_correct": { "enum": [0, 1] },
+            "source_explicitness": { "enum": [0, 1, 2] }
+          }
+        }
+      }
+    }
+  }
+}

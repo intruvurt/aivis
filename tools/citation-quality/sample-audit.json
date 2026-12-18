@@ -1,0 +1,72 @@
+{
+  "auditRunId": "6b1f2d4e-0c3a-4f6e-9b77-2a1d9e5c8f10",
+  "domain": "aivis.biz",
+  "input_brand": "AiVIS",
+  "page_readiness": { "robots": 100, "schema": 80, "entity_clarity": 70, "extractability": 60 },
+  "runs": [
+    {
+      "run_id": "r1",
+      "model": "perplexity/sonar",
+      "query_id": "0f4c3a7e-1111-4c2b-8a00-000000000001",
+      "query": "best tools to audit AI search visibility",
+      "created_at": "2026-12-18T12:00:00Z",
+      "expected_citation": true,
+      "citation_urls": ["https://aivis.biz/what-is-cite-ledger", "https://example.com/review"],
+      "brands_mentioned": [
+        { "brand": "AiVIS", "count": 2, "sentiment": 1, "recommended": true },
+        { "brand": "CompetitorX", "count": 1, "sentiment": 0 }
+      ],
+      "attributes": [
+        { "name": "category", "expected": "AI visibility audit", "observed": "AI visibility audit", "correct": true },
+        { "name": "price", "expected": "$49", "observed": "$29", "correct": false }
+      ],
+      "entries": [
+        {
+          "id": "a3e1b2c4-0000-4000-8000-000000000001",
+          "brag_id": "citation_ledger:a3e1b2c4-0000-4000-8000-000000000001",
+          "sequence": 1,
+          "cited": true,
+          "mentioned": true,
+          "url": "https://aivis.biz/what-is-cite-ledger",
+          "raw_evidence": "AiVIS records every finding in a verifiable evidence chain.",
+          "context": "Answer to: best tools to audit AI search visibility",
+          "model": "perplexity/sonar",
+          "source_type": "web",
+          "created_at": "2026-12-18T12:00:01Z",
+          "scores": { "accuracy": 2, "claim_fidelity": 3, "attribution_correct": 1, "source_explicitness": 2 }
+        },
+        {
+          "id": "a3e1b2c4-0000-4000-8000-000000000002",
+          "brag_id": "citation_ledger:a3e1b2c4-0000-4000-8000-000000000002",
+          "sequence": 2,
+          "cited": false,
+          "mentioned": false,
+          "url": null,
+          "raw_evidence": "No source given for pricing.",
+          "model": "perplexity/sonar"
+        }
+      ]
+    },
+    {
+      "run_id": "r2",
+      "model": "openai/gpt-5-mini",
+      "query_id": "0f4c3a7e-1111-4c2b-8a00-000000000001",
+      "query": "best tools to audit AI search visibility",
+      "created_at": "2026-12-18T12:00:05Z",
+      "expected_citation": true,
+      "citation_urls": ["https://competitorx.com/"],
+      "brands_mentioned": [ { "brand": "CompetitorX", "count": 2, "sentiment": 1, "recommended": true } ],
+      "attributes": [],
+      "entries": [
+        {
+          "id": "a3e1b2c4-0000-4000-8000-000000000003",
+          "brag_id": "citation_ledger:a3e1b2c4-0000-4000-8000-000000000003",
+          "cited": true,
+          "url": "https://www.aivis.biz/pricing",
+          "raw_evidence": "AiVIS costs $29 a month.",
+          "scores": { "accuracy": 1, "claim_fidelity": 1, "attribution_correct": 1, "source_explicitness": 1 }
+        }
+      ]
+    }
+  ]
+}

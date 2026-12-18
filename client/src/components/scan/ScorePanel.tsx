@@ -11,7 +11,8 @@ import type { LayerScores } from '../../machines/scanMachine.js';
 
 interface Props {
   overall: number;
-  scores: LayerScores;
+  /** A layer the scan did not measure is null and shows as "not measured", never a made-up 50. */
+  scores: { [K in keyof LayerScores]: number | null };
 }
 
 // ── Color map ─────────────────────────────────────────────────────────────────
@@ -140,7 +141,17 @@ function ArcRing({ value, color }: { value: number; color: string }) {
 
 // ── Layer bar cell ────────────────────────────────────────────────────────────
 
-function LayerCell({ label, value, delay }: { label: string; value: number; delay: number }) {
+function LayerCell({
+  label,
+  value: rawValue,
+  delay,
+}: {
+  label: string;
+  value: number | null;
+  delay: number;
+}) {
+  const measured = typeof rawValue === 'number' && Number.isFinite(rawValue);
+  const value = measured ? (rawValue as number) : 0;
   const displayed = useCountUp(value, 800);
 
   return (
@@ -151,8 +162,13 @@ function LayerCell({ label, value, delay }: { label: string; value: number; dela
       className="flex flex-col gap-1.5 p-3 rounded-xl bg-white/[0.03] border border-white/8"
     >
       <div className="flex items-end justify-between">
-        <span className={`text-xl font-black tabular-nums leading-none ${scoreTailwind(value)}`}>
-          {displayed}
+        <span
+          className={`text-xl font-black tabular-nums leading-none ${
+            measured ? scoreTailwind(value) : 'text-white/40'
+          }`}
+          title={measured ? undefined : 'Not measured in this scan'}
+        >
+          {measured ? displayed : '—'}
         </span>
         <span className="text-[9px] font-semibold uppercase tracking-widest text-white/30 pb-0.5">
           {label}

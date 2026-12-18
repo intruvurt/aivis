@@ -21,6 +21,21 @@ const CANONICAL_CATEGORY_ORDER: string[] = CANONICAL_DIMENSIONS.map(
   (d: CanonicalDimension) => CANONICAL_DIMENSION_LABELS[d],
 );
 
+/**
+ * The public benchmark page labels Score Fix examples as anonymised, but the
+ * query returns the customer's real hostname. Keep only the first letter and
+ * the public suffix ("a*****.com") so a customer's site is never listed on an
+ * unauthenticated endpoint.
+ */
+export function maskPublicDomain(hostname: string): string {
+  const host = String(hostname || '').trim().toLowerCase().replace(/^www\./, '');
+  if (!host) return 'site';
+  const parts = host.split('.').filter(Boolean);
+  if (parts.length < 2) return `${host.charAt(0) || 's'}*****`;
+  const tld = parts[parts.length - 1];
+  return `${parts[0].charAt(0)}*****.${tld}`;
+}
+
 let benchmarkCorpusInitPromise: Promise<void> | null = null;
 let publicBenchmarkMemo:
   | { expiresAt: number; payload: PublicBenchmarkPayload }
@@ -234,7 +249,7 @@ export async function getPublicBenchmarkPayload(
     const fixRow = fixOutcomeResult?.rows?.[0] ?? null;
     const exampleRows: Array<{ domain: string; score_before: number; score_after: number; delta: number; days_to_result: number }> =
       (fixExamplesResult?.rows ?? []).map((r: any) => ({
-        domain: String(r.domain || '').replace(/^www\./, ''),
+        domain: maskPublicDomain(String(r.domain || '')),
         score_before: Number(r.score_before),
         score_after: Number(r.score_after),
         delta: Number(r.delta),

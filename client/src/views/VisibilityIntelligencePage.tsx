@@ -27,6 +27,79 @@ import {
 } from '../utils/analyticsUtils.js';
 import { apiFetch } from '../utils/api.js';
 import { hasPlanAccess } from '../utils/planAccess.js';
+import {
+  MetricExplainerList,
+  ScoreBandChart,
+  ScoreBarChart,
+  ScoreTrendChart,
+  type MetricExplainerItem,
+} from '../components/charts/MetricCharts.js';
+
+const PLATFORM_LABELS: Record<string, string> = {
+  chatgpt: 'ChatGPT',
+  perplexity: 'Perplexity',
+  claude: 'Claude',
+  gemini: 'Gemini',
+  google_ai: 'Google AI Overviews',
+  grok: 'Grok',
+};
+
+const ANALYTICS_METRIC_EXPLAINERS: MetricExplainerItem[] = [
+  {
+    name: 'Visibility score',
+    what: 'How ready your pages are to be found, read and quoted by AI answer engines, on a 0 to 100 scale. 70 or more is citation-ready.',
+    how: 'The average of the most recent audit score of each page you have audited. Older audits of the same page are not counted twice.',
+    source: 'Your own completed audits.',
+  },
+  {
+    name: 'Weekly change',
+    what: 'Whether your pages are getting better or worse this week.',
+    how: 'For pages re-audited in the last 7 days, the latest score minus the score before it, averaged across those pages.',
+    source: 'Pairs of audits of the same page.',
+  },
+  {
+    name: 'Score trend',
+    what: 'The direction of your scores over time, so you can see whether fixes are paying off.',
+    how: 'Each point is the average score of the audits you ran on that day.',
+    source: 'Every completed audit in your history.',
+  },
+  {
+    name: 'Score distribution',
+    what: 'How many of your pages sit in each score band, from not citation-ready to citation-ready.',
+    how: 'The latest score of each page, counted into bands.',
+    source: 'Your latest audit per page.',
+  },
+  {
+    name: 'Average by category',
+    what: 'Which scoring categories hold your score down, for example schema, headings, crawler access or content depth.',
+    how: 'The mean of each category score across your audits. The shortest bars are your biggest opportunities.',
+    source: 'Category grades stored with each audit.',
+  },
+  {
+    name: 'Score by AI platform',
+    what: 'How visible you are in each AI answer engine that was tested.',
+    how: 'The average per-platform score across audits where that platform answered. Platforms that were not tested are left out, never filled in.',
+    source: 'Live AI probes run during your audits.',
+  },
+  {
+    name: 'AI mention rate',
+    what: 'How often AI answers to relevant questions mention your brand at all. This is the mention inclusion rate.',
+    how: 'AI answers that named you, divided by all AI answers tested in your latest audits.',
+    source: 'Query probes recorded with your audits.',
+  },
+  {
+    name: 'Score change on re-audited pages',
+    what: 'The measured effect of your fixes.',
+    how: 'For every page audited more than once, the latest score minus the first score, averaged.',
+    source: 'Your first and latest audit of each page.',
+  },
+  {
+    name: 'Fixes applied',
+    what: 'How many Score Fix changes you approved or merged.',
+    how: 'A count of Score Fix jobs in an approved or merged state.',
+    source: 'Your Score Fix history.',
+  },
+];
 
 const CHECK_LABELS: Record<string, string> = {
   schema: 'Missing or invalid schema markup',
@@ -415,6 +488,57 @@ export default function VisibilityIntelligencePage() {
           estimated.
         </p>
       </section>
+
+      <section className="grid gap-4 lg:grid-cols-2">
+        <article className="rounded-3xl border border-white/12 bg-[#0a0d15] p-6 lg:col-span-2">
+          <h2 className="text-lg font-bold text-white">Score Trend</h2>
+          <p className="mt-1 mb-4 text-xs text-white/55">
+            Average audit score per day across your pages.
+          </p>
+          <ScoreTrendChart
+            points={analytics.recentTrend.map((p) => ({
+              date: p.date,
+              value: p.avgScore,
+              count: p.count,
+            }))}
+          />
+        </article>
+        <article className="rounded-3xl border border-white/12 bg-[#0a0d15] p-6">
+          <h2 className="text-lg font-bold text-white">Average by Category</h2>
+          <p className="mt-1 mb-4 text-xs text-white/55">
+            Lowest first: these categories hold your score down most.
+          </p>
+          <ScoreBarChart
+            items={[...analytics.categoryAverages]
+              .map((c) => ({ label: c.category, value: c.avgScore }))
+              .sort((a, b) => a.value - b.value)}
+            emptyMessage={NO_EVIDENCE}
+          />
+        </article>
+        <article className="rounded-3xl border border-white/12 bg-[#0a0d15] p-6">
+          <h2 className="text-lg font-bold text-white">Pages by Score Band</h2>
+          <p className="mt-1 mb-4 text-xs text-white/55">
+            Latest score of each of your {formatCount(analytics.urlsAudited)}{' '}
+            {analytics.urlsAudited === 1 ? 'page' : 'pages'}.
+          </p>
+          <ScoreBandChart
+            items={analytics.scoreDistribution.map((d) => ({ bucket: d.bucket, count: d.count }))}
+            total={analytics.scoreDistribution.reduce((sum, d) => sum + d.count, 0)}
+            emptyMessage={NO_EVIDENCE}
+          />
+          <h3 className="mt-6 text-sm font-semibold text-white">Score by AI Platform</h3>
+          <p className="mt-1 mb-3 text-xs text-white/55">Only platforms that answered are shown.</p>
+          <ScoreBarChart
+            color="#a78bfa"
+            items={Object.entries(analytics.platformAverages || {})
+              .filter(([, v]) => typeof v === 'number' && Number.isFinite(v))
+              .map(([k, v]) => ({ label: PLATFORM_LABELS[k] || k, value: v as number }))}
+            emptyMessage="Not measured yet."
+          />
+        </article>
+      </section>
+
+      <MetricExplainerList items={ANALYTICS_METRIC_EXPLAINERS} />
 
       <section className="rounded-3xl border border-white/12 bg-[#0a0d15] p-5">
         <div className="flex flex-wrap gap-3">

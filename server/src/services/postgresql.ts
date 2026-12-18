@@ -9,6 +9,7 @@ import { fileURLToPath } from "url";
 import { currentDir } from '../utils/runtimePaths.js';
 import { IS_PRODUCTION } from "../config/runtime.js";
 import { getTenantWorkspaceId } from "./requestContext.js";
+import { AUDIT_SITE_SCOPE_PATCH_ID, AUDIT_SITE_SCOPE_STATEMENTS } from "./siteScopeSchema.js";
 
 const { Pool: PgPool, Client: PgClient } = pg;
 
@@ -7188,6 +7189,29 @@ export async function runMigrations(): Promise<void> {
             }
           } catch (err: any) {
             console.warn(`[DB] Incremental patch 074 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Patch 075: per-site isolation for audits (audits.site_id) ──
+          // Ties every audit to the workspace site it was run against, via a
+          // trigger, so per-site views stop using the user's last audited URL.
+          try {
+            if (await isPatchVersionApplied(client, AUDIT_SITE_SCOPE_PATCH_ID)) {
+              console.log(`[DB] Incremental patch 075 skipped, already applied`);
+            } else {
+              let fail075 = 0;
+              for (const stmt of AUDIT_SITE_SCOPE_STATEMENTS) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 075 stmt failed: ${e?.message}`); fail075++; }
+              }
+              if (fail075 === 0) {
+                await recordPatchVersion(client, AUDIT_SITE_SCOPE_PATCH_ID);
+                console.log(`[DB] Incremental patch 075 complete: ${AUDIT_SITE_SCOPE_STATEMENTS.length} statements applied`);
+              } else {
+                console.error(`[DB] Patch 075 NOT recorded: ${fail075} statement(s) failed, will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 075 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
           try {

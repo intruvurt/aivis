@@ -4,6 +4,7 @@ import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { requireWorkspacePermission } from '../middleware/workspacePermission.js';
 import { normalizeSiteDomain } from '../utils/siteDomain.js';
+import { REASSIGN_AUDITS_FOR_SITE_SQL } from '../services/siteScopeSchema.js';
 import {
   createOrganizationWorkspace,
   listWorkspaceMembers,
@@ -509,6 +510,13 @@ router.post(
          RETURNING id, domain, label, created_at`,
         [workspaceId, domain, label, userId || null],
       );
+      // Attach this workspace's existing audits of the domain to the new site.
+      // Non-fatal: the trigger on audits covers every audit written from now on.
+      try {
+        await getPool().query(REASSIGN_AUDITS_FOR_SITE_SQL, [rows[0].id]);
+      } catch (err: any) {
+        console.warn('[workspace sites] audit reassignment failed:', err?.message || err);
+      }
       res.status(201).json({ success: true, data: rows[0] });
     } catch {
       internalServerError(res, 'Failed to add site');

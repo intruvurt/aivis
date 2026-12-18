@@ -280,6 +280,7 @@ import {
   startDatabaseSelfHealLoop,
 } from "./services/postgresql.js";
 import { resolveWorkspaceForUser } from "./services/tenantService.js";
+import { siteScopeFromRequest } from "./services/siteScope.js";
 import { mergeAuditResultFields, persistAuditRecord } from "./services/auditPersistenceService.js";
 import { evaluateSampleReportEligibility } from "./services/sampleReportEligibility.js";
 import { deriveAuditLifecycle, toAuditStorageStatus } from "./services/auditLifecycle.js";
@@ -13508,6 +13509,20 @@ app.get(
   },
 );
 
+let auditsSiteColumnKnown = false;
+/** True once patch 075 has added audits.site_id (cached after the first true). */
+async function auditsHasSiteColumn(pool: { query: (sql: string) => Promise<{ rows: any[] }> }): Promise<boolean> {
+  if (auditsSiteColumnKnown) return true;
+  const { rows } = await pool.query(
+    `SELECT EXISTS (
+       SELECT 1 FROM information_schema.columns
+        WHERE table_schema = 'public' AND table_name = 'audits' AND column_name = 'site_id'
+     ) AS exists`,
+  );
+  auditsSiteColumnKnown = Boolean(rows[0]?.exists);
+  return auditsSiteColumnKnown;
+}
+
 // Audit history endpoints
 app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
   const routeStartedMs = Date.now();
@@ -13594,6 +13609,23 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       );
     }
 
+    // Per-site scope: ?site_id=<workspace site id>. Ownership is checked
+    // against workspace membership; without it the list stays user-wide.
+    const siteScope = await siteScopeFromRequest(pool, req, res);
+    if (siteScope.handled) return;
+    const hasSiteColumn = await auditsHasSiteColumn(pool);
+    if (siteScope.site) {
+      if (!hasSiteColumn) {
+        return res.status(503).json({
+          error: "Per-site history is not available yet. Try again shortly.",
+          code: "SITE_SCOPE_UNAVAILABLE",
+        });
+      }
+      checklistParams.push(siteScope.site.siteId);
+      checklistConditions.push(`a.site_id = $${checklistParams.length}`);
+    }
+    const siteColumnSql = hasSiteColumn ? "a.site_id" : "NULL::uuid AS site_id";
+
     const checklistWhereSql = checklistConditions.length
       ? ` AND ${checklistConditions.join(" AND ")}`
       : "";
@@ -13608,7 +13640,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         [workspaceId, ...checklistParams],
       );
       const result = await pool.query(
-        `SELECT a.id, a.url, a.visibility_score, a.user_id,
+        `SELECT a.id, a.url, a.visibility_score, a.user_id, ${siteColumnSql},
                 a.result->>'summary' AS summary,
                 a.result->'ai_platform_scores' AS ai_platform_scores,
                 a.result->'seo_diagnostics' AS seo_diagnostics,
@@ -13644,7 +13676,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         [userId, ...checklistParams],
       );
       const result = await pool.query(
-        `SELECT id, url, visibility_score,
+        `SELECT id, url, visibility_score, ${siteColumnSql},
                 result->>'summary' AS summary,
                 result->'ai_platform_scores' AS ai_platform_scores,
                 result->'seo_diagnostics' AS seo_diagnostics,
@@ -13693,6 +13725,9 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       offset,
       hasMore: offset + rows.length < total,
       teamView: !!teamView,
+      site: siteScope.site
+        ? { id: siteScope.site.siteId, domain: siteScope.site.domain }
+        : null,
     });
   } catch (err: any) {
     console.error("[Audits] List error:", err);

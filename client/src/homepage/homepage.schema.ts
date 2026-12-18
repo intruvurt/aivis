@@ -156,7 +156,6 @@ export function generateHomepageStructuredData(): Record<string, unknown>[] {
     '@type': 'Organization',
     '@id': ORGANIZATION_ID,
     name: ENTITY_FACTS.name,
-    legalName: ENTITY_FACTS.legalName,
     alternateName: [...ENTITY_FACTS.alternateName],
     url: ENTITY_FACTS.url,
     disambiguatingDescription: ENTITY_FACTS.disambiguatingDescription,

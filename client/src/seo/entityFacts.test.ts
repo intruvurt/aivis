@@ -60,7 +60,8 @@ describe('entityFacts: one consistent Organization identity', () => {
     const org = get();
     expect(org['@id']).toBe(ENTITY_FACTS.id);
     expect(org.name).toBe(ENTITY_FACTS.name);
-    expect(org.legalName).toBe(ENTITY_FACTS.legalName);
+    // No registered legal entity yet: legalName must stay off until it exists.
+    expect(org.legalName).toBeUndefined();
     expect(org.alternateName).toEqual(ENTITY_FACTS.alternateName);
     expect(org.url).toBe(ENTITY_FACTS.url);
     expect(org.foundingDate).toBe(ENTITY_FACTS.foundingDate);

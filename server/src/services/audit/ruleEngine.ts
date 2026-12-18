@@ -63,7 +63,24 @@ export interface ScoreBreakdown {
   authority: number;
 }
 
+export type ScoringFamilyState = 'evaluated' | 'unverified' | 'not_applicable';
+
+/** How much of the applicable scoring weight was actually checked. */
+export interface ScoringCoverage {
+  scoring_version: string;
+  /** Weight of families in scope (100 when none are excluded). */
+  applicable_weight: number;
+  /** Weight of families where checks ran. */
+  evaluated_weight: number;
+  /** evaluated_weight / applicable_weight, 0-100. Shown beside the score. */
+  coverage_pct: number;
+  unverified_families: RuleFamily[];
+  not_applicable_families: RuleFamily[];
+}
+
 export interface ScoreSnapshot {
+  /** Coverage of the score. A 90 at 60% coverage is not a fully evaluated 90. */
+  scoring_coverage?: ScoringCoverage;
   familyScores: ScoreBreakdown;
   hardBlockerCount: number;
   scoreCap: number | null;
@@ -1340,6 +1357,7 @@ export function computeScore(
   ruleResults: RuleResult[],
   evidence: EvidenceItem[] = [],
   contradictionCount = 0,
+  notApplicableFamilies: ReadonlySet<RuleFamily> = new Set(),
 ): ScoreSnapshot {
   const familyScores: ScoreBreakdown = {
     crawlability: 0,
@@ -1355,11 +1373,32 @@ export function computeScore(
     authority: 0,
   };
 
-  // Compute per-family scores - start at max weight, subtract failures
+  // Per-family state (AVS-v3 scoring coverage):
+  //  - evaluated:      checks ran; start at max weight, subtract failures.
+  //  - unverified:     no checks ran for an applicable family. Earns 0 and keeps
+  //                    its weight in the denominator. Absence of checks is never
+  //                    full points.
+  //  - not_applicable: the caller declared the family out of scope. Its weight is
+  //                    excluded and the remaining weights are normalised.
   const families = Object.keys(FAMILY_WEIGHT) as RuleFamily[];
+  const familyState: Record<RuleFamily, ScoringFamilyState> = {} as Record<RuleFamily, ScoringFamilyState>;
   for (const family of families) {
     const maxWeight = FAMILY_WEIGHT[family];
     const familyRules = ruleResults.filter((r) => r.family === family);
+    if (maxWeight <= 0) {
+      // Bonus family with no weight (ecommerce): never part of the score.
+      familyState[family] = 'not_applicable';
+      continue;
+    }
+    if (notApplicableFamilies.has(family)) {
+      familyState[family] = 'not_applicable';
+      continue;
+    }
+    if (familyRules.length === 0) {
+      familyState[family] = 'unverified';
+      continue;
+    }
+    familyState[family] = 'evaluated';
     if (family === 'authority') {
       familyScores[family] = authorityPoints(familyRules, maxWeight);
       continue;
@@ -1368,8 +1407,29 @@ export function computeScore(
     familyScores[family] = Math.max(0, maxWeight - totalPenalty);
   }
 
-  // Sum all families for raw score (out of 100)
-  const rawScore = families.reduce((sum, f) => sum + familyScores[f], 0);
+  // Applicable weight is the weight of every family that is not out of scope.
+  // With no excluded families this is 100, so the score is unchanged for
+  // fully evaluated audits.
+  const applicableWeight = families.reduce(
+    (sum, f) => (familyState[f] === 'not_applicable' ? sum : sum + FAMILY_WEIGHT[f]),
+    0,
+  );
+  const evaluatedWeight = families.reduce(
+    (sum, f) => (familyState[f] === 'evaluated' ? sum + FAMILY_WEIGHT[f] : sum),
+    0,
+  );
+  const earnedRaw = families.reduce((sum, f) => sum + familyScores[f], 0);
+  const rawScore = applicableWeight > 0 ? (earnedRaw / applicableWeight) * 100 : 0;
+  const unverifiedFamilies = families.filter((f) => familyState[f] === 'unverified');
+  const notApplicableList = families.filter((f) => familyState[f] === 'not_applicable' && FAMILY_WEIGHT[f] > 0);
+  const scoring_coverage: ScoringCoverage = {
+    scoring_version: SCORE_VERSION,
+    applicable_weight: applicableWeight,
+    evaluated_weight: evaluatedWeight,
+    coverage_pct: applicableWeight > 0 ? roundTo((evaluatedWeight / applicableWeight) * 100, 1) : 0,
+    unverified_families: unverifiedFamilies,
+    not_applicable_families: notApplicableList,
+  };
 
   // Apply hard blocker caps
   const hardBlockerCount = ruleResults.filter((r) => r.hardBlocker).length;
@@ -1410,6 +1470,7 @@ export function computeScore(
     avs: buildAVSSummary(familyScores, ruleResults, evidence, contradictionCount),
     structural_score,
     authority_score,
+    scoring_coverage,
   };
 }
 

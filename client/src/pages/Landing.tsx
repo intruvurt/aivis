@@ -9,7 +9,8 @@ import { PRICING as CANONICAL_PRICING, type CanonicalTier } from '@aivis/shared-
 import { BRAND_LOCKUP_ALT, BRAND_LOCKUP_WEBP } from '../lib/brandAssets.js';
 
 const LANDING_BRAND_IMAGES = {
-  mockup: '/images/brand/customer-audit-mockup.webp',
+  // Real free scan of aivis.biz, 18 Dec 2026 (public report /audits/81ec7f31-...).
+  mockup: '/images/brand/aivis-biz-free-scan-2026-12-18.webp',
   explain: '/images/brand/explain-results.webp',
   aesthetic: '/images/brand/cite-ledger-aesthetic.webp',
 };
@@ -1307,64 +1308,63 @@ export default function Landing() {
               <div
                 className="cust-body"
                 role="img"
-                aria-label="Customer mockup showing a first audit report with risk score, citation share, blockers, and evidence-linked next steps for a live business site."
+                aria-label="A real AiVIS free scan of aivis.biz from 18 December 2026: overall score 88 out of 100, with Authority and E-E-A-T at 29 and Renderability and Page Speed at 63."
               >
                 <div>
                   <div className="cust-shot">
                     <img
                       src={LANDING_BRAND_IMAGES.mockup}
-                      alt="Customer-facing AiVIS audit panel with extraction risk, citation share, and blocker stack."
+                      alt="AiVIS report for aivis.biz: score 88 out of 100 and the ten category scores, including Authority and E-E-A-T 29 and Renderability and Page Speed 63."
                       loading="lazy"
                     />
                   </div>
                   <div className="cust-card">
-                    <div className="cust-site">acmesecuritysystems.com · Homepage audit</div>
+                    <div className="cust-site">
+                      aivis.biz · Free scan, 18 Dec 2026 · Preliminary
+                    </div>
                     <div className="cust-head">
-                      AI can crawl the site. It still cannot explain the brand correctly.
+                      Structure is strong. Authority is what holds the score back.
                     </div>
                     <div className="cust-copy">
-                      Entity extraction is partial, schema is thin, and answer-engine summaries
-                      substitute category-level language instead of naming the company directly.
+                      Eight of the ten categories score 100. Authority and E-E-A-T scores 29 and
+                      Renderability and Page Speed scores 63, so those are the fixes that move the
+                      score.
                     </div>
                     <div className="cust-metric-grid">
                       <div className="cust-metric">
-                        <div className="cust-metric-label">Content Extraction Difficulty</div>
-                        <div className="cust-metric-value">62</div>
+                        <div className="cust-metric-label">Overall Score</div>
+                        <div className="cust-metric-value">88</div>
                       </div>
                       <div className="cust-metric">
-                        <div className="cust-metric-label">Citation Share</div>
-                        <div className="cust-metric-value">28%</div>
+                        <div className="cust-metric-label">Authority &amp; E-E-A-T</div>
+                        <div className="cust-metric-value">29</div>
                       </div>
                     </div>
                   </div>
                 </div>
                 <div className="cust-list">
                   <div className="cust-list-row">
-                    <span className="cust-list-badge">D</span>
+                    <span className="cust-list-badge">29</span>
                     <div className="cust-list-copy">
-                      Organization entity missing linked identity references, so answer engines
-                      cannot confidently validate product claims back to the brand.
+                      Authority and E-E-A-T is the weakest category. Named authors, credentials and
+                      outside references are the signals AI uses to decide who stands behind a page.
                     </div>
                   </div>
                   <div className="cust-list-row">
-                    <span className="cust-list-badge">C</span>
+                    <span className="cust-list-badge">63</span>
                     <div className="cust-list-copy">
-                      Service pages explain the offer, but they do not expose concise answer-first
-                      paragraphs or text blocks that AI systems can trust, compress or consolidate
-                      it findings, quickly quote, leads to fully attributed repeated citations.
+                      Renderability and Page Speed: largest contentful paint is over 2,500 ms
+                      (evidence EV-8dabf450b21d).
                     </div>
                   </div>
                   <div className="cust-list-row">
                     <span className="cust-list-badge">Fix</span>
                     <div className="cust-list-copy">
-                      Add canonical Organization and Service schema, then surface one extractable
-                      outcome statement paragraph per service page before rerunning the audit.
+                      Add author and organization credentials, speed up the largest element on the
+                      page, then re-run the audit to confirm the change.
                     </div>
                   </div>
-                  <div
-                    className="cust-strip"
-                    aria-label="Evidence visuals from live audit artifacts"
-                  >
+                  <div className="cust-strip" aria-label="AiVIS illustrations">
                     <figure className="cust-strip-card">
                       <img
                         src={LANDING_BRAND_IMAGES.explain}
@@ -1385,9 +1385,8 @@ export default function Landing() {
                 </div>
               </div>
               <figcaption className="cust-caption">
-                Mock customer report panel: a first run business audit showing visible risk, missing
-                entity grounding, evidence-backed blockers and the highest leverage recommended
-                repair treatment.
+                Real AiVIS free scan of aivis.biz, 18 December 2026. The score is marked preliminary
+                because some evidence stages did not finish; a full audit can change it.
               </figcaption>
             </figure>
           </div>

@@ -580,11 +580,74 @@ export default function PublicReportPage() {
       ? di!.grounded_findings!.filter((f) => typeof f?.statement === 'string')
       : [];
   }, [reportResult]);
-  const groundedSummary = useMemo(() => {
+  const groundedSummaryRaw = useMemo(() => {
     const di = (reportResult as { domain_intelligence?: { grounded_summary?: string } })
       ?.domain_intelligence;
     return typeof di?.grounded_summary === 'string' ? di.grounded_summary : null;
   }, [reportResult]);
+
+  // The findings list comes from page-level evidence checks, while the score
+  // tiles above come from the category scores. They were coloured separately,
+  // so a dimension could show 29/100 next to a green "passes 3 of 3 checks"
+  // dot, or 63/100 next to "exposes no signals" (aivis.biz, 18 Dec 2026).
+  // Colour each finding and count "needs work" from the same score the tile
+  // shows; the evidence sentence stays as the explanation.
+  const scoreByDimensionLabel = useMemo(() => {
+    const map = new Map<string, number>();
+    for (const metric of scoringFamilyDiagnostics) {
+      if (typeof metric.value === 'number') map.set(metric.label.toLowerCase(), metric.value);
+    }
+    return map;
+  }, [scoringFamilyDiagnostics]);
+
+  const findingsWithScores = useMemo(
+    () =>
+      groundedFindings.map((f) => {
+        const score = scoreByDimensionLabel.get(
+          String(f.dimensionLabel || '')
+            .trim()
+            .toLowerCase()
+        );
+        const band: 'good' | 'partial' | 'weak' =
+          typeof score === 'number'
+            ? score >= 70
+              ? 'good'
+              : score >= 50
+                ? 'partial'
+                : 'weak'
+            : f.status === 'missing'
+              ? 'weak'
+              : f.status === 'partial'
+                ? 'partial'
+                : 'good';
+        let statement = String(f.statement || '');
+        // "No signals" is wrong when the audit did score the dimension.
+        if (typeof score === 'number' && /exposes no signals for this dimension/i.test(statement)) {
+          statement = statement.replace(
+            /exposes no signals for this dimension/i,
+            'has no page-level checks recorded for this dimension; the score comes from the other audit signals'
+          );
+        }
+        return { ...f, statement, score: typeof score === 'number' ? score : null, band };
+      }),
+    [groundedFindings, scoreByDimensionLabel]
+  );
+
+  const groundedSummary = useMemo(() => {
+    if (!groundedSummaryRaw) return null;
+    const scored = findingsWithScores.filter((f) => f.score !== null);
+    if (scored.length === 0) return groundedSummaryRaw;
+    const weak = scored.filter((f) => (f.score as number) < 70);
+    const lead = /^Audit of ([^:]+):/.exec(groundedSummaryRaw)?.[1];
+    return `${lead ? `Audit of ${lead}: ` : ''}${weak.length} of ${scored.length} dimensions score below 70${
+      weak.length
+        ? ` (${weak
+            .sort((a, b) => (a.score as number) - (b.score as number))
+            .map((f) => `${f.dimensionLabel} ${f.score}`)
+            .join(', ')})`
+        : ''
+    }.`;
+  }, [groundedSummaryRaw, findingsWithScores]);
 
   const entityProfile = useMemo(() => {
     const intelligence = reportResult?.domain_intelligence;
@@ -921,6 +984,15 @@ export default function PublicReportPage() {
               <div className="flex items-baseline gap-4 mb-4">
                 <span className="text-7xl font-bold text-white">{audit.visibility_score}</span>
                 <span className="text-2xl text-emerald-300/80">/100</span>
+                {(reportResult as { visibility_score_is_preliminary?: boolean } | null)
+                  ?.visibility_score_is_preliminary === true && (
+                  <span
+                    className="self-center rounded-full border border-amber-300/40 bg-amber-500/10 px-3 py-1 text-xs font-semibold text-amber-200"
+                    title="Some evidence stages did not finish, so this score may change on a full re-audit."
+                  >
+                    Preliminary
+                  </span>
+                )}
               </div>
               <p className="text-sm text-white/70">{audit.url}</p>
               {audit.result?.geekflare?.lighthouse && (
@@ -1037,22 +1109,33 @@ export default function PublicReportPage() {
                     <p className="text-sm text-white/70">{groundedSummary.split('\n')[0]}</p>
                   )}
                   <ul className="space-y-2">
-                    {groundedFindings.map((f, i) => (
+                    {findingsWithScores.map((f, i) => (
                       <li key={i} className="flex items-start gap-2 text-sm">
                         <span
                           className={
-                            f.status === 'missing'
+                            f.band === 'weak'
                               ? 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-rose-400'
-                              : f.status === 'partial'
+                              : f.band === 'partial'
                                 ? 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-amber-400'
                                 : 'mt-1.5 h-2 w-2 shrink-0 rounded-full bg-emerald-400'
                           }
                           aria-hidden="true"
                         />
-                        <span className="text-white/80">{f.statement}</span>
+                        <span className="text-white/80">
+                          {f.score !== null && (
+                            <span className="mr-1.5 font-mono text-xs text-white/55 tabular-nums">
+                              {f.score}/100
+                            </span>
+                          )}
+                          {f.statement}
+                        </span>
                       </li>
                     ))}
                   </ul>
+                  <p className="text-[11px] text-white/45">
+                    Dot colour follows the dimension score shown above (green 70+, amber 50 to 69,
+                    red below 50). The sentence lists the page checks behind it.
+                  </p>
                 </div>
               )}
 

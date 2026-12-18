@@ -18,6 +18,14 @@ import {
 import AppPageFrame from '../components/AppPageFrame.js';
 import Spinner from '../components/Spinner.js';
 import apiFetch from '../utils/api.js';
+import { useActiveSite, withSiteId } from '../utils/siteScope.js';
+import {
+  buildPatternRegistry,
+  formatSourceSites,
+  type PatternAuditRow,
+  type RegistryPattern,
+  type RegistryScope,
+} from '../utils/patternRegistry.js';
 import { useEffectiveTheme } from '../stores/settingsStore.js';
 import {
   CANONICAL_DIMENSIONS,
@@ -27,36 +35,8 @@ import {
   type EvidenceLedgerProjection,
 } from '@aivis/shared-types';
 
-interface AuditRow {
-  id?: string;
-  url?: string;
-  visibility_score?: number;
-  seo_diagnostics?: Record<string, { status?: 'pass' | 'warn' | 'fail' }>;
-  recommendations?: Array<{
-    title?: string;
-    description?: string;
-    implementation?: string;
-    category?: string;
-  }>;
+interface AuditRow extends PatternAuditRow {
   query_insights?: Array<{ query?: string; niche?: string; score?: number }>;
-}
-
-interface RegistryPattern {
-  id: string;
-  label: string;
-  category: 'schema' | 'content' | 'entity' | 'mandatory_seo';
-  observedCount: number;
-  impactScore: number;
-  status: 'recurring' | 'emerging';
-}
-
-function normalizeCategory(raw?: string): RegistryPattern['category'] {
-  const v = (raw || '').toLowerCase();
-  if (v.includes('schema') || v.includes('json-ld')) return 'schema';
-  if (v.includes('entity') || v.includes('brand')) return 'entity';
-  if (v.includes('seo') || v.includes('wcag') || v.includes('robots') || v.includes('canonical'))
-    return 'mandatory_seo';
-  return 'content';
 }
 
 /** Real ledger entry IDs are long (`ledger:<auditId>:<kind>:<ref>`); show the tail. */
@@ -120,7 +100,13 @@ export default function EvidenceRegistryPage() {
   const effectiveTheme = useEffectiveTheme();
   const isLightTheme = effectiveTheme === 'light';
   const [loading, setLoading] = useState(true);
-  const [audits, setAudits] = useState<AuditRow[]>([]);
+  // Picked site in the top bar. The ledger and the site layer of the Pattern
+  // Registry read only its audits; the global layer reads all of the user's.
+  const activeSite = useActiveSite();
+  const activeSiteId = activeSite?.id ?? null;
+  const [allAudits, setAllAudits] = useState<AuditRow[]>([]);
+  const [siteAudits, setSiteAudits] = useState<AuditRow[]>([]);
+  const [registryScope, setRegistryScope] = useState<RegistryScope>('site');
   const [latestProjection, setLatestProjection] = useState<EvidenceLedgerProjection | null>(null);
   const [projectionLocked, setProjectionLocked] = useState(false);
   const [query, setQuery] = useState('');
@@ -132,18 +118,34 @@ export default function EvidenceRegistryPage() {
   useEffect(() => {
     let cancelled = false;
     const load = async () => {
-      try {
-        const response = await apiFetch('/api/audits?limit=40');
+      setLoading(true);
+      setLatestProjection(null);
+      setProjectionLocked(false);
+      const readRows = async (path: string): Promise<AuditRow[]> => {
+        const response = await apiFetch(path);
         const payload = (await response.json().catch(() => null)) as
           { audits?: AuditRow[] } | AuditRow[] | null;
-        const rows = Array.isArray(payload)
+        return Array.isArray(payload)
           ? payload
           : Array.isArray(payload?.audits)
             ? payload.audits
             : [];
-        if (!cancelled) setAudits(rows);
+      };
+      try {
+        const [allRows, siteRows] = await Promise.all([
+          readRows('/api/audits?limit=40'),
+          activeSiteId
+            ? readRows(withSiteId('/api/audits?limit=40', activeSiteId))
+            : Promise.resolve<AuditRow[]>([]),
+        ]);
+        if (!cancelled) {
+          setAllAudits(allRows);
+          setSiteAudits(siteRows);
+        }
 
-        const latestAuditId = String(rows?.[0]?.id || '').trim();
+        // The ledger shows the latest audit of the picked site, never another site's.
+        const ledgerRows = activeSiteId ? siteRows : allRows;
+        const latestAuditId = String(ledgerRows?.[0]?.id || '').trim();
         if (latestAuditId && UUID_RE.test(latestAuditId)) {
           const projectionResponse = await apiFetch(
             `/api/cite-ledger/audit/${encodeURIComponent(latestAuditId)}/projection`
@@ -165,70 +167,13 @@ export default function EvidenceRegistryPage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeSiteId]);
 
-  const registry = useMemo(() => {
-    const map = new Map<string, RegistryPattern>();
-
-    audits.forEach((audit) => {
-      const recs = Array.isArray(audit.recommendations) ? audit.recommendations : [];
-      recs.forEach((rec, idx) => {
-        const label = (rec.title || rec.description || `Pattern ${idx + 1}`).trim();
-        if (!label) return;
-        const id = label.toLowerCase();
-        const prev = map.get(id);
-        const weight =
-          typeof audit.visibility_score === 'number'
-            ? Math.max(1, Math.round((100 - audit.visibility_score) / 10))
-            : 1;
-
-        if (!prev) {
-          map.set(id, {
-            id,
-            label,
-            category: normalizeCategory(rec.category || rec.implementation || rec.title),
-            observedCount: 1,
-            impactScore: weight,
-            status: 'emerging',
-          });
-          return;
-        }
-
-        prev.observedCount += 1;
-        prev.impactScore += weight;
-      });
-
-      const seo = audit.seo_diagnostics;
-      if (seo && typeof seo === 'object') {
-        Object.entries(seo).forEach(([check, value]) => {
-          if (value?.status !== 'fail') return;
-          const label = `Mandatory SEO: ${check.replace(/_/g, ' ')}`;
-          const id = label.toLowerCase();
-          const prev = map.get(id);
-          if (!prev) {
-            map.set(id, {
-              id,
-              label,
-              category: 'mandatory_seo',
-              observedCount: 1,
-              impactScore: 2,
-              status: 'emerging',
-            });
-            return;
-          }
-          prev.observedCount += 1;
-          prev.impactScore += 2;
-        });
-      }
-    });
-
-    return [...map.values()]
-      .map((item) => ({
-        ...item,
-        status: item.observedCount >= 3 ? ('recurring' as const) : ('emerging' as const),
-      }))
-      .sort((a, b) => b.impactScore - a.impactScore);
-  }, [audits]);
+  // Without a picked site only the global layer exists.
+  const effectiveScope: RegistryScope = activeSite ? registryScope : 'global';
+  const registryAudits = effectiveScope === 'site' ? siteAudits : allAudits;
+  const registry = useMemo(() => buildPatternRegistry(registryAudits), [registryAudits]);
+  const ledgerAudits = activeSite ? siteAudits : allAudits;
 
   const filteredRegistry = useMemo(() => {
     return registry.filter((item) => {
@@ -248,7 +193,7 @@ export default function EvidenceRegistryPage() {
 
   useEffect(() => {
     setRegistryPage(1);
-  }, [query, categoryFilter]);
+  }, [query, categoryFilter, effectiveScope, activeSiteId]);
 
   useEffect(() => {
     if (registryPage > totalRegistryPages) {
@@ -530,7 +475,7 @@ export default function EvidenceRegistryPage() {
                 <Database className="mx-auto mb-3 h-8 w-8 text-slate-600" />
                 <p className="text-sm font-medium text-slate-300">No ledger entries yet</p>
                 <p className="mt-1 text-xs text-slate-500">
-                  {audits.length > 0
+                  {ledgerAudits.length > 0
                     ? 'Your latest audit has no ledger entries stored. Run a new audit to record them.'
                     : 'Run your first audit to populate the cite ledger.'}
                 </p>
@@ -694,9 +639,35 @@ export default function EvidenceRegistryPage() {
                   </p>
                   <h2 className="mt-0.5 text-base font-bold text-white">Pattern Registry</h2>
                   <p className="mt-0.5 text-xs text-slate-400">
-                    Recommendations and failed SEO checks across your last {audits.length} audits,
-                    grouped by title. Recurring means seen in 3 or more audits.
+                    {effectiveScope === 'site' && activeSite
+                      ? `Recommendations and failed SEO checks from your last ${registryAudits.length} audits of ${activeSite.domain} only, grouped by title.`
+                      : `Global layer: recommendations and failed SEO checks across your last ${registryAudits.length} audits of all your sites, grouped by title. These are cross-site observations, not findings verified for any one site. Each row lists the sites it came from.`}{' '}
+                    Recurring means seen in 3 or more audits.
                   </p>
+                  {activeSite && (
+                    <div
+                      role="group"
+                      aria-label="Pattern Registry scope"
+                      className="mt-3 inline-flex rounded-lg border border-slate-700 bg-slate-950 p-0.5 text-xs"
+                    >
+                      {(
+                        [
+                          ['site', activeSite.domain],
+                          ['global', 'All my sites (global)'],
+                        ] as const
+                      ).map(([scope, text]) => (
+                        <button
+                          key={scope}
+                          type="button"
+                          aria-pressed={effectiveScope === scope}
+                          onClick={() => setRegistryScope(scope)}
+                          className={`rounded-md px-3 py-1.5 font-medium transition-colors ${effectiveScope === scope ? 'bg-slate-700 text-white' : 'text-slate-400 hover:text-slate-200'}`}
+                        >
+                          {text}
+                        </button>
+                      ))}
+                    </div>
+                  )}
                 </div>
                 <div className="flex flex-col gap-2 sm:flex-row">
                   <div className="relative">
@@ -727,8 +698,9 @@ export default function EvidenceRegistryPage() {
               </div>
             </div>
 
-            <div className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 border-b border-slate-700/60 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
+            <div className="grid grid-cols-[minmax(0,1.2fr)_150px_120px_100px_80px_150px] gap-4 border-b border-slate-700/60 px-5 py-3 text-[10px] font-semibold uppercase tracking-[0.12em] text-slate-500">
               <span>Pattern</span>
+              <span>Seen on</span>
               <span>Category</span>
               <span title="Sum over audits of (100 − score) ÷ 10, so issues on lower-scoring audits rank higher. Failed SEO checks add 2 each.">
                 Priority
@@ -739,18 +711,28 @@ export default function EvidenceRegistryPage() {
 
             {filteredRegistry.length === 0 ? (
               <div className="py-10 text-center text-sm text-slate-400">
-                No registry patterns match your filter.
+                {registryAudits.length === 0
+                  ? effectiveScope === 'site' && activeSite
+                    ? `No audits of ${activeSite.domain} yet. Run an audit of it to build its registry.`
+                    : 'No audits yet. Run an audit to build the registry.'
+                  : 'No registry patterns match your filter.'}
               </div>
             ) : (
               <div className="divide-y divide-slate-800">
                 {pagedRegistry.map((item) => (
                   <div
                     key={item.id}
-                    className="grid grid-cols-[minmax(0,1.2fr)_140px_100px_80px_170px] gap-4 px-5 py-3"
+                    className="grid grid-cols-[minmax(0,1.2fr)_150px_120px_100px_80px_150px] gap-4 px-5 py-3"
                   >
                     <div className="min-w-0">
                       <p className="truncate text-sm font-medium text-white">{item.label}</p>
                     </div>
+                    <span
+                      className="truncate font-mono text-xs text-slate-400"
+                      title={`Source sites: ${item.sourceSites.join(', ')}`}
+                    >
+                      {formatSourceSites(item.sourceSites)}
+                    </span>
                     <span className="text-xs capitalize text-slate-400">
                       {item.category.replace('_', ' ')}
                     </span>

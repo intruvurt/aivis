@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue.js';
-import { hasConsent, setConsentValue } from './CookieConsent.js';
+import { hasConsentDecision, setConsentValue } from './CookieConsent.js';
 
 const FOCUSABLE_SELECTOR =
   'button:not([disabled]), [href], input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
@@ -11,7 +11,9 @@ export function ConsentBanner() {
   const previouslyFocusedRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
-    if (hasConsent()) return;
+    // A rejection is a decision too: only accepted used to count, so the
+    // banner came back on every page load for visitors who said no.
+    if (hasConsentDecision()) return;
 
     previouslyFocusedRef.current = document.activeElement as HTMLElement | null;
     setVisible(true);

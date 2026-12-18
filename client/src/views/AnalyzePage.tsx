@@ -1901,7 +1901,7 @@ const AnalyzePage: React.FC = () => {
       }
       if (err?.message?.toLowerCase().includes('upstream unreachable')) {
         setError(
-          'Analysis service is temporarily unavailable (upstream unreachable). Please retry in a minute while we restore backend availability.'
+          'Analysis service is temporarily unavailable. Please try again in a minute.'
         );
         return;
       }

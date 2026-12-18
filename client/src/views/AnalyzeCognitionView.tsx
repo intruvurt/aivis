@@ -183,7 +183,7 @@ function buildTimelineFlash(event: unknown): string | null {
 
   if (event.type === 'HTML_FETCHED') {
     const kb = Math.max(1, Math.round((event.bytes || 0) / 1024));
-    return `Fetched ${kb}kb HTML payload`;
+    return `Fetched ${kb}kb of page HTML`;
   }
 
   if (event.type === 'DOM_PARSED') {

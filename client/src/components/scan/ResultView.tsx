@@ -382,7 +382,7 @@ export function ResultView({ result }: Props) {
                   ? escalationState === 'sending'
                     ? 'Escalation in progress…'
                     : escalationState === 'sent'
-                      ? 'Escalated to backend support queue.'
+                      ? 'Sent to our support team.'
                       : escalationState === 'failed'
                         ? 'Escalation failed. Submit manually via Support.'
                         : 'Preparing escalation…'

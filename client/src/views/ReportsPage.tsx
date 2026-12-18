@@ -592,7 +592,7 @@ function getReauditNarrative(step: string, url: string): ReauditNarrative {
     return {
       eyebrow: 'Target resolution',
       detail: [
-        `Resolving canonical host for ${hostname}.`,
+        `Finding the main address for ${hostname}.`,
         'Establishing the crawl target and request lineage.',
         'Preparing the evidence envelope for a fresh citation-readiness pass.',
       ],

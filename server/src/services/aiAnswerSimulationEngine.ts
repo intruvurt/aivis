@@ -16,17 +16,18 @@
  * 5. Aggregate to a SimulationRunResult with temporal drift (vs last run)
  *
  * Execution model:
- *   Signal/Agency/Scorefix → 6 models (Claude Sonnet 4.5, Perplexity Sonar Pro, Grok 4.3, GLM-5.2, Mistral Small 3.2, Gemini 2.5 Flash Lite)
- *   Alignment              → 4 models (Claude Sonnet 4.5, Perplexity Sonar, GLM-5.2, Mistral Small 3.2)
+ *   Signal/Agency/Scorefix → 4 models (GPT-5 mini by default, Perplexity Sonar, Claude Sonnet 5.5, Gemini 2.5 Flash Lite)
+ *   Alignment              → 3 models (GPT-5 mini by default, Perplexity Sonar, Claude Sonnet 5.5)
  *   Observer/Starter       → web search only (AI probing disabled; no cost)
  *
  * Security: No user-supplied strings passed to eval/exec. All entity names
  * are sanitised to printable ASCII before query construction.
  */
 
-import { callAIProvider, SIGNAL_AI1, SIGNAL_AI2, SIGNAL_AI3, ALIGNMENT_PRIMARY, normalizeAiProvider, AiProviderConfig } from './aiProviders.js';
+import { callAIProvider, ALIGNMENT_PRIMARY, normalizeAiProvider, AiProviderConfig } from './aiProviders.js';
 import { getPool } from './postgresql.js';
 import { RUNTIME_MODEL_PROFILE } from '../config/runtimeModelProfile.js';
+import { modelShortName } from './citationRankingEngine.js';
 import type {
     ModelSimulationOutput,
     QuerySimulationResult,
@@ -54,7 +55,8 @@ const OPENAI_GPT5_PRIMARY: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
     model: RUNTIME_MODEL_PROFILE.simulation,
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'Simulation Primary',
+    // Reports show this label per engine, so it names the real model.
+    label: modelShortName(RUNTIME_MODEL_PROFILE.simulation),
 });
 
 // Perplexity Sonar: search-grounded LLM — answers with real-time web context,
@@ -73,18 +75,20 @@ const PERPLEXITY_SONAR_LITE: ProviderRef = normalizeAiProvider({
     label: 'Perplexity Sonar',
 });
 
-const GLM: ProviderRef = normalizeAiProvider({
+// Owner decision (18 Dec 2026): Grok, GLM and Mistral are out of the answer
+// engines; Claude is in. Sonnet 5.5 is what most Claude users get.
+const CLAUDE_SONNET: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'z-ai/glm-5.2',
+    model: 'anthropic/claude-sonnet-5.5',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'GLM-5.2',
+    label: 'Claude Sonnet 5.5',
 });
 
-const GROK: ProviderRef = normalizeAiProvider({
+const GEMINI_FLASH_LITE: ProviderRef = normalizeAiProvider({
     provider: 'openrouter',
-    model: 'x-ai/grok-4.3',
+    model: 'google/gemini-2.5-flash-lite',
     endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-    label: 'Grok 4.3',
+    label: 'Gemini 2.5 Flash Lite',
 });
 
 const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
@@ -96,21 +100,16 @@ const TIER_MODELS: Record<SimulationTier, ProviderRef[]> = {
     alignment: [
         OPENAI_GPT5_PRIMARY,
         PERPLEXITY_SONAR_LITE,
-        GLM,
-        normalizeAiProvider({
-            provider: 'openrouter',
-            model: 'mistralai/mistral-small-3.2-24b-instruct',
-            endpoint: 'https://openrouter.ai/api/v1/chat/completions',
-            label: 'Mistral Small 3.2',
-        }),
+        CLAUDE_SONNET,
     ],
+    // Before 18 Dec 2026 this list relabelled SIGNAL_AI2 (x-ai/grok-4.3) as
+    // "Mistral Small 3.2" and SIGNAL_AI3 (z-ai/glm-5.2) as "Gemini 2.5 Flash
+    // Lite", so Grok and GLM were each asked twice under two names.
     signal: [
         OPENAI_GPT5_PRIMARY,
         PERPLEXITY_SONAR,
-        GROK,
-        GLM,
-        normalizeAiProvider({ ...SIGNAL_AI2, label: 'Mistral Small 3.2' }),
-        normalizeAiProvider({ ...SIGNAL_AI3, label: 'Gemini 2.5 Flash Lite' }),
+        CLAUDE_SONNET,
+        GEMINI_FLASH_LITE,
     ],
 };
 

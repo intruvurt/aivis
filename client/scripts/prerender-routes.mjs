@@ -4,6 +4,7 @@ import path from 'node:path';
 import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
+import { buildSearchIndex, SEARCH_INDEX_PATH } from './lib/agent-search.mjs';
 
 // Canonical Organization facts shared with index.html and the React schema builders.
 const ENTITY_FACTS = JSON.parse(
@@ -4311,6 +4312,9 @@ let routesWithoutJsonLd = 0;
 let citableRoutesChecked = 0;
 const imageAuditResults = [];
 
+// Pages fed to the Search for Agents index (dist/agent-search-index.json).
+const agentSearchPages = [];
+
 for (const route of routes) {
   if (PRERENDER_SKIP.has(route.path)) continue;
   const html = prerenderHtml(route);
@@ -4364,6 +4368,12 @@ for (const route of routes) {
     const markdownPath =
       route.path === '/' ? path.join(distDir, 'index.md') : path.join(targetDir, 'index.md');
     fs.writeFileSync(markdownPath, markdown, 'utf8');
+    agentSearchPages.push({
+      path: route.path.endsWith('/') ? route.path : `${route.path}/`,
+      title: route.title,
+      description: route.description,
+      markdown,
+    });
 
     console.log(
       `[prerender] ✅ wrote ${targetPath} (+ index.md, ${jsonLdValidation.blockCount} JSON-LD blocks)`
@@ -4386,6 +4396,25 @@ if (fs.existsSync(indexPath)) {
   });
   fs.writeFileSync(path.join(distDir, 'index.md'), homeMarkdown, 'utf8');
   console.log(`[prerender] ✅ wrote ${path.join(distDir, 'index.md')} (homepage markdown)`);
+  agentSearchPages.unshift({
+    path: '/',
+    title: homeTitle,
+    description: homeDescription,
+    markdown: homeMarkdown,
+  });
+}
+
+// Search for Agents index, read by functions/_middleware.js to answer
+// GET /.well-known/search?q={query}.
+{
+  const searchIndex = buildSearchIndex(agentSearchPages);
+  const searchIndexPath = path.join(distDir, SEARCH_INDEX_PATH.replace(/^\//, ''));
+  fs.writeFileSync(searchIndexPath, JSON.stringify(searchIndex), 'utf8');
+  console.log(
+    `[prerender] ✅ wrote ${searchIndexPath} (${searchIndex.docs.length} pages, ${Math.round(
+      fs.statSync(searchIndexPath).size / 1024
+    )} KB)`
+  );
 }
 
 // VALIDATION GATE 4: Check all canonicals are unique

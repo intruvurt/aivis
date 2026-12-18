@@ -1,0 +1,51 @@
+{
+  "specVersion": "0.9",
+  "host": {
+    "displayName": "AiVIS",
+    "identifier": "aivis.biz",
+    "documentationUrl": "https://aivis.biz/api-docs",
+    "logoUrl": "https://aivis.biz/aivis-logo.webp"
+  },
+  "entries": [
+    {
+      "identifier": "urn:air:aivis.biz:cite-ledger:mcp",
+      "displayName": "AiVIS Cite Ledger MCP server",
+      "type": "application/mcp-server-card+json",
+      "url": "https://aivis.biz/.well-known/mcp/server-card.json",
+      "description": "MCP tools to run AI visibility audits on a URL, read audit results, test citations and get remediation plans. Requires an AiVIS API key (avis_*).",
+      "tags": ["ai-visibility", "citations", "audit", "mcp"],
+      "representativeQueries": [
+        "Audit how AI answer engines read and cite my website",
+        "Check whether ChatGPT or Perplexity would cite this page",
+        "Get a remediation plan to improve AI citation readiness for a URL",
+        "Fetch the results of an AiVIS audit"
+      ]
+    },
+    {
+      "identifier": "urn:air:aivis.biz:api-v1:openapi",
+      "displayName": "AiVIS API v1 (OpenAPI)",
+      "type": "application/vnd.oai.openapi+json",
+      "url": "https://api.aivis.biz/api/v1/openapi.json",
+      "description": "OpenAPI description of the AiVIS REST API: audits, analytics, competitors, evidence and benchmarks. Bearer API key or OAuth token.",
+      "tags": ["openapi", "rest", "ai-visibility"],
+      "representativeQueries": [
+        "REST API for AI search visibility audits",
+        "List my AiVIS audits and their scores",
+        "API to benchmark a site's AI citation readiness against competitors"
+      ]
+    },
+    {
+      "identifier": "urn:air:aivis.biz:auth:auth-md",
+      "displayName": "AiVIS agent authentication guide (auth.md)",
+      "type": "text/markdown",
+      "url": "https://aivis.biz/auth.md",
+      "description": "How agents get credentials for the AiVIS API today (user-issued API key or OAuth authorization code) and which flows are not available yet.",
+      "tags": ["auth", "oauth", "api-key"],
+      "representativeQueries": [
+        "How does an agent authenticate with the AiVIS API",
+        "Get an API key for AiVIS",
+        "Does AiVIS support OAuth for agents"
+      ]
+    }
+  ]
+}

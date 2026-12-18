@@ -595,6 +595,11 @@
         "next_actions": []
       }
     </script>
+      <!-- Search for Agents: site-wide search endpoint (client/functions/_middleware.js) -->
+    <meta name="agent:endpoint" content="https://aivis.biz/.well-known/search?q={query}" />
+    <meta name="agent:method" content="GET" />
+    <meta name="agent:instructions" content="Use this search API to find relevant content across aivis.biz instead of crawling individual pages. Replace {query} with a URL-encoded search query. Results are returned as text/markdown." />
+    <meta name="agent:documentation" content="https://aivis.biz/llms.txt" />
   </head>
   <body>
     <nav>

@@ -10,6 +10,16 @@
 //
 // Ref: https://developers.cloudflare.com/fundamentals/reference/markdown-for-agents/
 
+import {
+  SEARCH_PATH,
+  SEARCH_INDEX_PATH,
+  prepareIndex,
+  searchDocs,
+  renderSearchMarkdown,
+  parseSearchParams,
+  withAgentFrontMatter,
+} from '../scripts/lib/agent-search.mjs';
+
 const TOKEN_CHARS = 4; // rough chars-per-token estimate for X-Markdown-Tokens
 
 function wantsMarkdown(accept) {
@@ -138,8 +148,107 @@ async function withReportPreview(request, next) {
     .transform(response);
 }
 
+// ── Search for Agents ───────────────────────────────────────────────────────
+// GET /.well-known/search?q={query} (or QUERY with a text/plain or JSON body)
+// returns Markdown results ranked over dist/agent-search-index.json, which
+// scripts/prerender-routes.mjs builds from every prerendered page's Markdown.
+// The parsed index is cached per isolate.
+const ACCEPT_QUERY = 'text/plain, application/json';
+let preparedIndexPromise = null;
+
+function loadPreparedIndex(env, origin) {
+  if (!preparedIndexPromise) {
+    preparedIndexPromise = env.ASSETS.fetch(
+      new Request(new URL(SEARCH_INDEX_PATH, origin).toString())
+    )
+      .then(async (res) => {
+        if (!res.ok) throw new Error(`index HTTP ${res.status}`);
+        return prepareIndex(await res.json());
+      })
+      .catch((err) => {
+        preparedIndexPromise = null; // retry on the next request
+        throw err;
+      });
+  }
+  return preparedIndexPromise;
+}
+
+function searchResponse(body, status, method, extra = {}) {
+  return new Response(method === 'HEAD' ? null : body, {
+    status,
+    headers: {
+      'Content-Type': 'text/markdown; charset=utf-8',
+      'Accept-Query': ACCEPT_QUERY,
+      'Access-Control-Allow-Origin': '*',
+      'Cache-Control': status === 200 ? 'public, max-age=300' : 'no-store',
+      'X-Content-Type-Options': 'nosniff',
+      'X-Robots-Tag': 'noindex',
+      ...extra,
+    },
+  });
+}
+
+async function handleAgentSearch(request, env) {
+  const method = request.method.toUpperCase();
+  if (method === 'OPTIONS') {
+    return new Response(null, {
+      status: 204,
+      headers: {
+        'Access-Control-Allow-Origin': '*',
+        'Access-Control-Allow-Methods': 'GET, HEAD, QUERY, OPTIONS',
+        'Access-Control-Allow-Headers': 'Content-Type, Accept',
+        'Accept-Query': ACCEPT_QUERY,
+      },
+    });
+  }
+  if (method !== 'GET' && method !== 'HEAD' && method !== 'QUERY') {
+    return searchResponse(
+      '# Search error\n\nUse GET /.well-known/search?q={query}.\n',
+      405,
+      method,
+      {
+        Allow: 'GET, HEAD, QUERY, OPTIONS',
+      }
+    );
+  }
+
+  const url = new URL(request.url);
+  let body = '';
+  if (method === 'QUERY') {
+    body = (await request.text()).slice(0, 4096);
+  }
+  const parsed = parseSearchParams(url, body, request.headers.get('content-type'));
+  if (parsed.error) {
+    return searchResponse(`# Search error\n\n${parsed.error}\n`, 400, method);
+  }
+
+  let prepared;
+  try {
+    prepared = await loadPreparedIndex(env, url.origin);
+  } catch {
+    return searchResponse(
+      '# Search unavailable\n\nThe site search index is not available right now. Retry shortly, or read https://aivis.biz/llms.txt.\n',
+      503,
+      method,
+      { 'Retry-After': '60' }
+    );
+  }
+
+  const { total, results } = searchDocs(prepared, parsed.q, parsed.limit);
+  return searchResponse(
+    renderSearchMarkdown(parsed.q, results, { origin: url.origin, total }),
+    200,
+    method
+  );
+}
+
 export async function onRequest(context) {
   const { request, next, env } = context;
+
+  const { pathname: requestPath } = new URL(request.url);
+  if (requestPath === SEARCH_PATH || requestPath === `${SEARCH_PATH}/`) {
+    return handleAgentSearch(request, env);
+  }
 
   if (request.method !== 'GET' && request.method !== 'HEAD') return next();
 
@@ -171,7 +280,8 @@ export async function onRequest(context) {
   // No markdown variant for this route -> serve the normal HTML response.
   if (!assetRes || !assetRes.ok) return next();
 
-  const markdown = await assetRes.text();
+  // Advertise Search for Agents in an `agent:` front-matter block.
+  const markdown = withAgentFrontMatter(await assetRes.text());
 
   const headers = new Headers({
     'Content-Type': 'text/markdown; charset=utf-8',

@@ -147,6 +147,9 @@ AiVIS implements eight core Laws that govern auditable, trustworthy citation:
 - **Founder:** Ryan Mason (https://wikidata.org/entity/Q140074864)
 - **API:** https://aivis.biz/api/v1/
 - **MCP:** https://aivis.biz/.well-known/mcp.json
+- **Site search for agents:** `GET https://aivis.biz/.well-known/search?q={query}` (replace `{query}` with a URL-encoded query). Returns `text/markdown` results ranked over every prerendered aivis.biz page, starting with `# Search results for: <query>`. Optional `limit` (1-20, default 10). No key needed. Search the site this way instead of crawling it.
+- **Agent authentication:** https://aivis.biz/auth.md
+- **Capability catalog (ARD):** https://aivis.biz/.well-known/ai-catalog.json
 - **Policy Questions:** ai-policy@aivis.biz
 - **Support:** support@aivis.biz
 

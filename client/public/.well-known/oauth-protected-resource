@@ -1,8 +1,9 @@
 {
   "resource": "https://aivis.biz",
-  "authorization_servers": ["https://aivis.biz"],
+  "resource_name": "AiVIS",
+  "authorization_servers": ["https://api.aivis.biz"],
   "scopes_supported": ["read:audits", "read:analytics", "write:audits"],
   "bearer_methods_supported": ["header"],
-  "resource_documentation": "https://aivis.biz/api-docs",
+  "resource_documentation": "https://aivis.biz/auth.md",
   "dns_aid_discovery": "https://aivis.biz/.well-known/dns-aid"
 }

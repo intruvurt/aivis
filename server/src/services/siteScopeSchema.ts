@@ -23,6 +23,16 @@ export function auditHostSql(alias = 'a'): string {
   return `aivis_site_host(COALESCE(NULLIF(${alias}.normalized_url, ''), ${alias}.url))`;
 }
 
+/**
+ * SQL condition: the URL in `urlExpr` belongs to the site domain bound at
+ * `domainParam` (e.g. "$2"), by the same host rule as the trigger. For tables
+ * that have a URL but no site_id yet, such as citation_tests.
+ */
+export function urlInSiteDomainSql(urlExpr: string, domainParam: string): string {
+  const host = `aivis_site_host(${urlExpr})`;
+  return `(${host} = ${domainParam}::text OR right(${host}, length(${domainParam}::text) + 1) = '.' || ${domainParam}::text)`;
+}
+
 export const AUDIT_SITE_SCOPE_STATEMENTS: string[] = [
   `ALTER TABLE audits ADD COLUMN IF NOT EXISTS site_id UUID REFERENCES workspace_sites(id) ON DELETE SET NULL`,
   `CREATE INDEX IF NOT EXISTS idx_audits_site_created_desc ON audits(site_id, created_at DESC) WHERE site_id IS NOT NULL`,

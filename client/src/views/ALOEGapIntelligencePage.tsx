@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame.js';
 import { apiFetch } from '../utils/api.js';
+import { useActiveSite, withSiteId } from '../utils/siteScope.js';
 import { ALOE_GAP_META } from '../constants/aloeSeedPrompts.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -126,9 +127,13 @@ export default function ALOEGapIntelligencePage() {
   const [loading, setLoading] = useState(true);
   const [fixing, setFixing] = useState<string | null>(null);
 
+  // Picked site in the top bar; null means no site picked (user-wide view).
+  const activeSiteId = useActiveSite()?.id ?? null;
+
   useEffect(() => {
     let cancelled = false;
-    apiFetch('/api/aloe/gaps')
+    setLoading(true);
+    apiFetch(withSiteId('/api/aloe/gaps', activeSiteId))
       .then((r) => r.json())
       .then((res) => {
         if (!cancelled) setData(res);
@@ -140,7 +145,7 @@ export default function ALOEGapIntelligencePage() {
     return () => {
       cancelled = true;
     };
-  }, []);
+  }, [activeSiteId]);
 
   const handleFix = async (gapType: string) => {
     setFixing(gapType);

@@ -26,6 +26,7 @@ import {
 import AppPageFrame from '../components/AppPageFrame.js';
 import toast from 'react-hot-toast';
 import { apiFetch } from '../utils/api.js';
+import { useActiveSite, withSiteId } from '../utils/siteScope.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
@@ -378,6 +379,8 @@ export default function ALOEDashboardPage() {
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
   const [dims, setDims] = useState<DimRow[]>([]);
   const token = useAuthStore((s) => s.token);
+  // Picked site in the top bar; null means no site picked (user-wide view).
+  const activeSiteId = useActiveSite()?.id ?? null;
   const userTier = useAuthStore((s) => (s as any).user?.tier as string | undefined);
   // Was an exact list that left out Signal. The server gate is Alignment or higher.
   const canRunAll = hasPlanAccess(
@@ -396,7 +399,8 @@ export default function ALOEDashboardPage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
-    apiFetch('/api/aloe/dashboard')
+    setError(null);
+    apiFetch(withSiteId('/api/aloe/dashboard', activeSiteId))
       .then(async (r) => {
         const res = await r.json().catch(() => null);
         // An error body ({ success:false, error }) used to be stored as dashboard data.
@@ -416,7 +420,7 @@ export default function ALOEDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, activeSiteId]);
 
   useEffect(() => {
     let cancelled = false;
@@ -427,7 +431,7 @@ export default function ALOEDashboardPage() {
             ? apiFetch('/api/features/notifications?limit=12')
             : Promise.resolve(new Response(null, { status: 204 })),
           apiFetch('/api/features/alerts?limit=12&status=ALL'),
-          apiFetch('/api/aloe/pages'),
+          apiFetch(withSiteId('/api/aloe/pages', activeSiteId)),
         ]);
         if (notificationsRes.status === 'fulfilled' && notificationsRes.value.ok && !cancelled) {
           const payload = await notificationsRes.value.json().catch(() => ({}) as any);
@@ -497,11 +501,12 @@ export default function ALOEDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, activeSiteId]);
 
   useEffect(() => {
     let cancelled = false;
-    apiFetch('/api/audits?limit=1&status=completed')
+    setDims([]);
+    apiFetch(withSiteId('/api/audits?limit=1&status=completed', activeSiteId))
       .then((r) => r.json())
       .then((res) => {
         if (cancelled) return;
@@ -524,7 +529,7 @@ export default function ALOEDashboardPage() {
     return () => {
       cancelled = true;
     };
-  }, [token]);
+  }, [token, activeSiteId]);
 
   const handleRunAll = async () => {
     setRunning(true);
@@ -533,7 +538,7 @@ export default function ALOEDashboardPage() {
       const r = await apiFetch('/api/aloe/autofix/run-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ mode: 'safe' }),
+        body: JSON.stringify({ mode: 'safe', ...(activeSiteId ? { site_id: activeSiteId } : {}) }),
       });
       const job: RunAllJob & { remediation_wizard?: { path?: string } } = await r.json();
       setRunJob(job);

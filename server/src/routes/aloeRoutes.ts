@@ -21,7 +21,9 @@
  */
 
 import { Router, type Request, type Response } from 'express';
-import { tenantQuery } from '../services/postgresql.js';
+import { getPool, tenantQuery } from '../services/postgresql.js';
+import { siteScopeFromRequest, type SiteScope } from '../services/siteScope.js';
+import { urlInSiteDomainSql } from '../services/siteScopeSchema.js';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
 import { resolveTenantContext } from '../middleware/tenantContext.js';
@@ -41,6 +43,30 @@ function userTier(req: Request): string {
 
 function userId(req: Request): string {
   return String((req as any).user?.id || '');
+}
+
+/**
+ * Picked site for this request (?site_id=, or site_id in the body).
+ * Returns undefined when an error response was already sent, null when no
+ * site was asked for (user-wide, as before), or the verified site.
+ */
+async function requestSite(req: Request, res: Response): Promise<SiteScope | null | undefined> {
+  const scope = await siteScopeFromRequest(getPool(), req, res);
+  return scope.handled ? undefined : scope.site;
+}
+
+/** Extra audits condition for a site, with its parameter appended to params. */
+function auditSiteSql(site: SiteScope | null, params: unknown[]): string {
+  if (!site) return '';
+  params.push(site.siteId);
+  return ` AND site_id = $${params.length}`;
+}
+
+/** Extra citation_tests condition (by URL host; that table has no site_id). */
+function citationSiteSql(site: SiteScope | null, params: unknown[], alias = 'ct'): string {
+  if (!site) return '';
+  params.push(site.domain);
+  return ` AND ${urlInSiteDomainSql(`${alias}.url`, `$${params.length}`)}`;
 }
 
 /** Require alignment+ tier for write/heavy ops */
@@ -74,15 +100,22 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   if (!uid) return res.status(401).json({ success: false, error: 'Unauthenticated' });
 
   try {
-    // Pull the latest audit for this user to seed real metrics
+    const site = await requestSite(req, res);
+    if (site === undefined) return;
+    const auditParams: unknown[] = [uid];
+    const auditSite = auditSiteSql(site, auditParams);
+    const ctParams: unknown[] = [uid];
+    const ctSite = citationSiteSql(site, ctParams);
+
+    // Latest audit of the picked site (or of the user when no site is picked)
     const auditRow = await tenantQuery(
       `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
-           AND status IN ('complete', 'completed')
+           AND status IN ('complete', 'completed')${auditSite}
          ORDER BY created_at DESC
          LIMIT 1`,
-      [uid],
+      auditParams,
     )
       .then((r: any) => r.rows[0] || null);
 
@@ -98,8 +131,8 @@ router.get('/dashboard', async (req: Request, res: Response) => {
          FROM citation_tests ct
          JOIN citation_results cr ON cr.citation_test_id = ct.id
          WHERE ct.user_id = $1
-           AND ct.created_at > NOW() - INTERVAL '30 days'`,
-      [uid],
+           AND ct.created_at > NOW() - INTERVAL '30 days'${ctSite}`,
+      ctParams,
     )
       .then((r: any) => r.rows[0] || { cited_count: '0', total_count: '0' })
       .catch(() => { ledgerDbError = true; return { cited_count: '0', total_count: '0' }; });
@@ -135,10 +168,10 @@ router.get('/dashboard', async (req: Request, res: Response) => {
            WHERE user_id = $1
              AND status IN ('complete', 'completed')
              AND visibility_score IS NOT NULL
-             AND created_at > NOW() - INTERVAL '30 days'
+             AND created_at > NOW() - INTERVAL '30 days'${auditSite}
            GROUP BY 1
            ORDER BY 1 ASC`,
-        [uid],
+        auditParams,
       )
         .then((r: any) => r.rows);
       trend = trendRows.map((row: any) => ({
@@ -163,10 +196,10 @@ router.get('/dashboard', async (req: Request, res: Response) => {
          JOIN citation_results cr ON cr.citation_test_id = ct.id
          WHERE ct.user_id = $1
            AND cr.mentioned = false
-           AND ct.created_at > NOW() - INTERVAL '30 days'
+           AND ct.created_at > NOW() - INTERVAL '30 days'${ctSite}
          ORDER BY ct.created_at DESC
          LIMIT 20`,
-      [uid],
+      ctParams,
     )
       .then((r: any) => r.rows)
       .catch(() => []);
@@ -198,6 +231,7 @@ router.get('/dashboard', async (req: Request, res: Response) => {
         missed_prompts: missedPrompts,
         fixes_applied: fixesApplied,
         scanned_url: auditRow?.url ?? null,
+        site: site ? { id: site.siteId, domain: site.domain } : null,
         last_scan_at: auditRow?.created_at ? new Date(auditRow.created_at).toISOString() : null,
       },
       trend,
@@ -227,11 +261,17 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
     ? (req.body.mode as 'safe' | 'assisted' | 'autonomous')
     : 'safe';
 
-  // url is optional, fall back to the user's most recent audit URL
+  const site = await requestSite(req, res);
+  if (site === undefined) return;
+
+  // url is optional, fall back to the most recent audit URL of the picked
+  // site (or of the user when no site is picked)
   let url = String(req.body?.url || '').trim();
   if (!url) {
     try {
-      const row = await tenantQuery(`SELECT url FROM audits WHERE user_id = $1 ORDER BY created_at DESC LIMIT 1`, [uid])
+      const params: unknown[] = [uid];
+      const siteSql = auditSiteSql(site, params);
+      const row = await tenantQuery(`SELECT url FROM audits WHERE user_id = $1${siteSql} ORDER BY created_at DESC LIMIT 1`, params)
         .then((r: any) => r.rows[0] || null);
       url = row?.url ? String(row.url) : '';
     } catch {
@@ -287,10 +327,15 @@ router.get('/gaps', async (req: Request, res: Response) => {
 
 
   try {
-    // Pull recommendations from the latest complete audit
+    const site = await requestSite(req, res);
+    if (site === undefined) return;
+    const params: unknown[] = [uid];
+    const siteSql = auditSiteSql(site, params);
+
+    // Pull recommendations from the latest complete audit of the picked site
     const auditRow = await tenantQuery(
-      `SELECT result FROM audits WHERE user_id = $1 AND status IN ('complete', 'completed') ORDER BY created_at DESC LIMIT 1`,
-      [uid],
+      `SELECT result FROM audits WHERE user_id = $1 AND status IN ('complete', 'completed')${siteSql} ORDER BY created_at DESC LIMIT 1`,
+      params,
     )
       .then((r: any) => r.rows[0] || null);
 
@@ -397,14 +442,18 @@ router.get('/pages', async (req: Request, res: Response) => {
 
 
   try {
+    const site = await requestSite(req, res);
+    if (site === undefined) return;
+    const params: unknown[] = [uid];
+    const siteSql = auditSiteSql(site, params);
     const rows = await tenantQuery(
       `SELECT id, url, visibility_score, result, created_at
          FROM audits
          WHERE user_id = $1
-           AND status IN ('complete', 'completed')
+           AND status IN ('complete', 'completed')${siteSql}
          ORDER BY created_at DESC
          LIMIT 25`,
-      [uid],
+      params,
     )
       .then((r: any) => r.rows);
 

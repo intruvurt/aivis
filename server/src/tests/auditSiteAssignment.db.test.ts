@@ -8,7 +8,7 @@
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import pg from 'pg';
 import { randomUUID } from 'node:crypto';
-import { AUDIT_SITE_SCOPE_STATEMENTS, REASSIGN_AUDITS_FOR_SITE_SQL } from '../services/siteScopeSchema.js';
+import { AUDIT_SITE_SCOPE_STATEMENTS, REASSIGN_AUDITS_FOR_SITE_SQL, urlInSiteDomainSql } from '../services/siteScopeSchema.js';
 import { resolveSiteScope } from '../services/siteScope.js';
 
 const DB_URL = String(process.env.SITE_SCOPE_TEST_DATABASE_URL || '').trim();
@@ -96,6 +96,19 @@ describe.skipIf(!DB_URL)('audit site assignment (Postgres)', () => {
     for (const [input, expected] of cases) {
       const { rows } = await client.query(`SELECT aivis_site_host($1) AS h`, [input]);
       expect(rows[0].h, input).toBe(expected);
+    }
+  });
+
+  it('urlInSiteDomainSql matches a domain and its subdomains only', async () => {
+    const cases: Array<[string, boolean]> = [
+      ['https://example.com/x', true],
+      ['https://www.blog.example.com/', true],
+      ['https://notexample.com/', false],
+      ['https://example.com.evil.io/', false],
+    ];
+    for (const [url, expected] of cases) {
+      const { rows } = await client.query(`SELECT ${urlInSiteDomainSql('$1::text', '$2')} AS m`, [url, 'example.com']);
+      expect(rows[0].m, url).toBe(expected);
     }
   });
 

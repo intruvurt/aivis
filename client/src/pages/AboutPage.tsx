@@ -1055,12 +1055,12 @@ export default function AboutPage() {
                 {
                   icon: CheckCircle2,
                   title: 'VANTA Monitoring',
-                  desc: 'Shown only when configured and wired to live backend.',
+                  desc: 'Shown only when your account is connected to Vanta.',
                 },
                 {
                   icon: GitBranch,
                   title: 'DRATA Evidence',
-                  desc: 'Active only when evidence collection is actually configured.',
+                  desc: 'Active only when Drata evidence collection is connected.',
                 },
               ].map((c, i) => (
                 <motion.div

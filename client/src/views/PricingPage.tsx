@@ -505,7 +505,7 @@ const PRICING_FAQ_ITEMS = [
   {
     question: 'How are pricing and limits enforced?',
     answer:
-      'Pricing display is informational. Runtime limits and eligibility are enforced server-side via /api/payment/pricing and validated at request time.',
+      'The prices on this page are what you pay. Your plan limits and feature access are checked each time you use a feature.',
   },
   {
     question: 'How do share links behave?',
@@ -1717,7 +1717,7 @@ export default function PricingPage() {
           <div className="mt-4 max-w-3xl mx-auto rounded-2xl border border-emerald-400/20 bg-emerald-500/[0.08] p-5 text-left">
             <h2 className="text-lg font-semibold text-white mb-2">How purchase actually works</h2>
             <div className="space-y-1.5 text-sm text-white/75 leading-relaxed">
-              <p>1. Select your tier and confirm your choice in-app.</p>
+              <p>1. Select your tier and confirm your choice.</p>
               <p>2. You are redirected to Stripe Checkout for secure payment.</p>
               <p>3. After payment, you return to AiVIS with your new tier entitlements active.</p>
             </div>
@@ -1905,42 +1905,14 @@ export default function PricingPage() {
         )}
 
         <section className="mt-16 rounded-2xl border border-white/10 bg-charcoal-light/60 p-6 surface-structured-muted">
-          <h2 className="text-lg font-semibold text-white">System Rules (Authoritative)</h2>
+          <h2 className="text-lg font-semibold text-white">How plans and limits work</h2>
           <ul className="mt-4 space-y-2.5 text-sm text-white/65">
-            <li>All pricing and limits resolve from /api/payment/pricing.</li>
-            <li>Feature access is enforced server-side at request time.</li>
-            <li>UI can display features, but backend determines eligibility.</li>
-            <li>Exports and share links are immutable snapshot artifacts, not live documents.</li>
-            <li>Score Fix operates as remediation credits independent of tier names.</li>
+            <li>Prices and limits shown here always match your account.</li>
+            <li>Feature access is checked each time you use a feature.</li>
+            <li>A feature listed on a plan is only available once that plan is active on your account.</li>
+            <li>Exports and share links are snapshots of a result. They do not update after you create them.</li>
+            <li>Score Fix is bought separately as fix credits and works on any plan.</li>
           </ul>
-        </section>
-
-        <section className="mt-6 rounded-2xl border border-white/10 bg-charcoal-light/60 p-6 surface-structured-muted">
-          <h2 className="text-lg font-semibold text-white">Feature Access Model</h2>
-          <p className="mt-2 text-sm text-white/55">
-            Capability resolution is flag-based, not label-based. Requests resolve user, tier,
-            feature flags, then runtime enforcement.
-          </p>
-          <div className="mt-3 rounded-xl border border-white/10 bg-charcoal/50 p-4">
-            <pre className="text-xs text-white/75 overflow-x-auto">{`user -> tier -> feature flags -> runtime enforcement`}</pre>
-          </div>
-          <div className="mt-3 flex flex-wrap gap-2 text-xs text-white/70">
-            {[
-              'audits_per_month',
-              'pdf_export',
-              'share_links',
-              'multi_model_validation',
-              'api_access',
-              'remediation_credits',
-            ].map((flag) => (
-              <span
-                key={flag}
-                className="px-2 py-1 rounded-full border border-white/12 bg-charcoal text-white/80"
-              >
-                {flag}
-              </span>
-            ))}
-          </div>
         </section>
 
         {/* ── Quick comparison table ──────────────────────── */}

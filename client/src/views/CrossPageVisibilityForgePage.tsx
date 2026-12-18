@@ -188,9 +188,9 @@ export default function CrossPageVisibilityForgePage() {
 
     setIsProcessing(true);
     setPipelineLog([
-      'Booting Cross-Page Visibility Forge',
-      'Requesting backend-authoritative entity extraction graph',
-      'Dispatching AI answer simulation via /api/simulate',
+      'Starting Cross-Page Visibility Forge',
+      'Mapping the entities in your content',
+      'Simulating how AI answers your question',
     ]);
 
     try {
@@ -248,7 +248,7 @@ export default function CrossPageVisibilityForgePage() {
           requiredTier="alignment"
           featurePreview={[
             'Cross-page entity graph extraction from your content fragments',
-            'Live AI simulation via platform-native /api/simulate pipeline',
+            'Live AI answer simulation based on your content',
             'Score outputs tied to citation probability and extractability quality',
           ]}
         />
@@ -419,8 +419,7 @@ export default function CrossPageVisibilityForgePage() {
                 ))}
               </div>
               <div className="mt-3 text-xs text-white/60">
-                CPVF is wired to <code>/api/simulate</code> so simulation quality tracks your
-                authenticated tier and workspace constraints.
+                Simulation depth follows your plan and workspace limits.
               </div>
             </div>
           </div>

@@ -42,3 +42,12 @@ describe('user-facing copy has no developer wording', () => {
     });
   }
 });
+
+describe('ALOE evidence ledger shows no hard-coded records', () => {
+  it('has no fixed EV ids or fixed confidence values', () => {
+    const src = readFileSync(resolve(__dirname, '..', 'views/ALOEDashboardPage.tsx'), 'utf8');
+    expect(src).not.toMatch(/evId="EV-/);
+    expect(src).not.toMatch(/conf="0\.\d+"/);
+    expect(src).not.toMatch(/badge="Live"/);
+  });
+});

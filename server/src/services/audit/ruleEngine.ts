@@ -11,6 +11,7 @@
  * Score version: 'v1'
  */
 
+import { SCORED_FAMILY_WEIGHT } from '../scoring/avsV3Registry.js';
 import { getPool } from '../postgresql.js';
 import { loadAccessibleAuditWithColumns } from '../auditAccess.js';
 import type { EvidenceItem } from './evidenceLedger.js';
@@ -149,17 +150,10 @@ const SCORE_VERSION = 'avs-v3';
 // hygiene was reduced from 52 → 32 because it is table-stakes, not a
 // differentiator. A tidy but anonymous, uncited site now scores in the
 // mid-50s–60s instead of the low-70s. Sum = 100.
+// Weights come from the AVS-v3 registry (one source, shared with the canonical
+// scoring contract). Bonus family `ecommerce` has no canonical dimension: 0.
 export const FAMILY_WEIGHT: Record<RuleFamily, number> = {
-  crawlability: 8,   // was 15
-  indexability: 6,   // was 10
-  renderability: 8,  // was 12
-  metadata: 10,      // was 15
-  schema: 18,        // was 20, structured data still critical for extraction
-  entity: 14,        // was 8 , entity clarity is a top AI-citation driver
-  content: 10,
-  citation: 8,
-  trust: 6,          // was 10
-  authority: 12,     // was 0 , off-page citation + on-page E-E-A-T now COUNT
+  ...SCORED_FAMILY_WEIGHT,
   // Bonus family, conditional, no penalty when the vertical does not apply
   ecommerce: 0,
 };

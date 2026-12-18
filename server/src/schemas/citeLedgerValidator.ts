@@ -1,3 +1,4 @@
+import { CANONICAL_WEIGHTS_BY_LABEL } from '../services/scoring/avsV3Registry.js';
 /**
  * avs-v3 Ten-Family Cite Ledger Validator — June 2026
  *
@@ -34,18 +35,7 @@ export const CANONICAL_DIMENSIONS = [
   'Security & Trust Signals',
 ] as const;
 
-export const CANONICAL_WEIGHTS = {
-  'Schema & Structured Data': 18,
-  'Entity & Heading Signals': 14,
-  'Authority & E-E-A-T': 12,
-  'Meta Tags & Open Graph': 10,
-  'Content Depth': 10,
-  'Crawlability & Bot Access': 8,
-  'Renderability & Page Speed': 8,
-  'Citation Signal Quality': 8,
-  'Indexability & Link Graph': 6,
-  'Security & Trust Signals': 6,
-} as const;
+export const CANONICAL_WEIGHTS = CANONICAL_WEIGHTS_BY_LABEL;
 
 export const TOTAL_WEIGHT_SUM = 100;
 

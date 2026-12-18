@@ -27,21 +27,13 @@ import type {
   ContentAnalysis,
   CategoryGrade,
 } from '@aivis/shared-types';
+import { SCORED_FAMILY_WEIGHT } from './scoring/avsV3Registry.js';
 import type { ScoreSnapshot, ScoreBreakdown } from './audit/ruleEngine.js';
 
-// ─── Weights (mirrors ruleEngine FAMILY_WEIGHT) ───────────────────────────────
+// ─── Weights (AVS-v3 registry; same values as ruleEngine FAMILY_WEIGHT) ───────
 // Used only for normalizing ScoreBreakdown family values to 0-100.
-const FAMILY_MAX: Readonly<ScoreBreakdown> = {
-  crawlability: 8,
-  indexability: 6,
-  renderability: 8,
-  metadata: 10,
-  schema: 18,
-  entity: 14,
-  content: 10,
-  citation: 8,
-  trust: 6,
-  authority: 12,
+export const FAMILY_MAX: Readonly<ScoreBreakdown> = {
+  ...SCORED_FAMILY_WEIGHT,
   ecommerce: 0,
 };
 

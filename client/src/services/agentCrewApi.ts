@@ -86,7 +86,7 @@ function errorText(body: any, status: number): string {
     if (first) return `${first[0]}: ${first[1]?.[0] ?? 'invalid'}`;
   }
   if (typeof body?.message === 'string') return body.message;
-  if (status === 503) return 'Agent Crew is in closed beta.';
+  if (status === 403) return 'Agent Crew is in closed beta.';
   return `Request failed (${status}).`;
 }
 

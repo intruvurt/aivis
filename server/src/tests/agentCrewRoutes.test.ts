@@ -77,7 +77,7 @@ describe('agent crew closed beta UX', () => {
   it('returns explicit closed beta status endpoint', async () => {
     const res = await request(makeApp()).get('/api/agent-crew/status');
 
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(403);
     expect(res.body.feature).toBe('agent_crew');
     expect(res.body.status).toBe('coming_soon');
   });
@@ -85,7 +85,7 @@ describe('agent crew closed beta UX', () => {
   it('blocks operational routes while closed beta is active', async () => {
     const res = await request(makeApp()).get('/api/agent-crew/workflows');
 
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(403);
     expect(res.body.status).toBe('coming_soon');
   });
 });
@@ -110,7 +110,7 @@ describe('agent crew beta testers', () => {
   it('still blocks users who are not on the list', async () => {
     currentUser = { id: 'u-2', email: 'someone@example.com', tier: 'signal' };
     const res = await request(makeApp()).get('/api/agent-crew/workflows');
-    expect(res.status).toBe(503);
+    expect(res.status).toBe(403);
   });
 
   it('reports access for the UI gate', async () => {

@@ -15,6 +15,13 @@ import {
   startSiteCrawl,
   streamCrawlProgress,
 } from "../controllers/siteCrawlController.js";
+import {
+  cancelAuditListHandler,
+  estimateAuditList,
+  getAuditListHandler,
+  listAuditListsHandler,
+  startAuditList,
+} from "../controllers/auditListController.js";
 
 type Handler = (req: Request, res: Response) => Promise<unknown>;
 
@@ -37,6 +44,12 @@ siteCrawlRouter.use(authRequired, workspaceRequired);
 siteCrawlRouter.get("/workers/health", safe(getWorkerHealth));
 siteCrawlRouter.get("/quota", safe(getCrawlQuota));
 siteCrawlRouter.get("/", safe(listSiteCrawls));
+// URL-list audits: a full audit for each listed URL, one at a time. Registered before /:jobId routes.
+siteCrawlRouter.get("/audit-lists", safe(listAuditListsHandler));
+siteCrawlRouter.post("/audit-lists/estimate", requireWorkspacePermission("audit:run"), safe(estimateAuditList));
+siteCrawlRouter.post("/audit-lists", requireWorkspacePermission("audit:run"), safe(startAuditList));
+siteCrawlRouter.get("/audit-lists/:listId", safe(getAuditListHandler));
+siteCrawlRouter.post("/audit-lists/:listId/cancel", requireWorkspacePermission("audit:run"), safe(cancelAuditListHandler));
 siteCrawlRouter.post("/start", requireWorkspacePermission("audit:run"), safe(startSiteCrawl));
 siteCrawlRouter.get("/:jobId/stream", safe(streamCrawlProgress));
 siteCrawlRouter.get("/:jobId/progress", safe(getCrawlProgressSnapshot));

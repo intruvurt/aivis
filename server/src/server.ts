@@ -499,6 +499,7 @@ import analyticsRoutes from "./routes/analyticsRoutes.js";
 import auditTraceSessionRoutes from "./routes/auditTraceSessionRoutes.js";
 import siteCrawlRouter from "./routes/siteCrawlRouter.js";
 import { resumeInterruptedCrawls } from "./controllers/siteCrawlController.js";
+import { resumeInterruptedAuditLists } from "./controllers/auditListController.js";
 import {
   startTrialExpiryLoop,
   stopTrialExpiryLoop,
@@ -25313,6 +25314,17 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       })
       .catch((err: Error) => {
         console.warn("[Startup] Site crawl resume error (non-fatal):", err.message);
+      });
+  }
+
+  // Resume URL-list audits a restart left mid-run (each URL is charged once).
+  if (databaseReady && runBackgroundLoops) {
+    resumeInterruptedAuditLists()
+      .then((n) => {
+        if (n > 0) console.log(`[Startup] Resumed ${n} URL-list audit run(s)`);
+      })
+      .catch((err: Error) => {
+        console.warn("[Startup] URL-list audit resume error (non-fatal):", err.message);
       });
   }
 

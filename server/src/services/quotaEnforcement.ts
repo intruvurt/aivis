@@ -81,6 +81,24 @@ function toCanonicalTier(raw: string): CanonicalTier {
   return normalized as CanonicalTier;
 }
 
+/** What a user can still spend on full audits right now, read the same way enforceAuditQuotaOrThrow charges. */
+export async function getAuditAllowance(userId: string): Promise<{ monthlyLimit: number; monthlyUsed: number; packCredits: number }> {
+  const { monthStartIso, monthEndIso } = getMonthBounds();
+  const pool = getPool();
+  const [userRes, usageRes, packCredits] = await Promise.all([
+    pool.query('SELECT tier FROM users WHERE id = $1 LIMIT 1', [userId]),
+    pool.query(
+      `SELECT COALESCE(SUM(requests), 0) AS used FROM usage_daily
+        WHERE user_id = $1 AND date >= $2::date AND date < $3::date`,
+      [userId, monthStartIso, monthEndIso],
+    ),
+    getAvailablePackCredits(userId),
+  ]);
+  const tier = toCanonicalTier(String(userRes.rows[0]?.tier || 'observer'));
+  const monthlyLimit = Number(TIER_LIMITS[tier]?.scansPerMonth ?? TIER_LIMITS.observer.scansPerMonth);
+  return { monthlyLimit, monthlyUsed: Number(usageRes.rows[0]?.used || 0), packCredits: Number(packCredits || 0) };
+}
+
 export async function enforceAuditQuotaOrThrow(args: {
   userId: string;
   traceId: string;

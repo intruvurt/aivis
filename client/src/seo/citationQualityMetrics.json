@@ -186,7 +186,7 @@
   "results": {
     "id": "results-aivis-biz-2026-12-18",
     "heading": "Results: aivis.biz, 18 December 2026",
-    "intro": "We ran these metrics on our own site. On 18 December 2026 an AiVIS audit of aivis.biz asked six AI engines 14 questions a buyer might ask. Eleven questions never name AiVIS and three do. A question counts as a mention when the engine's answer names AiVIS and the answer passes the check that rejects refusals and lookalike names. This is one run on one day, so treat it as a snapshot.",
+    "intro": "We ran these metrics on our own site. On 18 December 2026 an AiVIS audit of aivis.biz asked four AI engines 14 questions a buyer might ask. Eleven questions never name AiVIS and three do. A question counts as a mention when the engine's answer names AiVIS and the answer passes the check that rejects refusals and lookalike names. This is one run on one day, so treat it as a snapshot.",
     "auditId": "e5ba527c-9897-4dc1-8d97-f9be5d8248e9",
     "columns": [
       "Engine",
@@ -211,32 +211,18 @@
         "unbranded": "1 of 11 (9%)"
       },
       {
-        "engine": "Grok 4.3",
-        "answered": 5,
-        "named": 2,
-        "mir": "40%",
-        "unbranded": "2 of 5 (40%)"
+        "engine": "Grok 4.3 (two answers per question)",
+        "answered": 11,
+        "named": 5,
+        "mir": "45%",
+        "unbranded": "5 of 11 (45%)"
       },
       {
-        "engine": "GLM-5.2",
-        "answered": 6,
-        "named": 3,
-        "mir": "50%",
-        "unbranded": "3 of 6 (50%)"
-      },
-      {
-        "engine": "Mistral Small 3.2",
-        "answered": 6,
-        "named": 3,
-        "mir": "50%",
-        "unbranded": "3 of 6 (50%)"
-      },
-      {
-        "engine": "Gemini 2.5 Flash Lite",
-        "answered": 5,
-        "named": 3,
-        "mir": "60%",
-        "unbranded": "3 of 5 (60%)"
+        "engine": "GLM-5.2 (two answers per question)",
+        "answered": 11,
+        "named": 6,
+        "mir": "55%",
+        "unbranded": "6 of 11 (55%)"
       }
     ],
     "overall": [
@@ -247,7 +233,7 @@
     "weakSpots": [
       "Perplexity Sonar, the engine in this set that searches the web and cites sources, named AiVIS in only 1 of 11 questions that don't mention AiVIS.",
       "When AI answers name AiVIS without being asked about it, they don't link to aivis.biz. Being mentioned is not yet turning into being cited as a source.",
-      "Grok, GLM, Mistral and Gemini answered only 5 or 6 of the 14 questions in this run, so their rates come from small samples. One more mention would move each by 17 to 20 points.",
+      "Grok and GLM answered only the first 6 questions, up to two times each, because of a setup error in this run. All 6 of those questions leave AiVIS out. So their rates cover fewer and narrower questions than the other two engines' rates.",
       "The audit report itself shows 47% question coverage and a 24% citation share. Those figures include a site:aivis.biz web search that always finds the site. The numbers above leave that search out.",
       "Earlier AiVIS tests that asked only \"what is Aivis\" ranged from 28% to 100% between June and December 2026, so single runs move a lot."
     ],

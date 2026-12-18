@@ -124,8 +124,8 @@
       "definition": "AI Share of Voice is your brand's share of all brand mentions in AI answers to the tested prompts.",
       "formula": "AI-SOV = your brand mentions ÷ (your brand mentions + competitor mentions) × 100",
       "scale": "0 to 100%.",
-      "status": "live",
-      "statusNote": "Measured in the AI answer checks that run with an AiVIS audit."
+      "status": "defined",
+      "statusNote": "AiVIS records when an AI answer names your brand, but does not yet count competitor mentions in those answers, so this share is not published yet."
     },
     {
       "id": "share-of-citation",
@@ -176,11 +176,81 @@
     },
     {
       "question": "Which AiVIS citation metrics are measured from live AI answers today?",
-      "answer": "Mention Inclusion Rate, AI Share of Voice and Share of Citation are measured in live AiVIS checks today. The other metrics need inputs the live checks do not record yet, such as a graded accuracy score per citation, so AiVIS publishes their definitions and formulas but no numbers."
+      "answer": "Mention Inclusion Rate and Share of Citation are measured in live AiVIS checks today. The other metrics need inputs the live checks do not record yet, such as a graded accuracy score per citation, so AiVIS publishes their definitions and formulas but no numbers."
     },
     {
       "question": "Why does AiVIS not publish a score for every metric?",
       "answer": "A metric without real input data would be a made-up number. AiVIS shows a score only when it comes from observed AI answers, and marks the rest as defined but not yet measured."
     }
-  ]
+  ],
+  "results": {
+    "id": "results-aivis-biz-2026-12-18",
+    "heading": "Results: aivis.biz, 18 December 2026",
+    "intro": "We ran these metrics on our own site. On 18 December 2026 an AiVIS audit of aivis.biz asked six AI engines 14 questions a buyer might ask. Eleven questions never name AiVIS and three do. A question counts as a mention when the engine's answer names AiVIS and the answer passes the check that rejects refusals and lookalike names. This is one run on one day, so treat it as a snapshot.",
+    "auditId": "e5ba527c-9897-4dc1-8d97-f9be5d8248e9",
+    "columns": [
+      "Engine",
+      "Questions answered",
+      "Named AiVIS",
+      "Mention Inclusion Rate",
+      "Without the brand in the question"
+    ],
+    "engines": [
+      {
+        "engine": "GPT-5 mini (default answer model)",
+        "answered": 14,
+        "named": 5,
+        "mir": "36%",
+        "unbranded": "3 of 11 (27%)"
+      },
+      {
+        "engine": "Perplexity Sonar",
+        "answered": 14,
+        "named": 3,
+        "mir": "21%",
+        "unbranded": "1 of 11 (9%)"
+      },
+      {
+        "engine": "Grok 4.3",
+        "answered": 5,
+        "named": 2,
+        "mir": "40%",
+        "unbranded": "2 of 5 (40%)"
+      },
+      {
+        "engine": "GLM-5.2",
+        "answered": 6,
+        "named": 3,
+        "mir": "50%",
+        "unbranded": "3 of 6 (50%)"
+      },
+      {
+        "engine": "Mistral Small 3.2",
+        "answered": 6,
+        "named": 3,
+        "mir": "50%",
+        "unbranded": "3 of 6 (50%)"
+      },
+      {
+        "engine": "Gemini 2.5 Flash Lite",
+        "answered": 5,
+        "named": 3,
+        "mir": "60%",
+        "unbranded": "3 of 5 (60%)"
+      }
+    ],
+    "overall": [
+      "Mention Inclusion Rate, any engine: AiVIS was named in 6 of 14 questions (43%), 4 of the 11 questions that don't mention AiVIS (36%), and 2 of the 3 that do (67%).",
+      "Across all 50 answers, 19 named AiVIS (38%).",
+      "Share of Citation: 3 of the 41 source links in the answers pointed to aivis.biz (7%). All 3 came from questions that already name AiVIS. On the 11 questions that don't, aivis.biz was cited 0 times out of 33 links (0%)."
+    ],
+    "weakSpots": [
+      "Perplexity Sonar, the engine in this set that searches the web and cites sources, named AiVIS in only 1 of 11 questions that don't mention AiVIS.",
+      "When AI answers name AiVIS without being asked about it, they don't link to aivis.biz. Being mentioned is not yet turning into being cited as a source.",
+      "Grok, GLM, Mistral and Gemini answered only 5 or 6 of the 14 questions in this run, so their rates come from small samples. One more mention would move each by 17 to 20 points.",
+      "The audit report itself shows 47% question coverage and a 24% citation share. Those figures include a site:aivis.biz web search that always finds the site. The numbers above leave that search out.",
+      "Earlier AiVIS tests that asked only \"what is Aivis\" ranged from 28% to 100% between June and December 2026, so single runs move a lot."
+    ],
+    "notMeasured": "AI Share of Voice, Citation Precision, Recall, Claim Fidelity and the other metrics marked \"Defined, no published numbers yet\" were not measured in this run, for the reasons given on each metric."
+  }
 }

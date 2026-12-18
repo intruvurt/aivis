@@ -33,12 +33,15 @@ const EXPECTED_METRICS = [
 // Live metric id -> [server file, snippet proving the metric is computed there].
 const LIVE_SOURCES: Record<string, [string, string]> = {
   'mention-inclusion-rate': ['services/citationTester.ts', 'mention_rate:'],
-  'ai-share-of-voice': ['services/answerPresenceService.ts', 'ai_share_of_voice:'],
   'share-of-citation': ['services/answerPresenceService.ts', 'citation_share:'],
 };
 
 const percentWeights = (formula: string) =>
   [...formula.matchAll(/(\d+)%/g)].map((m) => Number(m[1]));
+
+// AI-SOV is computed in answerPresenceService, but the AI answer path hard-codes
+// competitor mentions to 0, so it reads 100% whenever the brand is named. It
+// stays "defined" until competitor mentions are counted.
 
 describe('citation quality metrics content', () => {
   it('defines all 13 metrics once, each with every field filled in', () => {
@@ -53,9 +56,17 @@ describe('citation quality metrics content', () => {
     }
   });
 
-  it('publishes no metric values, only definitions', () => {
-    const text = JSON.stringify(DOC);
+  it('keeps values out of the definitions; values live only in results', () => {
+    const text = JSON.stringify({ metrics: DOC.metrics, grade: DOC.grade, faq: DOC.faq });
     expect(text).not.toMatch(/\b(scored|scores|averages?)\s+\d+(\.\d+)?\s*(%|\/100)/i);
+  });
+
+  it('per-engine results add up', () => {
+    for (const e of DOC.results.engines) {
+      expect(e.named, e.engine).toBeLessThanOrEqual(e.answered);
+      expect(e.mir, e.engine).toBe(`${Math.round((100 * e.named) / e.answered)}%`);
+    }
+    expect(DOC.results.columns).toHaveLength(5);
   });
 
   it('CRS and grade weights add up to 100%', () => {

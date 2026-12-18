@@ -3204,6 +3204,21 @@ function buildCitationMetricsEnrichment(doc) {
         ],
       })),
       {
+        heading: doc.results.heading,
+        id: doc.results.id,
+        paragraphs: [doc.results.intro, ...doc.results.overall],
+        listItems: doc.results.engines.map(
+          (e) =>
+            `${e.engine}: answered ${e.answered}, named AiVIS in ${e.named} (${e.mir}). Without the brand in the question: ${e.unbranded}.`
+        ),
+      },
+      {
+        heading: 'Weak spots in the aivis.biz results',
+        id: 'results-weak-spots',
+        paragraphs: [doc.results.notMeasured],
+        listItems: doc.results.weakSpots,
+      },
+      {
         heading: 'Questions',
         id: 'metrics-faq',
         paragraphs: doc.faq.map((f) => `${f.question} ${f.answer}`),

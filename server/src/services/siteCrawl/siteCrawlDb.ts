@@ -83,33 +83,232 @@ CREATE TABLE IF NOT EXISTS site_crawl_links (
 CREATE INDEX IF NOT EXISTS idx_site_crawl_links_target ON site_crawl_links(crawl_job_id, target_url);
 `;
 
+/**
+ * Multisite + AI readiness columns (18 Dec 2026). Each crawl belongs to one
+ * site in the workspace (workspace_sites). Page rows keep the evidence-backed
+ * readiness score, the failing rules behind it and how the page was fetched.
+ */
+export const SITE_CRAWL_MULTISITE_MIGRATIONS = `
+ALTER TABLE site_crawl_jobs ADD COLUMN IF NOT EXISTS site_id UUID REFERENCES workspace_sites(id) ON DELETE SET NULL;
+ALTER TABLE site_crawl_jobs ADD COLUMN IF NOT EXISTS discovery_method TEXT;
+CREATE INDEX IF NOT EXISTS idx_site_crawl_jobs_ws_site ON site_crawl_jobs(workspace_id, site_id, created_at DESC);
+CREATE INDEX IF NOT EXISTS idx_site_crawl_jobs_user_created ON site_crawl_jobs(user_id, created_at DESC);
+ALTER TABLE site_crawl_pages ADD COLUMN IF NOT EXISTS top_failing_rules JSONB;
+ALTER TABLE site_crawl_pages ADD COLUMN IF NOT EXISTS scrape_method TEXT;
+`;
+
 let schemaReady = false;
 
 export async function ensureSiteCrawlSchema(): Promise<void> {
   if (schemaReady) return;
   await getPool().query(SITE_CRAWL_MIGRATIONS);
   await getPool().query(SITE_CRAWL_HEALTH_MIGRATIONS);
+  await getPool().query(SITE_CRAWL_MULTISITE_MIGRATIONS);
   schemaReady = true;
 }
 
-export async function createCrawlJob(
-  userId: string,
-  workspaceId: string | null,
-  tier: CanonicalTier,
-  rootUrl: string,
-  inputSource: string,
-  pageCap: number,
-  concurrency: number,
-  options: CrawlJobOptions,
-): Promise<SiteCrawlJob> {
+export interface CreateCrawlJobInput {
+  userId: string;
+  workspaceId: string | null;
+  siteId: string | null;
+  tier: CanonicalTier;
+  rootUrl: string;
+  inputSource: string;
+  pageCap: number;
+  concurrency: number;
+  options: CrawlJobOptions;
+}
+
+export async function createCrawlJob(input: CreateCrawlJobInput): Promise<SiteCrawlJob> {
   const { rows } = await getPool().query<SiteCrawlJob>(
     `INSERT INTO site_crawl_jobs
-      (user_id, workspace_id, tier, root_url, input_source, page_cap, concurrency, options)
-     VALUES ($1,$2,$3,$4,$5,$6,$7,$8::jsonb)
+      (user_id, workspace_id, site_id, tier, root_url, input_source, page_cap, concurrency, options, discovery_method)
+     VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9::jsonb,$10)
      RETURNING *`,
-    [userId, workspaceId, tier, rootUrl, inputSource, pageCap, concurrency, JSON.stringify(options)],
+    [
+      input.userId,
+      input.workspaceId,
+      input.siteId,
+      input.tier,
+      input.rootUrl,
+      input.inputSource,
+      input.pageCap,
+      input.concurrency,
+      JSON.stringify(input.options),
+      input.options.discoveryMethod ?? 'hybrid',
+    ],
   );
   return rows[0];
+}
+
+/** Workspace site row, only if it belongs to the workspace. */
+export async function getWorkspaceSite(
+  workspaceId: string,
+  siteId: string,
+): Promise<{ id: string; domain: string; label: string | null } | null> {
+  const { rows } = await getPool().query<{ id: string; domain: string; label: string | null }>(
+    `SELECT id, domain, label FROM workspace_sites WHERE id = $1::uuid AND workspace_id = $2::uuid`,
+    [siteId, workspaceId],
+  );
+  return rows[0] ?? null;
+}
+
+/** Crawls this user started since `since`, and how many of them in the last 7 days. */
+export async function countUserCrawls(
+  userId: string,
+  since: Date,
+  weekAgo: Date,
+): Promise<{ total: number; week: number }> {
+  const { rows } = await getPool().query<{ total: string; week: string }>(
+    `SELECT COUNT(*)::text AS total,
+            COUNT(*) FILTER (WHERE created_at >= $3)::text AS week
+       FROM site_crawl_jobs
+      WHERE user_id = $1::uuid AND created_at >= $2`,
+    [userId, since.toISOString(), weekAgo.toISOString()],
+  );
+  return {
+    total: Number.parseInt(rows[0]?.total ?? '0', 10) || 0,
+    week: Number.parseInt(rows[0]?.week ?? '0', 10) || 0,
+  };
+}
+
+const ACTIVE_STATUSES = ['pending', 'discovering', 'queued', 'running'];
+
+/** Crawls still in flight in the workspace, newest first. */
+export async function listActiveWorkspaceCrawls(
+  workspaceId: string,
+): Promise<Array<{ id: string; site_id: string | null }>> {
+  const { rows } = await getPool().query<{ id: string; site_id: string | null }>(
+    `SELECT id, site_id FROM site_crawl_jobs
+      WHERE workspace_id = $1::uuid AND status = ANY($2::text[])
+        AND created_at > NOW() - INTERVAL '6 hours'
+      ORDER BY created_at DESC`,
+    [workspaceId, ACTIVE_STATUSES],
+  );
+  return rows;
+}
+
+export interface CrawlJobSummary {
+  id: string;
+  site_id: string | null;
+  root_url: string;
+  status: string;
+  discovery_method: string | null;
+  page_cap: number;
+  total_urls: number;
+  completed_urls: number;
+  failed_urls: number;
+  skipped_urls: number;
+  avg_score: number | null;
+  error: string | null;
+  created_at: string;
+  completed_at: string | null;
+}
+
+/** Crawl history for one site of the workspace (or every site when siteId is null). */
+export async function listCrawlJobs(
+  workspaceId: string,
+  siteId: string | null,
+  limit = 20,
+): Promise<CrawlJobSummary[]> {
+  const { rows } = await getPool().query<CrawlJobSummary>(
+    `SELECT j.id, j.site_id, j.root_url, j.status, j.discovery_method, j.page_cap,
+            j.total_urls, j.completed_urls, j.failed_urls, j.skipped_urls,
+            j.error, j.created_at, j.completed_at,
+            (SELECT ROUND(AVG(p.visibility_score))::int FROM site_crawl_pages p
+              WHERE p.crawl_job_id = j.id AND p.status = 'completed' AND p.visibility_score IS NOT NULL) AS avg_score
+       FROM site_crawl_jobs j
+      WHERE j.workspace_id = $1::uuid
+        AND ($2::uuid IS NULL OR j.site_id = $2::uuid)
+      ORDER BY j.created_at DESC
+      LIMIT $3`,
+    [workspaceId, siteId, Math.max(1, Math.min(100, limit))],
+  );
+  return rows;
+}
+
+/** Jobs a restart left in flight; the worker can pick them up again. */
+export async function listResumableCrawlJobs(): Promise<SiteCrawlJob[]> {
+  const { rows } = await getPool().query<SiteCrawlJob>(
+    `SELECT * FROM site_crawl_jobs
+      WHERE status IN ('queued','running')
+        AND created_at > NOW() - INTERVAL '24 hours'
+      ORDER BY created_at ASC`,
+  );
+  return rows;
+}
+
+/** Jobs a restart interrupted during discovery cannot resume: mark them failed. */
+export async function failStaleDiscoveringJobs(): Promise<number> {
+  const { rowCount } = await getPool().query(
+    `UPDATE site_crawl_jobs
+        SET status = 'failed', error = 'The crawl was interrupted while finding pages. Start it again.', completed_at = NOW()
+      WHERE status IN ('pending','discovering')
+        AND created_at < NOW() - INTERVAL '10 minutes'`,
+  );
+  return rowCount ?? 0;
+}
+
+export interface CrawlPageDetailRow {
+  url: string;
+  depth: number;
+  status: string;
+  error: string | null;
+  visibility_score: number | null;
+  top_failing_rules: unknown[] | null;
+  scrape_method: string | null;
+  http_status_code: number | null;
+  page_title: string | null;
+  canonical_url: string | null;
+  word_count: number | null;
+  outlinks: number;
+  audit_id: string | null;
+  audit_score: number | null;
+  audit_at: string | null;
+  nist_rmf_profile: Record<string, unknown> | null;
+}
+
+/**
+ * Every page of a crawl with its readiness score and, where the workspace has
+ * already audited that exact URL, the latest audit's score and NIST profile.
+ * Only audits in the same workspace are joined, never another tenant's.
+ */
+export async function getCrawlPageDetails(jobId: string, workspaceId: string | null): Promise<CrawlPageDetailRow[]> {
+  const { rows } = await getPool().query<CrawlPageDetailRow>(
+    `SELECT p.url, p.depth, p.status, p.error, p.visibility_score, p.top_failing_rules,
+            p.scrape_method, p.http_status_code, p.page_title, p.canonical_url, p.word_count,
+            (SELECT COUNT(*)::int FROM site_crawl_links l WHERE l.crawl_job_id = p.crawl_job_id AND l.source_url = p.url) AS outlinks,
+            a.id AS audit_id, a.visibility_score AS audit_score, a.created_at AS audit_at,
+            a.result->'nist_rmf_profile' AS nist_rmf_profile
+       FROM site_crawl_pages p
+       LEFT JOIN LATERAL (
+         SELECT au.id, au.visibility_score, au.created_at, au.result
+           FROM audits au
+          WHERE $2::uuid IS NOT NULL
+            AND au.workspace_id = $2::uuid
+            AND lower(regexp_replace(regexp_replace(au.url, '^https?://(www\\.)?', ''), '/+$', ''))
+              = lower(regexp_replace(regexp_replace(p.url, '^https?://(www\\.)?', ''), '/+$', ''))
+          ORDER BY au.created_at DESC
+          LIMIT 1
+       ) a ON TRUE
+      WHERE p.crawl_job_id = $1::uuid
+      ORDER BY p.depth ASC, p.url ASC`,
+    [jobId, workspaceId],
+  );
+  return rows;
+}
+
+/** Internal links between crawled pages, for the navigation graph. */
+export async function getCrawlEdges(jobId: string): Promise<Array<{ source: string; target: string }>> {
+  const { rows } = await getPool().query<{ source: string; target: string }>(
+    `SELECT l.source_url AS source, l.target_url AS target
+       FROM site_crawl_links l
+       JOIN site_crawl_pages t ON t.crawl_job_id = l.crawl_job_id AND t.url = l.target_url
+      WHERE l.crawl_job_id = $1::uuid
+      LIMIT 5000`,
+    [jobId],
+  );
+  return rows;
 }
 
 export async function getCrawlJob(jobId: string): Promise<SiteCrawlJob | null> {
@@ -211,16 +410,35 @@ export async function claimNextPageBatch(
   return rows;
 }
 
+/** Pages still waiting for a (re)try: pending with attempts left. */
+export async function countWaitingPages(crawlJobId: string): Promise<number> {
+  const { rows } = await getPool().query<{ cnt: string }>(
+    `SELECT COUNT(*)::text AS cnt FROM site_crawl_pages
+      WHERE crawl_job_id = $1 AND status = 'pending' AND attempt_count < 3`,
+    [crawlJobId],
+  );
+  return Number.parseInt(rows[0]?.cnt ?? '0', 10) || 0;
+}
+
 export async function markPageComplete(
   pageId: string,
   auditId: string | null,
   score: number | null,
+  extra: { topFailingRules?: unknown[]; scrapeMethod?: string | null } = {},
 ): Promise<void> {
   await getPool().query(
     `UPDATE site_crawl_pages
-     SET status = 'completed', completed_at = NOW(), audit_id = $2, visibility_score = $3, error = NULL
+     SET status = 'completed', completed_at = NOW(), audit_id = $2, visibility_score = $3, error = NULL,
+         top_failing_rules = COALESCE($4::jsonb, top_failing_rules),
+         scrape_method = COALESCE($5, scrape_method)
      WHERE id = $1`,
-    [pageId, auditId, score],
+    [
+      pageId,
+      auditId,
+      score,
+      extra.topFailingRules ? JSON.stringify(extra.topFailingRules) : null,
+      extra.scrapeMethod ?? null,
+    ],
   );
 }
 
@@ -275,8 +493,8 @@ export async function requeueStalledPages(crawlJobId: string, staleAfterMs = 120
 export async function getCrawlProgress(jobId: string): Promise<CrawlProgress> {
   const pool = getPool();
   const [jobRes, statsRes, lowestRes, issuesRes, avgRes] = await Promise.all([
-    pool.query<{ total_urls: number; started_at: string | null }>(
-      "SELECT total_urls, started_at FROM site_crawl_jobs WHERE id = $1",
+    pool.query<{ total_urls: number; started_at: string | null; status: CrawlJobStatus; error: string | null }>(
+      "SELECT total_urls, started_at, status, error FROM site_crawl_jobs WHERE id = $1",
       [jobId],
     ),
     pool.query<{ status: string; cnt: string }>(
@@ -292,13 +510,12 @@ export async function getCrawlProgress(jobId: string): Promise<CrawlProgress> {
       [jobId],
     ),
     pool.query<{ rule: string | null; cnt: string }>(
-      `SELECT (a.result->>'topIssue')::text AS rule, COUNT(*)::text AS cnt
+      `SELECT COALESCE(r.elem->>'title', r.elem #>> '{}') AS rule, COUNT(*)::text AS cnt
        FROM site_crawl_pages p
-       JOIN audits a ON a.id = p.audit_id
-       WHERE p.crawl_job_id = $1
-         AND a.result->>'topIssue' IS NOT NULL
-       GROUP BY (a.result->>'topIssue')
-       ORDER BY cnt DESC
+       CROSS JOIN LATERAL jsonb_array_elements(COALESCE(p.top_failing_rules, '[]'::jsonb)) AS r(elem)
+       WHERE p.crawl_job_id = $1 AND p.status = 'completed'
+       GROUP BY 1
+       ORDER BY COUNT(*) DESC
        LIMIT 5`,
       [jobId],
     ),
@@ -347,6 +564,8 @@ export async function getCrawlProgress(jobId: string): Promise<CrawlProgress> {
     top_issues: issuesRes.rows
       .filter((r) => !!r.rule)
       .map((r) => ({ rule: String(r.rule), count: Number.parseInt(r.cnt, 10) })),
+    status: jobRes.rows[0]?.status,
+    error: jobRes.rows[0]?.error ?? null,
   };
 }
 

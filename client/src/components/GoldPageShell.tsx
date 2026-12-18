@@ -13,7 +13,6 @@ const NAV_GROUPS = [
       { to: '/app/scan', label: 'Run Scan' },
       { to: '/app/reports', label: 'Scan History' },
       { to: '/app/score-fix', label: 'Score Fix' },
-      { to: '/app/site-crawl', label: 'Site Crawl' },
       { to: '/app/ai-site-crawl', label: 'AI Site Crawl' },
     ],
   },

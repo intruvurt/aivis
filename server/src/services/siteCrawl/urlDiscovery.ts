@@ -5,14 +5,24 @@ import {
   type DiscoveredUrl,
 } from './types.js';
 
-interface RobotsRules {
+export interface RobotsRules {
   disallowed: RegExp[];
   crawlDelay: number;
 }
 
-const robotsCache = new Map<string, RobotsRules>();
+const ROBOTS_CACHE_TTL_MS = 60 * 60 * 1000;
+const robotsCache = new Map<string, RobotsRules & { fetchedAt: number }>();
 
-async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
+/**
+ * Fetch that re-checks every redirect hop against the SSRF guard, so a public
+ * URL cannot redirect the crawler to a private address. Returns the final
+ * response and the URL it came from.
+ */
+export async function safeFetchFollow(
+  url: string,
+  timeoutMs: number,
+  userAgent: string = DISCOVERY_CONFIG.userAgent,
+): Promise<{ res: Response; finalUrl: string }> {
   let currentUrl = url;
   const maxRedirects = 5;
 
@@ -25,12 +35,12 @@ async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Respons
     try {
       const res = await fetch(currentUrl, {
         signal: ctrl.signal,
-        headers: { "User-Agent": DISCOVERY_CONFIG.userAgent },
+        headers: { "User-Agent": userAgent },
         redirect: "manual",
       });
 
       const location = res.headers.get("location");
-      if (!location || (res.status < 300 || res.status > 399)) return res;
+      if (!location || (res.status < 300 || res.status > 399)) return { res, finalUrl: currentUrl };
 
       const next = normalizeUrl(location, currentUrl);
       if (!next) throw new Error(`Invalid redirect target: ${location}`);
@@ -43,10 +53,15 @@ async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Respons
   throw new Error(`Redirect limit exceeded for ${url}`);
 }
 
-async function fetchRobots(origin: string): Promise<RobotsRules> {
-  if (robotsCache.has(origin)) return robotsCache.get(origin)!;
+export async function fetchWithTimeout(url: string, timeoutMs: number): Promise<Response> {
+  return (await safeFetchFollow(url, timeoutMs)).res;
+}
 
-  const rules: RobotsRules = { disallowed: [], crawlDelay: 0 };
+async function fetchRobots(origin: string): Promise<RobotsRules> {
+  const cached = robotsCache.get(origin);
+  if (cached && Date.now() - cached.fetchedAt < ROBOTS_CACHE_TTL_MS) return cached;
+
+  const rules: RobotsRules & { fetchedAt: number } = { disallowed: [], crawlDelay: 0, fetchedAt: Date.now() };
   try {
     const res = await fetchWithTimeout(`${origin}/robots.txt`, 5_000);
     if (!res.ok) {
@@ -63,10 +78,9 @@ async function fetchRobots(origin: string): Promise<RobotsRules> {
       if (!inBlock) continue;
 
       const disallow = line.match(/^disallow:\s*(.+)/i)?.[1]?.trim();
-      if (disallow && disallow !== "/") {
-        rules.disallowed.push(new RegExp("^" + disallow
-          .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
-          .replace(/\\\*/g, ".*")));
+      if (disallow) {
+        // "Disallow: /" blocks the whole site and must be honoured, not skipped.
+        rules.disallowed.push(robotsPathToRegExp(disallow));
       }
 
       const delay = line.match(/^crawl-delay:\s*(\d+)/i)?.[1];
@@ -80,9 +94,20 @@ async function fetchRobots(origin: string): Promise<RobotsRules> {
   return rules;
 }
 
-function isAllowedByRobots(url: string, rules: RobotsRules): boolean {
+/** robots.txt path rule to a RegExp: "*" is a wildcard, a trailing "$" anchors the end. */
+export function robotsPathToRegExp(rule: string): RegExp {
+  const anchored = rule.endsWith("$");
+  const body = (anchored ? rule.slice(0, -1) : rule)
+    .replace(/[.+?^${}()|[\]\\]/g, "\\$&")
+    .replace(/\*/g, ".*");
+  return new RegExp("^" + body + (anchored ? "$" : ""));
+}
+
+export function isAllowedByRobots(url: string, rules: RobotsRules): boolean {
   try {
-    const path = new URL(url).pathname;
+    // robots.txt rules match the path plus the query string.
+    const u = new URL(url);
+    const path = u.pathname + u.search;
     return !rules.disallowed.some((rule) => rule.test(path));
   } catch {
     return false;
@@ -295,7 +320,12 @@ export async function discoverUrls(
     return true;
   }
 
-  for (const path of DISCOVERY_CONFIG.sitemapPaths) {
+  const method = options.discoveryMethod ?? "hybrid";
+
+  // The root page is always crawled first, whatever the discovery method.
+  addUrl({ url: rootUrl, depth: 0, source: "input", discovered_from: null });
+
+  for (const path of method === "navigation" ? [] : DISCOVERY_CONFIG.sitemapPaths) {
     if (discovered.size >= pageCap) break;
     const sitemapUrl = new URL(rootUrl).origin + path;
     const before = discovered.size;
@@ -306,11 +336,10 @@ export async function discoverUrls(
   }
 
   let deepCrawlUsed = false;
-  if (discovered.size < pageCap) {
+  if (method !== "sitemap" && discovered.size < pageCap) {
     deepCrawlUsed = true;
     const queue: Array<{ url: string; depth: number }> = [{ url: rootUrl, depth: 0 }];
     const crawled = new Set<string>();
-    addUrl({ url: rootUrl, depth: 0, source: "link", discovered_from: null });
 
     while (queue.length > 0 && discovered.size < pageCap) {
       const current = queue.shift()!;

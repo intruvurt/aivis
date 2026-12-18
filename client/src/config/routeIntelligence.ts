@@ -669,18 +669,18 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
   },
   {
     match: 'exact',
-    path: '/app/site-crawl',
+    path: '/app/ai-site-crawl',
     guide: {
-      title: 'Site Crawl',
+      title: 'AI Site Crawl',
       section: 'Core',
       summary:
-        'Scan page-level technical and extractability issues across your site to find systemic blockers.',
+        'Check every page of a site in your workspace for AI readiness and find the problems shared by the most pages.',
       nextStep:
-        'Prioritize recurring blockers across templates, then fix globally before rerunning crawl + audit.',
+        'Fix the problem that affects the most pages first, then crawl the site again to confirm scores went up.',
       instructions: [
-        'Group issues by template type.',
-        'Fix highest-frequency blockers first.',
-        'Verify reduction in crawl errors.',
+        'Pick the site and start page.',
+        'Fix the most common problems first.',
+        'Crawl again and compare with the history.',
       ],
       primaryActionPath: '/app/score-fix',
       primaryActionLabel: 'Route to Score Fix',

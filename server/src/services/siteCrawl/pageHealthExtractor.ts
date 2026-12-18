@@ -1,5 +1,6 @@
 import { isSafeExternalUrl } from "../../middleware/securityMiddleware.js";
 import type { PageHealthSnapshot } from './types.js';
+import { safeFetchFollow } from './urlDiscovery.js';
 
 const CRAWLER_UA = "AiVIS Cite Ledger-SiteCrawler/1.0 (+https://aivis.biz/bot)";
 const FETCH_TIMEOUT_MS = 12_000;
@@ -50,8 +51,6 @@ export async function extractPageHealth(url: string, rootUrl: string): Promise<P
     }
   })();
 
-  const ctrl = new AbortController();
-  const timer = setTimeout(() => ctrl.abort(), FETCH_TIMEOUT_MS);
   const start = Date.now();
 
   let html = "";
@@ -59,18 +58,11 @@ export async function extractPageHealth(url: string, rootUrl: string): Promise<P
   let redirectTarget: string | null = null;
 
   try {
-    const res = await fetch(url, {
-      signal: ctrl.signal,
-      headers: { "User-Agent": CRAWLER_UA },
-      redirect: "follow",
-    });
+    // Every redirect hop is re-checked against the SSRF guard.
+    const { res, finalUrl } = await safeFetchFollow(url, FETCH_TIMEOUT_MS, CRAWLER_UA);
 
     statusCode = res.status;
-
-    // Detect redirect: response URL differs from requested URL
-    if (res.url && res.url !== url) {
-      redirectTarget = res.url;
-    }
+    if (finalUrl !== url) redirectTarget = finalUrl;
 
     const ct = res.headers.get("content-type") ?? "";
     if (ct.includes("text/html") && res.status < 400) {
@@ -79,9 +71,7 @@ export async function extractPageHealth(url: string, rootUrl: string): Promise<P
       html = new TextDecoder("utf-8", { fatal: false }).decode(buf.slice(0, 2_097_152));
     }
   } catch {
-    // network/timeout → statusCode stays 0
-  } finally {
-    clearTimeout(timer);
+    // network/timeout/blocked redirect → statusCode stays 0
   }
 
   const responseTimeMs = Date.now() - start;

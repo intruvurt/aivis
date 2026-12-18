@@ -62,7 +62,7 @@ const APP_PAGES: { label: string; path: string; keywords: string[] }[] = [
     path: '/app/niche-discovery',
     keywords: ['niche', 'discovery', 'opportunity'],
   },
-  { label: 'Site Crawl', path: '/app/site-crawl', keywords: ['crawl', 'multi', 'page'] },
+  { label: 'AI Site Crawl', path: '/app/ai-site-crawl', keywords: ['crawl', 'multi', 'page'] },
   { label: 'Pipeline', path: '/app/pipeline', keywords: ['pipeline', 'stage', 'evidence'] },
   {
     label: 'Domain Rating',

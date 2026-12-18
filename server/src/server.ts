@@ -497,6 +497,7 @@ import featureFlagsRoutes from "./routes/featureFlagsRoutes.js";
 import analyticsRoutes from "./routes/analyticsRoutes.js";
 import auditTraceSessionRoutes from "./routes/auditTraceSessionRoutes.js";
 import siteCrawlRouter from "./routes/siteCrawlRouter.js";
+import { resumeInterruptedCrawls } from "./controllers/siteCrawlController.js";
 import {
   startTrialExpiryLoop,
   stopTrialExpiryLoop,
@@ -25275,6 +25276,18 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
     console.warn(
       "[Startup] Citation scheduler bootstrap skipped because RUN_BACKGROUND_LOOPS=false",
     );
+  }
+
+  // Resume AI Site Crawls a restart left mid-run. Their remaining pages are
+  // still queued in site_crawl_pages, so workers continue where they stopped.
+  if (databaseReady && runBackgroundLoops) {
+    resumeInterruptedCrawls()
+      .then((n) => {
+        if (n > 0) console.log(`[Startup] Resumed ${n} interrupted site crawl(s)`);
+      })
+      .catch((err: Error) => {
+        console.warn("[Startup] Site crawl resume error (non-fatal):", err.message);
+      });
   }
 
   // ── Export queue worker ─────────────────────────────────────────── [queue role]

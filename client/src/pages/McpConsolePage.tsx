@@ -253,7 +253,7 @@ function buildClaudeConfig(apiKey: string) {
       mcpServers: {
         aivis: {
           transport: 'http',
-          url: 'https://aivis.biz/api/mcp',
+          url: 'https://api.aivis.biz/api/mcp',
           headers: {
             Authorization: `Bearer ${apiKey || 'avis_YOUR_API_KEY'}`,
           },
@@ -270,7 +270,7 @@ function buildCursorConfig(apiKey: string) {
     {
       mcpServers: {
         aivis: {
-          url: 'https://aivis.biz/api/mcp',
+          url: 'https://api.aivis.biz/api/mcp',
           transport: 'http',
           headers: {
             Authorization: `Bearer ${apiKey || 'avis_YOUR_API_KEY'}`,
@@ -286,14 +286,14 @@ function buildCursorConfig(apiKey: string) {
 function buildCurlExample() {
   return `# List available tools
 curl -H "Authorization: Bearer avis_YOUR_API_KEY" \\
-  https://aivis.biz/api/mcp/tools
+  https://api.aivis.biz/api/mcp/tools
 
 # Run an audit
 curl -X POST \\
   -H "Authorization: Bearer avis_YOUR_API_KEY" \\
   -H "Content-Type: application/json" \\
   -d '{"name":"run_audit","arguments":{"url":"https://example.com"}}' \\
-  https://aivis.biz/api/mcp/call`;
+  https://api.aivis.biz/api/mcp/call`;
 }
 
 /* ── Component ─────────────────────────────────────────────────── */
@@ -1412,7 +1412,7 @@ export default function McpConsolePage() {
                                     },
                                     {}
                                   );
-                                  const curl = `curl -X POST \\\n  -H "Authorization: Bearer ${apiKeyInput || 'avis_YOUR_KEY'}" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify({ name: tool.name, arguments: requiredParams })}' \\\n  https://aivis.biz/api/mcp/call`;
+                                  const curl = `curl -X POST \\\n  -H "Authorization: Bearer ${apiKeyInput || 'avis_YOUR_KEY'}" \\\n  -H "Content-Type: application/json" \\\n  -d '${JSON.stringify({ name: tool.name, arguments: requiredParams })}' \\\n  https://api.aivis.biz/api/mcp/call`;
                                   copyText(curl);
                                 }}
                                 className="text-[10px] text-white/30 hover:text-white/60 transition flex items-center gap-1"
@@ -1425,7 +1425,7 @@ export default function McpConsolePage() {
   -H "Authorization: Bearer ${apiKeyInput || 'avis_YOUR_KEY'}" \\
   -H "Content-Type: application/json" \\
   -d '{"name":"${tool.name}","arguments":{${(schema?.required || []).map((k: string) => `"${k}":"<${k}>"`).join(',')}}}' \\
-  https://aivis.biz/api/mcp/call`}
+  https://api.aivis.biz/api/mcp/call`}
                             </pre>
                           </div>
                         </div>

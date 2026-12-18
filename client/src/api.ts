@@ -50,10 +50,16 @@ export {
   getSiteCrawlQuota,
   listSiteCrawlJobs,
   getSiteCrawlResults,
+  getSiteCrawlGraph,
   getSiteCrawlJobProgress,
   getSiteCrawlJobReport,
   getSiteCrawlHealthReport,
   cancelSiteCrawlJob,
+  estimateAuditList,
+  startAuditList,
+  listAuditLists,
+  getAuditList,
+  cancelAuditList,
 } from './api/crawl.js';
 export type {
   SiteCrawlPage,
@@ -64,6 +70,12 @@ export type {
   CrawlDiscoveryMethod,
   CrawlFailingRule,
   SiteCrawlQuota,
+  NavigationGraphData,
+  NavGraphNode,
+  NavGraphEdge,
+  NavNodeStatus,
+  TrustProfileEligibility,
+  TrustProfileState,
   SiteCrawlJobSummary,
   SiteCrawlJobStartResponse,
   SiteCrawlJobProgress,
@@ -72,6 +84,12 @@ export type {
   SiteHealthIssue,
   SiteHealthPageDetail,
   SiteHealthReport,
+  AuditListCost,
+  AuditListEstimate,
+  AuditListItem,
+  AuditListItemStatus,
+  AuditListSummary,
+  AuditListDetail,
 } from './api/crawl.js';
 
 // ── Citations ─────────────────────────────────────────────────────────────────

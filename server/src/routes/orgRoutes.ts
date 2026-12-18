@@ -77,6 +77,8 @@ router.get('/', async (req: Request, res: Response) => {
     );
     return res.json({ success: true, data: rows });
   } catch (err: any) {
+    // Log the real cause: this route returned a bare 500 with no trace, which hid the failure.
+    console.error('[Orgs] list failed:', err?.code || '', err?.message || err);
     return res.status(500).json({ success: false, error: 'Failed to list organizations' });
   }
 });

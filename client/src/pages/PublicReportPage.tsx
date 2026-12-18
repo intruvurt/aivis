@@ -24,6 +24,7 @@ import TextSummaryView from '../components/TextSummaryView.js';
 import SyntheticResultBanner from '../components/SyntheticResultBanner.js';
 import EntityProfilePanel from '../components/EntityProfilePanel.js';
 import { LiveProbePanel, ScrapedHeadingsPanel } from '../components/AuditEvidencePanels.js';
+import ScoringCoverageNote, { type ScoringCoverageInput } from '../components/scoring/ScoringCoverageNote';
 
 interface PublicAuditResponse {
   id: string;
@@ -995,6 +996,9 @@ export default function PublicReportPage() {
                 )}
               </div>
               <p className="text-sm text-white/70">{audit.url}</p>
+              <ScoringCoverageNote
+                coverage={(reportResult as { scoring_coverage?: ScoringCoverageInput } | null)?.scoring_coverage}
+              />
               {audit.result?.geekflare?.lighthouse && (
                 <div className="mt-4 pt-4 border-t border-emerald-400/20">
                   <p className="text-xs uppercase tracking-wide text-emerald-200/70 mb-3">

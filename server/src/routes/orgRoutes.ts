@@ -160,7 +160,7 @@ router.get('/:orgId/branding', workspaceRequired, async (req: Request, res: Resp
   const userId = String((req as any).user?.id || '').trim();
   try {
     if (!(await isOrgMember(String(req.params.orgId || '').trim(), userId))) {
-      return res.status(404).json({ success: false, error: 'Organization not found' });
+      return res.status(403).json({ success: false, error: 'Not a member of this organization' });
     }
     const branding = await getBranding(userId, workspaceId);
     return res.json({ success: true, data: branding ?? null });
@@ -175,7 +175,7 @@ router.put('/:orgId/branding', workspaceRequired, async (req: Request, res: Resp
   const userId = String((req as any).user?.id || '').trim();
   try {
     if (!(await isOrgMember(String(req.params.orgId || '').trim(), userId))) {
-      return res.status(404).json({ success: false, error: 'Organization not found' });
+      return res.status(403).json({ success: false, error: 'Not a member of this organization' });
     }
     const branding = await upsertBranding(userId, workspaceId, {
       company_name: req.body.company_name,
@@ -203,6 +203,9 @@ router.get('/:orgId/members', async (req: Request, res: Response) => {
   const user = (req as any).user;
   const orgId = String(req.params.orgId || '').trim();
   try {
+    if (!(await isOrgMember(orgId, String(user?.id || '')))) {
+      return res.status(403).json({ success: false, error: 'Not a member of this organization' });
+    }
     const pool = getPool();
     const { rows } = await pool.query(
       `SELECT DISTINCT u.id, u.email, u.tier, u.created_at,

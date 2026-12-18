@@ -12,6 +12,7 @@
  * A Postgres advisory lock ensures only one Railway container runs the cron sweep,
  * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
  */
+import { ensureMonitoringPauseSchema, notPausedSql } from './monitoringPause.js';
 import cron from "node-cron";
 import type { ScheduledTask } from "node-cron";
 import { randomInt } from "crypto";
@@ -147,6 +148,7 @@ function attachSessionGuards(client: Client): void {
 async function enqueueAllProjectsForAudit(): Promise<void> {
   if (!SYSTEM_CONFIG.bix.enabled) return;
   const pool = getPool();
+  await ensureMonitoringPauseSchema();
 
   // Only process projects where:
   //   - auto_scan_enabled is explicitly true
@@ -159,6 +161,7 @@ async function enqueueAllProjectsForAudit(): Promise<void> {
     JOIN users u ON u.id = o.owner_user_id
     WHERE COALESCE(p.auto_scan_enabled, FALSE) = TRUE
       AND COALESCE(u.tier, 'observer') IN ('alignment', 'signal', 'scorefix')
+      AND ${notPausedSql('u.id')}
       AND NOT EXISTS (
         SELECT 1 FROM v1_audits a
         WHERE a.project_id = p.id

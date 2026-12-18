@@ -3,6 +3,7 @@
  * Manages scheduled automatic rescans for Signal-tier users.
  * Runs a check loop every 5 minutes, executing due rescans against /api/analyze.
  */
+import { ensureMonitoringPauseSchema, notPausedSql } from './monitoringPause.js';
 import { getPool } from './postgresql.js';
 import { randomInt } from 'node:crypto';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
@@ -136,12 +137,14 @@ async function enqueueFrontierCandidate(
 }
 
 async function fetchDueCompetitorCandidates(pool: ReturnType<typeof getPool>): Promise<any[]> {
+  await ensureMonitoringPauseSchema();
   const { rows } = await pool.query(
     `SELECT ct.*, u.tier
      FROM competitor_tracking ct
      JOIN users u ON u.id = ct.user_id
      WHERE ct.monitoring_enabled = TRUE
        AND ct.workspace_id IS NOT NULL
+       AND ${notPausedSql('ct.user_id')}
        AND (ct.next_monitor_at IS NULL OR ct.next_monitor_at <= NOW())
      ORDER BY COALESCE(ct.next_monitor_at, ct.created_at) ASC
      LIMIT 10`
@@ -150,6 +153,7 @@ async function fetchDueCompetitorCandidates(pool: ReturnType<typeof getPool>): P
 }
 
 async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promise<number> {
+  await ensureMonitoringPauseSchema();
   let inserted = 0;
   const seedDomains = parseDiscoverySeedDomains();
 
@@ -165,6 +169,7 @@ async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promi
       AND u.website != ''
       AND u.tier IN ('alignment','signal','agency','scorefix')
       AND w.id IS NOT NULL
+      AND ${notPausedSql('u.id')}
     LIMIT 50
   `);
 
@@ -484,11 +489,13 @@ export async function processDueRescans(
   let processed = 0;
 
   try {
+    await ensureMonitoringPauseSchema();
     const { rows: dueRows } = await pool.query(
       `SELECT sr.*, u.tier
        FROM scheduled_rescans sr
        JOIN users u ON u.id = sr.user_id
        WHERE sr.enabled = TRUE AND sr.next_run_at <= NOW()
+         AND ${notPausedSql('sr.user_id')}
        ORDER BY sr.next_run_at ASC
        LIMIT 10
        FOR UPDATE OF sr SKIP LOCKED`
@@ -870,6 +877,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
   let inserted = 0;
 
   try {
+    await ensureMonitoringPauseSchema();
     // Find eligible users: alignment+ tier, have a website, have audits with keywords
     const { rows: users } = await pool.query(`
       SELECT DISTINCT
@@ -882,6 +890,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
       WHERE u.website IS NOT NULL
         AND u.website != ''
         AND u.tier IN ('alignment','signal','agency','scorefix')
+        AND ${notPausedSql('u.id')}
         AND EXISTS (
           SELECT 1 FROM audits a
           WHERE a.user_id = u.id

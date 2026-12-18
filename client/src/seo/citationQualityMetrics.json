@@ -186,8 +186,8 @@
   "results": {
     "id": "results-aivis-biz-2026-12-18",
     "heading": "Results: aivis.biz, 18 December 2026",
-    "intro": "We ran these metrics on our own site. On 18 December 2026 an AiVIS audit of aivis.biz asked four AI engines 14 questions a buyer might ask. Eleven questions never name AiVIS and three do. A question counts as a mention when the engine's answer names AiVIS and the answer passes the check that rejects refusals and lookalike names. This is one run on one day, so treat it as a snapshot.",
-    "auditId": "e5ba527c-9897-4dc1-8d97-f9be5d8248e9",
+    "intro": "We ran these metrics on our own site. On 18 December 2026 an AiVIS audit of aivis.biz asked four AI engines (GPT-5 mini, Perplexity Sonar, Claude Sonnet 5.5 and Gemini 2.5 Flash Lite) 14 questions a buyer might ask. Twelve questions never name AiVIS and two do. Every engine answered all 14. A question counts as a mention when the engine's answer names AiVIS and the answer passes the check that rejects refusals and lookalike names. This is one run on one day, so treat it as a snapshot.",
+    "auditId": "3aa2ce27-c603-403a-924f-704581f5ee04",
     "columns": [
       "Engine",
       "Questions answered",
@@ -197,45 +197,46 @@
     ],
     "engines": [
       {
-        "engine": "GPT-5 mini (default answer model)",
+        "engine": "GPT-5 mini",
         "answered": 14,
-        "named": 5,
-        "mir": "36%",
-        "unbranded": "3 of 11 (27%)"
+        "named": 4,
+        "mir": "29%",
+        "unbranded": "2 of 12 (17%)"
       },
       {
         "engine": "Perplexity Sonar",
         "answered": 14,
         "named": 3,
         "mir": "21%",
-        "unbranded": "1 of 11 (9%)"
+        "unbranded": "1 of 12 (8%)"
       },
       {
-        "engine": "Grok 4.3 (two answers per question)",
-        "answered": 11,
+        "engine": "Claude Sonnet 5.5",
+        "answered": 14,
+        "named": 4,
+        "mir": "29%",
+        "unbranded": "2 of 12 (17%)"
+      },
+      {
+        "engine": "Gemini 2.5 Flash Lite",
+        "answered": 14,
         "named": 5,
-        "mir": "45%",
-        "unbranded": "5 of 11 (45%)"
-      },
-      {
-        "engine": "GLM-5.2 (two answers per question)",
-        "answered": 11,
-        "named": 6,
-        "mir": "55%",
-        "unbranded": "6 of 11 (55%)"
+        "mir": "36%",
+        "unbranded": "3 of 12 (25%)"
       }
     ],
     "overall": [
-      "Mention Inclusion Rate, any engine: AiVIS was named in 6 of 14 questions (43%), 4 of the 11 questions that don't mention AiVIS (36%), and 2 of the 3 that do (67%).",
-      "Across all 50 answers, 19 named AiVIS (38%).",
-      "Share of Citation: 3 of the 41 source links in the answers pointed to aivis.biz (7%). All 3 came from questions that already name AiVIS. On the 11 questions that don't, aivis.biz was cited 0 times out of 33 links (0%)."
+      "Mention Inclusion Rate, any engine: AiVIS was named in 5 of 14 questions (36%), 3 of the 12 questions that don't mention AiVIS (25%), and both of the 2 that do (100%).",
+      "Across all 56 answers, 16 named AiVIS (29%).",
+      "Share of Citation: 3 of the 41 source links in the answers pointed to aivis.biz (7%). All 3 came from the two questions that already name AiVIS. On the 12 questions that don't, aivis.biz was cited 0 times out of 35 links (0%)."
     ],
     "weakSpots": [
-      "Perplexity Sonar, the engine in this set that searches the web and cites sources, named AiVIS in only 1 of 11 questions that don't mention AiVIS.",
+      "Perplexity Sonar, the engine in this set that searches the web and cites sources, named AiVIS in only 1 of 12 questions that don't mention AiVIS (8%).",
+      "Nine of the 12 unbranded questions got no AiVIS mention from any engine, including \"how do i know if chatgpt can find and cite my website\" and \"how to track if perplexity and claude quote my business\".",
       "When AI answers name AiVIS without being asked about it, they don't link to aivis.biz. Being mentioned is not yet turning into being cited as a source.",
-      "Grok and GLM answered only the first 6 questions, up to two times each, because of a setup error in this run. All 6 of those questions leave AiVIS out. So their rates cover fewer and narrower questions than the other two engines' rates.",
-      "The audit report itself shows 47% question coverage and a 24% citation share. Those figures include a site:aivis.biz web search that always finds the site. The numbers above leave that search out.",
-      "Earlier AiVIS tests that asked only \"what is Aivis\" ranged from 28% to 100% between June and December 2026, so single runs move a lot."
+      "Except for Perplexity, the source links are the ones each engine says it would use, not links from a live search. Treat Share of Citation for those engines as approximate.",
+      "The audit report counts AiVIS as found in 6 of 15 questions, because it includes a site:aivis.biz web search that always finds the site. The numbers above leave that search out.",
+      "An earlier run the same day, with a different set of engines, put the any-engine rate at 43%. Single runs move a lot."
     ],
     "notMeasured": "AI Share of Voice, Citation Precision, Recall, Claim Fidelity and the other metrics marked \"Defined, no published numbers yet\" were not measured in this run, for the reasons given on each metric."
   }

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { siteHostOf, urlBelongsToSite, withSiteId } from '../utils/siteScope';
+import { siteHostOf, siteTargetUrl, urlBelongsToSite, withSiteId } from '../utils/siteScope';
 
 const SITE = '11111111-2222-4333-8444-555555555555';
 
@@ -23,5 +23,14 @@ describe('urlBelongsToSite', () => {
     expect(urlBelongsToSite('https://notexample.com', 'example.com')).toBe(false);
     expect(urlBelongsToSite('https://example.com.evil.io', 'example.com')).toBe(false);
     expect(urlBelongsToSite('', 'example.com')).toBe(false);
+  });
+});
+
+describe('siteTargetUrl', () => {
+  it("uses the last analysed URL only when it is the picked site's", () => {
+    expect(siteTargetUrl('shop.com', 'https://shop.com/pricing')).toBe('https://shop.com/pricing');
+    expect(siteTargetUrl('shop.com', 'https://other.io/')).toBe('https://shop.com/');
+    expect(siteTargetUrl('shop.com', null)).toBe('https://shop.com/');
+    expect(siteTargetUrl(null, 'https://other.io/')).toBe('');
   });
 });

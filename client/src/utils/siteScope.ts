@@ -37,6 +37,16 @@ export function urlBelongsToSite(url: string | null | undefined, domain: string 
   return host === d || host.endsWith(`.${d}`);
 }
 
+/**
+ * URL a page should target for a site: the last analysed URL when it belongs
+ * to the site, else the site's home page. '' when no site is picked.
+ */
+export function siteTargetUrl(domain: string | null | undefined, latestUrl: string | null | undefined): string {
+  const d = String(domain || '').trim().toLowerCase();
+  if (!d) return '';
+  return urlBelongsToSite(latestUrl, d) ? String(latestUrl).trim() : `https://${d}/`;
+}
+
 export interface ActiveSite {
   id: string;
   domain: string;

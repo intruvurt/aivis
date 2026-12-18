@@ -356,6 +356,8 @@ export default function Landing() {
   const location = useLocation();
   const navigate = useNavigate();
   const token = useAuthStore((s) => s.token);
+  const isSignedIn = useAuthStore((s) => s.isAuthenticated || !!s.token || !!s.user);
+  const logout = useAuthStore((s) => s.logout);
   const [siteUrl, setSiteUrl] = useState('');
   const [ctaUrl, setCtaUrl] = useState('');
   const [navOpen, setNavOpen] = useState(false);
@@ -590,6 +592,7 @@ export default function Landing() {
     .pg-nav-link:hover{color:var(--text)}
     .pg-nav-login{font-weight:600;color:var(--cyan)}
     .pg-nav-login:hover{color:var(--cyan-light)}
+    button.pg-nav-link{background:none;border:0;padding:0;font-family:inherit;cursor:pointer}
     .pg-nav-cta{display:inline-flex;align-items:center;gap:6px;padding:8px 17px;border-radius:var(--r-sm);background:var(--cyan);color:#05070f;font-family:var(--fd);font-size:12.5px;font-weight:700;transition:background .2s,transform .15s,box-shadow .2s}
     .pg-nav-cta:hover{background:var(--cyan-light);transform:translateY(-1px);box-shadow:0 0 20px rgba(0,230,184,.4)}
     .pg-menu-btn{display:none;background:rgba(255,255,255,.92);border:1px solid rgba(255,255,255,.2);border-radius:6px;padding:6px 8px;color:#0a0c12;cursor:pointer;margin-left:auto}
@@ -968,9 +971,28 @@ export default function Landing() {
                 />
               </svg>
             </Link>
-            <Link to="/auth?mode=signin" className="pg-nav-link pg-nav-login">
-              Log in
-            </Link>
+            {isSignedIn ? (
+              <>
+                <Link to="/app/home" className="pg-nav-link">
+                  Dashboard
+                </Link>
+                <button
+                  type="button"
+                  className="pg-nav-link pg-nav-login"
+                  onClick={() => {
+                    setNavOpen(false);
+                    logout();
+                    navigate('/', { replace: true });
+                  }}
+                >
+                  Log out
+                </button>
+              </>
+            ) : (
+              <Link to="/auth?mode=signin" className="pg-nav-link pg-nav-login">
+                Log in
+              </Link>
+            )}
           </div>
 
           <button
@@ -990,7 +1012,7 @@ export default function Landing() {
           </button>
         </div>
       </nav>
-      {/* ── HERO ── */}/
+      {/* ── HERO ── */}
       <header className="pg-hero" id="hero">
         <div className="hero-bg" aria-hidden="true">
           <div className="hero-grid" />

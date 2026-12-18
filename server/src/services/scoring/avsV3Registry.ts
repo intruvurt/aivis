@@ -50,3 +50,10 @@ export const SCORED_FAMILY_WEIGHT: Readonly<Record<ScoredRuleFamily, number>> = 
 export const CANONICAL_WEIGHTS_BY_LABEL: Readonly<Record<string, number>> = Object.freeze(
     Object.fromEntries((CANONICAL_DIMENSIONS as readonly CanonicalDimension[]).map((dim: CanonicalDimension) => [CANONICAL_DIMENSION_LABELS[dim], CANONICAL_WEIGHTS[dim]])),
 );
+
+/** Canonical display labels for rule families, for user-facing coverage text. */
+export function canonicalLabelsForFamilies(families: readonly string[]): string[] {
+    return families
+        .filter((f): f is ScoredRuleFamily => f in RULE_FAMILY_TO_DIMENSION)
+        .map((f) => CANONICAL_DIMENSION_LABELS[RULE_FAMILY_TO_DIMENSION[f]]);
+}

@@ -11,6 +11,7 @@ import { API_URL } from '../config.js';
 import { apiFetch } from '../utils/api.js';
 import { getDisplayAvatarUrl, getDisplayName, getIdentityInitials } from '../utils/userIdentity.js';
 import NotificationPreferencesPanel from '../components/NotificationPreferencesPanel.js';
+import MonitoringPausePanel from '../components/MonitoringPausePanel.js';
 import AppPageFrame from '../components/AppPageFrame.js';
 import toast from 'react-hot-toast';
 import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue.js';
@@ -936,6 +937,7 @@ const SettingsPage: React.FC = () => {
           {/* ============================== USAGE & PLAN ============================== */}
           {activeSection === 'usage' && (
             <>
+              <MonitoringPausePanel />
               <SettingsPanel glow>
                 <SettingsSectionHeader
                   icon={Activity}

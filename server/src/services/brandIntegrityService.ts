@@ -5,6 +5,7 @@
  * and alert dispatching for brand integrity threats.
  */
 
+import { ensureMonitoringPauseSchema, notPausedSql } from './monitoringPause.js';
 import { getPool } from './postgresql.js';
 import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgent.js';
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
@@ -96,6 +97,7 @@ export function startBrandIntegrityLoop(): void {
 
     try {
       const pool = getPool();
+      await ensureMonitoringPauseSchema();
 
       // Fetch all Signal+ tier users with brand integrity monitoring enabled
       const { rows: userRows } = await pool.query(
@@ -106,6 +108,7 @@ export function startBrandIntegrityLoop(): void {
          WHERE u.tier IN ('signal', 'agency', 'scorefix')
            AND bic.monitoring_enabled = true
            AND bic.next_check_at <= NOW()
+           AND ${notPausedSql('u.id')}
          LIMIT 50`,
       );
 

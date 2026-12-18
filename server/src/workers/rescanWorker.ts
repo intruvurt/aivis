@@ -10,6 +10,7 @@
  * On 'once' frequency the schedule is disabled after the job completes.
  */
 
+import { isMonitoringPaused } from '../services/monitoringPause.js';
 import { Worker, type Job } from 'bullmq';
 import { getBullMQConnection } from '../infra/queues/connection.js';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
@@ -39,6 +40,12 @@ async function processRescanJob(
 ): Promise<void> {
   const { rescanId, userId, workspaceId, url, tier, frequency } = job.data;
   const pool = getPool();
+
+  // The owner paused all monitoring: skip without spending an audit.
+  if (await isMonitoringPaused(userId)) {
+    console.log(`[rescanWorker] Skipped rescanId=${rescanId}: monitoring paused for user`);
+    return;
+  }
 
   // Re-verify tier access at execution time, tier may have changed since enqueue
   if (!hasFeatureAccess(tier, 'scheduledRescans')) {

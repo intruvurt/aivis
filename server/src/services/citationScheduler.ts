@@ -7,6 +7,7 @@
  * - Jobs can be created, paused, resumed, and deleted via the API
  */
 
+import { isMonitoringPaused } from './monitoringPause.js';
 import { getPool } from './postgresql.js';
 import { runNicheRanking } from './citationRankingEngine.js';
 import type { ScheduledCitationJob, CitationSchedulePreset } from '@aivis/shared-types';
@@ -86,6 +87,28 @@ async function executeJob(job: ScheduledCitationJob): Promise<void> {
   const apiKey = getServerApiKey();
   if (!apiKey) {
     console.warn(`[CitationScheduler] No API key - skipping job ${job.id}`);
+    return;
+  }
+
+  // Timers live in memory and hold a copy of the job, so re-read the row:
+  // a job switched off in the database (or a paused account) must not run.
+  try {
+    const { rows: liveRows } = await getPool().query<{ is_active: boolean }>(
+      `SELECT is_active FROM citation_scheduled_jobs WHERE id = $1 LIMIT 1`,
+      [job.id],
+    );
+    if (!liveRows[0]?.is_active) {
+      console.log(`[CitationScheduler] Job ${job.id} is off or gone - stopping its timer`);
+      stopJobTimer(job.id);
+      return;
+    }
+    if (await isMonitoringPaused(job.user_id)) {
+      console.log(`[CitationScheduler] Job ${job.id} skipped: monitoring paused for user`);
+      stopJobTimer(job.id);
+      return;
+    }
+  } catch (err: any) {
+    console.warn(`[CitationScheduler] Could not confirm job ${job.id} is active, skipping run:`, err?.message);
     return;
   }
 

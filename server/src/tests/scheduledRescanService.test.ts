@@ -9,6 +9,11 @@ vi.mock('../services/postgresql.js', () => ({
   getPool: vi.fn(() => ({ query: queryMock })),
 }));
 
+vi.mock('../services/monitoringPause.js', () => ({
+  ensureMonitoringPauseSchema: vi.fn(async () => undefined),
+  notPausedSql: (expr: string) => `NOT EXISTS (SELECT 1 FROM user_monitoring_pauses ump WHERE ump.user_id = ${expr})`,
+}));
+
 vi.mock('../middleware/featureGate.js', () => ({
   hasFeatureAccess: (...args: unknown[]) => mockHasFeatureAccess(...args),
 }));

@@ -93,6 +93,7 @@ import {
   getForensicAlertsRealtimeReadiness,
 } from '../services/forensicAlertService.js';
 import { getQueueObservabilitySnapshot } from '../services/queueObservability.js';
+import { getActiveMonitorCounts, getMonitoringPause, setMonitoringPaused } from '../services/monitoringPause.js';
 import { listWorkspaceActivity } from '../services/workspaceActivityService.js';
 
 const router = Router();
@@ -741,6 +742,52 @@ router.post('/notifications/read-all', async (req: Request, res: Response) => {
       });
     }
     return internalServerError(res, 'Failed to update notifications');
+  }
+});
+
+// ── Pause all monitoring ────────────────────────────────────────────────────
+// One account-wide switch that stops every background re-score for this user
+// (scheduled rescans, competitor autopilot, scheduled citation jobs, brand
+// integrity checks, project auto-scans). It changes no per-monitor setting and
+// deletes nothing, so resuming restores exactly what was on before.
+
+async function sendMonitoringState(res: Response, userId: string) {
+  const [state, active] = await Promise.all([
+    getMonitoringPause(userId),
+    getActiveMonitorCounts(userId),
+  ]);
+  return res.json({ success: true, data: { ...state, activeMonitors: active } });
+}
+
+router.get('/monitoring/pause', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
+    return await sendMonitoringState(res, userId);
+  } catch (err: any) {
+    console.error('[features/monitoring/pause] GET failed:', err?.message ?? err);
+    return internalServerError(res, 'Failed to load monitoring status');
+  }
+});
+
+router.put('/monitoring/pause', async (req: Request, res: Response) => {
+  try {
+    const userId = req.user?.id;
+    if (!userId) {
+      return res.status(401).json({ success: false, error: 'Not authenticated. Please log in.', code: 'UNAUTHENTICATED' });
+    }
+    const paused = req.body?.paused;
+    if (typeof paused !== 'boolean') {
+      return res.status(400).json({ success: false, error: 'paused must be true or false', code: 'INVALID_PAUSED' });
+    }
+    await setMonitoringPaused(userId, paused);
+    console.log(`[features/monitoring/pause] user=${userId} paused=${paused}`);
+    return await sendMonitoringState(res, userId);
+  } catch (err: any) {
+    console.error('[features/monitoring/pause] PUT failed:', err?.message ?? err);
+    return internalServerError(res, 'Failed to update monitoring status');
   }
 });
 

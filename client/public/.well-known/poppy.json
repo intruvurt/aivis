@@ -1,0 +1,9 @@
+{
+  "protocol_version": "0.1",
+  "organization": {
+    "name": "AiVIS",
+    "domain": "aivis.biz",
+    "logo_uri": "https://aivis.biz/aivis-logo.webp"
+  },
+  "web": {}
+}

@@ -444,6 +444,10 @@ import trialRoutes from "./routes/trialRoutes.js";
 import ogRoutes from "./routes/ogRoutes.js";
 import openApiSpec, { OPENAPI_SPEC } from "./routes/openApiSpec.js";
 import oauthRoutes from "./routes/oauthRoutes.js";
+import {
+  buildOAuthAuthorizationServerMetadata,
+  buildOAuthProtectedResourceMetadata,
+} from "./lib/oauthDiscoveryMetadata.js";
 import mcpServer from "./routes/mcpServer.js";
 import webMcpRouter from "./routes/webMcp.js";
 import mcpToolsRouter from "./routes/mcpTools.routes.js";
@@ -1188,50 +1192,6 @@ function setAgentDiscoveryLinkHeaders(res: Response) {
 
 function getOAuthIssuer(): string {
   return String(process.env.API_URL || "https://api.aivis.biz").replace(/\/+$/, "");
-}
-
-function buildOAuthAuthorizationServerMetadata() {
-  const issuer = getOAuthIssuer();
-  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
-  return {
-    issuer,
-    authorization_endpoint: `${issuer}/api/oauth/authorize`,
-    token_endpoint: `${issuer}/api/oauth/token`,
-    revocation_endpoint: `${issuer}/api/oauth/revoke`,
-    jwks_uri: `${issuer}/.well-known/jwks.json`,
-    grant_types_supported: ["authorization_code"],
-    response_types_supported: ["code"],
-    scopes_supported: ["read:audits", "read:analytics", "write:audits"],
-    token_endpoint_auth_methods_supported: ["client_secret_post"],
-    code_challenge_methods_supported: ["plain"],
-    // auth.md agent-registration block , how an agent obtains client credentials.
-    agent_auth: {
-      skill: "https://aivis.biz/auth.md",
-      register_uri: `${issuer}/api/oauth/clients`,
-      documentation_uri: "https://aivis.biz/auth.md",
-      identity_types_supported: ["oauth_client"],
-      credential_types_supported: ["client_secret"],
-      revocation_uri: `${issuer}/api/oauth/revoke`,
-    },
-    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
-    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
-  };
-}
-
-function buildOAuthProtectedResourceMetadata() {
-  const issuer = getOAuthIssuer();
-  const frontend = String(process.env.FRONTEND_URL || "https://aivis.biz").replace(/\/+$/, "");
-  return {
-    // RFC 9728: resource identifier must match the origin serving this document
-    resource: issuer,
-    // RFC 9728: authorization server issuers trusted for this resource
-    authorization_servers: [frontend],
-    scopes_supported: ["read:audits", "read:analytics", "write:audits"],
-    bearer_methods_supported: ["header"],
-    resource_documentation: `${frontend}/api-docs`,
-    // DNS-AID (DNS for AI Discovery) service discovery metadata (RFC 9460)
-    dns_aid_discovery: `${frontend}/.well-known/dns-aid`,
-  };
 }
 
 type AgentSkillEntry = {
@@ -4551,11 +4511,8 @@ app.get("/.well-known/a2a.json", (_req, res) => {
   });
 });
 
-// OAuth 2.0 Authorization Server Metadata (RFC 8414)
-// NOTE: This endpoint is also defined in a2aOAuthRoutes.ts (mounted at "/")
-// which provides the full auth.md agent_auth block. The a2aOAuthRoutes version
-// is the canonical one for agent discovery. This handler is kept as a fallback
-// for non-agent OAuth clients that hit the well-known path directly.
+// OAuth 2.0 Authorization Server Metadata (RFC 8414). Canonical; the old
+// duplicate in a2aOAuthRoutes.ts (issuer auth.aivis.biz) was removed.
 app.get("/.well-known/oauth-authorization-server", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthAuthorizationServerMetadata());
@@ -4575,11 +4532,7 @@ app.get("/.well-known/openid-configuration", (_req, res) => {
   });
 });
 
-// OAuth Protected Resource Metadata (RFC 9728)
-// NOTE: This endpoint is also defined in a2aOAuthRoutes.ts (mounted at "/")
-// which provides the full auth.md agent_auth block. The a2aOAuthRoutes version
-// is the canonical one for agent discovery. This handler is kept as a fallback
-// for non-agent OAuth clients that hit the well-known path directly.
+// OAuth Protected Resource Metadata (RFC 9728). Canonical; see above.
 app.get("/.well-known/oauth-protected-resource", (_req, res) => {
   setAgentDiscoveryLinkHeaders(res);
   return res.json(buildOAuthProtectedResourceMetadata());
@@ -4631,7 +4584,7 @@ app.get("/.well-known/dns-aid", (_req, res) => {
       dnssec_signed: false, // DNSSEC must be configured at DNS provider
     },
     oauth_resource: `${apiBase}/api`,
-    authorization_server: `${frontend}/.well-known/oauth-authorization-server`,
+    authorization_server: `${apiBase}/.well-known/oauth-authorization-server`,
     documentation_uri: `${frontend}/auth.md`,
     support_uri: "mailto:support@aivis.biz",
   });

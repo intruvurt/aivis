@@ -2,6 +2,11 @@
 
 /openapi.json https://api.aivis.biz/openapi.json 302
 
+# OAuth metadata lives on its issuer, api.aivis.biz (RFC 8414). The PRM at
+# /.well-known/oauth-protected-resource names that issuer.
+/.well-known/oauth-authorization-server https://api.aivis.biz/.well-known/oauth-authorization-server 301
+/.well-known/openid-configuration https://api.aivis.biz/.well-known/openid-configuration 301
+
 # ── Internal route hard-blocks (must stay above generic route handling) ─────
 
 /drift-agent / 301
@@ -109,7 +114,11 @@
 # Target is "/" and NOT "/index.html": Pages' HTML handling 308-redirects any
 # request for /index.html to /, and that applies to rewrite targets too, so
 # "/auth* /index.html 200" bounced every visitor to the homepage.
-/auth* / 200
+# Not "/auth*": that also matched the static /auth.md (agent auth guide) and
+# served the SPA shell as HTML. _redirects rules win over static assets.
+/auth / 200
+/auth/* / 200
+/authority-signals* / 200
 /login* / 200
 /register* / 200
 /dashboard* / 200

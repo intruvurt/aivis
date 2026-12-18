@@ -51,7 +51,9 @@ if (!existsSync(redirectsPath)) {
   // SPA fallback is expressed as explicit client-side route prefix rewrites.
   // Assert at least the auth route (and a couple of app routes) are covered.
   const SPA_ROUTE_PREFIXES = [
-    '/auth* / 200',
+    // "/auth" + "/auth/*", not "/auth*": that would also capture /auth.md.
+    '/auth / 200',
+    '/auth/* / 200',
     '/dashboard* / 200',
     '/app* / 200',
     '/analyze* / 200',

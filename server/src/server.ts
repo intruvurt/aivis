@@ -184,6 +184,7 @@ import {
   consumePackCredits,
   getAvailablePackCredits,
 } from "./services/scanPackCredits.js";
+import { chargeAuditPackCredit, PACK_CREDIT_GONE_RESPONSE } from "./services/auditPackCharge.js";
 import { createUserNotification } from "./services/notificationService.js";
 import {
   buildAuditReportHtml,
@@ -16851,6 +16852,18 @@ app.post(
         const pagesPerScan = (TIER_LIMITS as Record<string, { pagesPerScan?: number }>)[userTier]?.pagesPerScan
           ?? TIER_LIMITS.observer.pagesPerScan;
 
+        if (req.usingPackCredits) {
+          const charge = await chargeAuditPackCredit({
+            userId: ownerUserId,
+            requestId,
+            url: targetUrl,
+            mode: "async",
+          });
+          if (!charge.charged) {
+            return res.status(402).json({ ...PACK_CREDIT_GONE_RESPONSE, request_id: requestId });
+          }
+        }
+
         const queuedSession = await createAuditSession({
           targetUrl,
           sessionType: "user_url",
@@ -17175,6 +17188,19 @@ app.post(
 
       // Increment usage AFTER cache check - only fresh analysis costs a credit.
       // Cache hits return above without consuming a scan.
+      // Past the monthly limit the audit is paid with one pack credit, unless the
+      // advanced-validation charge below already bills this run from the balance.
+      if (req.usingPackCredits && !req.usageSkipIncrement && auditCreditPlan.total <= 0) {
+        const charge = await chargeAuditPackCredit({
+          userId: ownerUserId,
+          requestId,
+          url: targetUrl,
+          mode: "sync",
+        });
+        if (!charge.charged) {
+          return res.status(402).json({ ...PACK_CREDIT_GONE_RESPONSE, request_id: requestId });
+        }
+      }
       if (!req.usageSkipIncrement && !req.usingPackCredits) {
         try {
           await executeTransaction(async (client: any) => {

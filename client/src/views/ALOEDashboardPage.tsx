@@ -18,8 +18,6 @@ import {
   Search,
   Database,
   ShieldCheck,
-  AlertCircle,
-  X as XIcon,
   Sparkles,
   RefreshCw,
 } from 'lucide-react';
@@ -378,6 +376,7 @@ export default function ALOEDashboardPage() {
   const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
   const [dims, setDims] = useState<DimRow[]>([]);
+  const [evidenceRows, setEvidenceRows] = useState<{ label: string }[]>([]);
   const token = useAuthStore((s) => s.token);
   // Picked site in the top bar; null means no site picked (user-wide view).
   const activeSiteId = useActiveSite()?.id ?? null;
@@ -506,6 +505,7 @@ export default function ALOEDashboardPage() {
   useEffect(() => {
     let cancelled = false;
     setDims([]);
+    setEvidenceRows([]);
     apiFetch(withSiteId('/api/audits?limit=1&status=completed', activeSiteId))
       .then((r) => r.json())
       .then((res) => {
@@ -524,6 +524,12 @@ export default function ALOEDashboardPage() {
           })
           .filter((d: DimRow) => d.name && d.score > 0);
         if (!cancelled && parsed.length >= 1) setDims(parsed.slice(0, 7));
+        const evidenceLabels = ev
+          .map((e: any) => String(e?.finding ?? e?.category ?? '').trim())
+          .filter((label: string) => label.length > 0)
+          .slice(0, 6)
+          .map((label: string) => ({ label }));
+        if (!cancelled) setEvidenceRows(evidenceLabels);
       })
       .catch(() => {});
     return () => {
@@ -1187,7 +1193,7 @@ export default function ALOEDashboardPage() {
           {/* Dimension breakdown */}
           <Card
             title="Scoring family breakdown"
-            badge={hasDimData ? 'Live' : 'Run audit'}
+            badge={hasDimData ? 'Latest audit' : 'Run audit'}
             action={
               <Link
                 to="/app/scan"
@@ -1228,7 +1234,7 @@ export default function ALOEDashboardPage() {
           {/* Evidence ledger */}
           <Card
             title="Evidence ledger"
-            badge="Live"
+            badge={evidenceRows.length > 0 ? 'Latest audit' : 'Run audit'}
             action={
               <Link
                 to="/app/evidence"
@@ -1238,41 +1244,22 @@ export default function ALOEDashboardPage() {
               </Link>
             }
           >
-            <EvBadge
-              icon={ShieldCheck}
-              label="Wikidata entity anchor"
-              evId="EV-3a8f"
-              conf="0.98"
-              tone="ok"
-            />
-            <EvBadge
-              icon={ShieldCheck}
-              label="Organization JSON-LD"
-              evId="EV-9c12"
-              conf="0.94"
-              tone="ok"
-            />
-            <EvBadge
-              icon={AlertCircle}
-              label="FAQ schema markup"
-              evId="EV-7b44"
-              conf="0.71"
-              tone="warn"
-            />
-            <EvBadge
-              icon={AlertCircle}
-              label="robots.txt AI-access"
-              evId="EV-2e91"
-              conf="0.65"
-              tone="warn"
-            />
-            <EvBadge
-              icon={XIcon}
-              label="sameAs Publisher link"
-              evId="EV-5d03"
-              conf="missing"
-              tone="bad"
-            />
+            {evidenceRows.length > 0 ? (
+              evidenceRows.map((row, i) => (
+                <EvBadge
+                  key={`${row.label}-${i}`}
+                  icon={ShieldCheck}
+                  label={row.label}
+                  evId=""
+                  conf=""
+                  tone="ok"
+                />
+              ))
+            ) : (
+              <p className="text-xs text-[color:var(--text-dim)]">
+                Run an audit to see the evidence behind your scores.
+              </p>
+            )}
           </Card>
 
           {/* Alerts */}

@@ -1588,7 +1588,12 @@ async function handleMcpCall(req: Request, res: Response) {
     const monthEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().slice(0, 10);
 
     const executionContext = getRequestExecutionContext(req) as Partial<McpExecutionEnvelope>;
-    if (STRICT_MCP_EXECUTION_CONTEXT) {
+    // The envelope is an optional client-supplied consistency check. Auth, scope,
+    // tier and quota are enforced server-side above and below, and no public client
+    // (MCP Console, CLI, stdio bridge, curl docs) sends one. Requiring it made every
+    // production /call return 403 MCP_CONTEXT_INVALID. Verify it only when present.
+    const hasExecutionContext = Object.keys(executionContext).length > 0;
+    if (STRICT_MCP_EXECUTION_CONTEXT && hasExecutionContext) {
       const verified = verifyMcpExecutionEnvelope({
         envelope: executionContext as McpExecutionEnvelope,
         authenticatedUserId: String(userId),
@@ -1613,7 +1618,9 @@ async function handleMcpCall(req: Request, res: Response) {
     }
 
     idempotencyKey = String(executionContext.idempotency_key || (executionContext as any).idempotencyKey || req.headers['x-idempotency-key'] || '').trim();
-    if (!idempotencyKey && req.path.endsWith('/tools/call')) {
+    // /call is the documented endpoint (MCP Console, API docs, stdio bridge) and none
+    // of those send a key, so give both call paths the same per-request fallback.
+    if (!idempotencyKey && req.path.endsWith('/call')) {
       idempotencyKey = `compat-${crypto.randomUUID()}`;
     }
     if (!idempotencyKey) {

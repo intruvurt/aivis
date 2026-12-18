@@ -20,7 +20,6 @@
   <url><loc>https://aivis.biz/terms/</loc><lastmod>2026-02-14</lastmod><changefreq>monthly</changefreq><priority>0.80</priority></url>
   <url><loc>https://aivis.biz/privacy/</loc><lastmod>2026-01-10</lastmod><changefreq>monthly</changefreq><priority>0.53</priority></url>
   <url><loc>https://aivis.biz/disclosures/</loc><lastmod>2025-12-15</lastmod><changefreq>monthly</changefreq><priority>0.61</priority></url>
-  <url><loc>https://aivis.biz/niche-discovery/</loc><lastmod>2026-04-16</lastmod><changefreq>monthly</changefreq><priority>0.77</priority></url>
   <url><loc>https://aivis.biz/tools/schema-validator/</loc><lastmod>2025-11-27</lastmod><changefreq>monthly</changefreq><priority>0.79</priority></url>
   <url><loc>https://aivis.biz/tools/content-extractability/</loc><lastmod>2025-11-22</lastmod><changefreq>monthly</changefreq><priority>0.82</priority></url>
   <url><loc>https://aivis.biz/platforms/wordpress/</loc><lastmod>2026-01-14</lastmod><changefreq>monthly</changefreq><priority>0.61</priority></url>
@@ -148,26 +147,8 @@
   <url><loc>https://aivis.biz/industries/crypto/</loc><lastmod>2026-04-22</lastmod><changefreq>monthly</changefreq><priority>0.87</priority></url>
   <url><loc>https://aivis.biz/industries/agencies/</loc><lastmod>2026-09-21</lastmod><changefreq>monthly</changefreq><priority>0.57</priority></url>
   <url><loc>https://aivis.biz/industries/local-business/</loc><lastmod>2026-02-06</lastmod><changefreq>monthly</changefreq><priority>0.68</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-moz/</loc><lastmod>2026-05-09</lastmod><changefreq>monthly</changefreq><priority>0.72</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-surfer/</loc><lastmod>2026-06-07</lastmod><changefreq>monthly</changefreq><priority>0.75</priority></url>
   <url><loc>https://aivis.biz/compare/aivis-vs-clearscope/</loc><lastmod>2026-04-14</lastmod><changefreq>monthly</changefreq><priority>0.69</priority></url>
   <url><loc>https://aivis.biz/compare/aivis-vs-marketmuse/</loc><lastmod>2026-09-12</lastmod><changefreq>monthly</changefreq><priority>0.84</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-frase/</loc><lastmod>2026-04-22</lastmod><changefreq>monthly</changefreq><priority>0.87</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-brightedge/</loc><lastmod>2026-02-19</lastmod><changefreq>monthly</changefreq><priority>0.87</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-conductor/</loc><lastmod>2026-01-26</lastmod><changefreq>monthly</changefreq><priority>0.81</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-searchmetrics/</loc><lastmod>2026-10-05</lastmod><changefreq>monthly</changefreq><priority>0.81</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-botify/</loc><lastmod>2025-11-23</lastmod><changefreq>monthly</changefreq><priority>0.71</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-lumar/</loc><lastmod>2026-04-20</lastmod><changefreq>monthly</changefreq><priority>0.81</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-sitebulb/</loc><lastmod>2026-08-15</lastmod><changefreq>monthly</changefreq><priority>0.62</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-screaming-frog/</loc><lastmod>2026-03-04</lastmod><changefreq>monthly</changefreq><priority>0.82</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-serpstat/</loc><lastmod>2026-04-01</lastmod><changefreq>monthly</changefreq><priority>0.54</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-se-ranking/</loc><lastmod>2026-08-16</lastmod><changefreq>monthly</changefreq><priority>0.83</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-mangools/</loc><lastmod>2026-01-05</lastmod><changefreq>monthly</changefreq><priority>0.76</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-ubersuggest/</loc><lastmod>2026-03-16</lastmod><changefreq>monthly</changefreq><priority>0.76</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-chatgpt-search/</loc><lastmod>2026-08-01</lastmod><changefreq>monthly</changefreq><priority>0.66</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-perplexity-pages/</loc><lastmod>2025-12-05</lastmod><changefreq>monthly</changefreq><priority>0.89</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-alli-ai/</loc><lastmod>2026-07-27</lastmod><changefreq>monthly</changefreq><priority>0.73</priority></url>
-  <url><loc>https://aivis.biz/compare/aivis-vs-seo-powersuite/</loc><lastmod>2026-09-11</lastmod><changefreq>monthly</changefreq><priority>0.65</priority></url>
   <url><loc>https://aivis.biz/about-aivis/</loc><lastmod>2026-05-14</lastmod><changefreq>weekly</changefreq><priority>0.79</priority></url>
   <url><loc>https://aivis.biz/what-is-aivis/</loc><lastmod>2026-05-24</lastmod><changefreq>weekly</changefreq><priority>0.57</priority></url>
   <url><loc>https://aivis.biz/why-aivis-exists/</loc><lastmod>2026-07-01</lastmod><changefreq>weekly</changefreq><priority>0.53</priority></url>

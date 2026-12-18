@@ -584,12 +584,6 @@ const routes = [
       'Material disclosures for AiVIS Cite Ledger: AI model usage in audits, data processing boundaries, affiliate relationships, and platform accuracy limitations.',
   },
   {
-    path: '/niche-discovery',
-    title: 'Niche Discovery | AI Visibility',
-    description:
-      'Discover untapped niches and content opportunities where AI models lack authoritative sources.',
-  },
-  {
     path: '/mcp',
     title: 'MCP Console | AI Visibility',
     description:
@@ -1385,19 +1379,6 @@ const routes = [
   },
   // Compare cluster
   {
-    path: '/compare/aivis-vs-moz',
-    title: 'AiVIS Cite Ledger vs Moz: AI Visibility vs Traditional SEO | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger and Moz. Moz tracks traditional search rankings; AiVIS Cite Ledger audits whether AI answer engines can parse, cite, and surface your content.',
-  },
-  {
-    path: '/compare/aivis-vs-surfer',
-    title:
-      'AiVIS Cite Ledger vs Surfer SEO: Structural Audit vs Content Optimization | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Surfer SEO. Surfer optimizes content for Google rankings; AiVIS Cite Ledger audits machine-readability for AI answer engines.',
-  },
-  {
     path: '/compare/aivis-vs-clearscope',
     title:
       'AiVIS Cite Ledger vs Clearscope: Machine Readability vs Content Grading | AiVIS Cite Ledger',
@@ -1410,111 +1391,6 @@ const routes = [
       'AiVIS Cite Ledger vs MarketMuse: Citation Readiness vs Content Strategy | AiVIS Cite Ledger',
     description:
       'Compare AiVIS Cite Ledger and MarketMuse. MarketMuse plans content strategy; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your published pages.',
-  },
-  {
-    path: '/compare/aivis-vs-frase',
-    title:
-      'AiVIS Cite Ledger vs Frase: Structural Audit vs Answer-Focused Writing | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger and Frase. Frase generates content briefs for answer-focused writing; AiVIS Cite Ledger audits whether AI models can read and cite your pages.',
-  },
-  {
-    path: '/compare/aivis-vs-brightedge',
-    title:
-      'AiVIS Cite Ledger vs BrightEdge: AI Citation Audit vs Enterprise SEO | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with BrightEdge. BrightEdge is an enterprise SEO suite; AiVIS Cite Ledger audits the structural signals AI answer engines need to cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-conductor',
-    title: 'AiVIS Cite Ledger vs Conductor: AI Visibility vs Organic Marketing | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Conductor. Conductor manages organic marketing intelligence; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-searchmetrics',
-    title:
-      'AiVIS Cite Ledger vs Searchmetrics: AI Audit vs Search Experience Platform | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Searchmetrics. Searchmetrics optimizes search experience; AiVIS Cite Ledger audits whether AI models can extract and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-botify',
-    title: 'AiVIS Cite Ledger vs Botify: AI Citation vs Technical SEO Crawling | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger and Botify. Botify crawls sites for technical SEO; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-lumar',
-    title: 'AiVIS Cite Ledger vs Lumar: AI Visibility vs Website Intelligence | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Lumar. Lumar provides website intelligence for technical SEO; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-sitebulb',
-    title:
-      'AiVIS Cite Ledger vs Sitebulb: AI Visibility vs Desktop SEO Crawler | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Sitebulb. Sitebulb is a desktop SEO crawler; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-screaming-frog',
-    title: 'AiVIS Cite Ledger vs Screaming Frog: AI Visibility vs SEO Spider | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger and Screaming Frog. Screaming Frog crawls for technical SEO; AiVIS Cite Ledger audits whether AI models can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-serpstat',
-    title:
-      'AiVIS Cite Ledger vs Serpstat: AI Visibility vs Multi-Tool SEO Platform | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Serpstat. Serpstat is a multi-tool SEO platform; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-se-ranking',
-    title: 'AiVIS Cite Ledger vs SE Ranking: AI Audit vs All-in-One SEO | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with SE Ranking. SE Ranking is an all-in-one SEO platform; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your pages.',
-  },
-  {
-    path: '/compare/aivis-vs-mangools',
-    title:
-      'AiVIS Cite Ledger vs Mangools: AI Visibility vs Beginner-Friendly SEO | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Mangools. Mangools provides beginner-friendly SEO tools; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-ubersuggest',
-    title:
-      'AiVIS Cite Ledger vs Ubersuggest: AI Visibility vs Keyword Discovery | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Ubersuggest. Ubersuggest helps discover keywords; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-chatgpt-search',
-    title: 'AiVIS Cite Ledger vs ChatGPT Search: Auditing vs Searching | AiVIS Cite Ledger',
-    description:
-      'AiVIS Cite Ledger audits your site for AI visibility. ChatGPT Search is the AI engine you want to be visible in. Understand the difference.',
-  },
-  {
-    path: '/compare/aivis-vs-perplexity-pages',
-    title: 'AiVIS Cite Ledger vs Perplexity Pages: Auditing vs Publishing | AiVIS Cite Ledger',
-    description:
-      'Perplexity Pages lets you publish AI-curated content. AiVIS Cite Ledger audits whether AI engines can cite YOUR existing content.',
-  },
-  {
-    path: '/compare/aivis-vs-alli-ai',
-    title:
-      'AiVIS Cite Ledger vs Alli AI: Diagnostic Audit vs Automated SEO Changes | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with Alli AI. Alli AI automates on-page SEO changes; AiVIS Cite Ledger audits whether AI answer engines can parse and cite your content.',
-  },
-  {
-    path: '/compare/aivis-vs-seo-powersuite',
-    title:
-      'AiVIS Cite Ledger vs SEO PowerSuite: AI Visibility vs Desktop SEO Suite | AiVIS Cite Ledger',
-    description:
-      'Compare AiVIS Cite Ledger with SEO PowerSuite. SEO PowerSuite is a desktop SEO toolkit; AiVIS Cite Ledger audits whether AI answer engines can parse and assemble your content in zero-click scenarios.',
   },
 
   // ── Taxonomy: About layer ──────────────────────────────────────────────

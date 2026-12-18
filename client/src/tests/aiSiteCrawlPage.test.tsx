@@ -3,6 +3,13 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, waitFor, fireEvent } from '@testing-library/react';
 import { MemoryRouter } from 'react-router-dom';
 
+const feature = vi.hoisted(() => ({
+  status: {
+    usage: { remainingThisMonth: 7, monthlyLimit: 10 },
+    credits: { packCreditsRemaining: 0 },
+  } as any,
+}));
+const nav = vi.hoisted(() => ({ navigate: vi.fn() }));
 const api = vi.hoisted(() => ({
   getSiteCrawlQuota: vi.fn(),
   listSiteCrawlJobs: vi.fn(async () => ({ success: true, data: [] })),
@@ -10,6 +17,7 @@ const api = vi.hoisted(() => ({
   getSiteCrawlJobProgress: vi.fn(),
   getSiteCrawlResults: vi.fn(),
   cancelSiteCrawlJob: vi.fn(),
+  getSiteCrawlGraph: vi.fn(),
 }));
 vi.mock('../api.js', () => api);
 
@@ -36,6 +44,18 @@ vi.mock('../components/UpgradeWall.js', () => ({
 vi.mock('../components/NistRmfProfileCard.js', () => ({
   NistRmfProfileCard: () => <div>NIST card</div>,
 }));
+vi.mock('cytoscape', () => ({
+  default: vi.fn(() => {
+    throw new Error('no canvas in tests');
+  }),
+}));
+vi.mock('../hooks/useFeatureStatus.js', () => ({
+  default: () => ({ status: feature.status, loading: false, error: null }),
+}));
+vi.mock('react-router-dom', async (orig) => {
+  const actual = await (orig as any)();
+  return { ...actual, useNavigate: () => nav.navigate };
+});
 
 import AiSiteCrawlPage from '../views/AiSiteCrawlPage';
 
@@ -103,11 +123,117 @@ const result = {
       issues: [],
       audit: null,
       nist_rmf_profile: null,
+      trust: { state: 'not_audited', audit_id: null, audited_at: null, stale: false, reason: null },
       error: null,
     },
   ],
   calculation_version: 'site-crawl-v1',
 };
+
+const R = 'https://example.com/';
+const A = 'https://example.com/a';
+const O = 'https://example.com/orphan';
+const flags = {
+  orphaned: false,
+  highly_linked: false,
+  deep: false,
+  broken: false,
+  unaudited: true,
+};
+const graph = {
+  available: true,
+  message: null,
+  root: R,
+  nodes: [
+    {
+      id: R,
+      url: R,
+      title: 'Home',
+      depth: 0,
+      status: 'crawled',
+      crawl_status: 'checked',
+      http_status_code: 200,
+      inbound: 0,
+      outbound: 1,
+      readiness_score: 31,
+      trust: result.pages[0].trust,
+      flags,
+    },
+    {
+      id: A,
+      url: A,
+      title: 'A',
+      depth: 1,
+      status: 'crawled',
+      crawl_status: 'checked',
+      http_status_code: 200,
+      inbound: 1,
+      outbound: 0,
+      readiness_score: 50,
+      trust: result.pages[0].trust,
+      flags,
+    },
+    {
+      id: O,
+      url: O,
+      title: 'Orphan',
+      depth: 1,
+      status: 'orphaned',
+      crawl_status: 'checked',
+      http_status_code: 200,
+      inbound: 0,
+      outbound: 0,
+      readiness_score: 40,
+      trust: result.pages[0].trust,
+      flags: { ...flags, orphaned: true },
+    },
+  ],
+  edges: [
+    {
+      source: R,
+      target: A,
+      provenance: {
+        crawl_job_id: 'j1-abcdef',
+        observed_on: R,
+        observed_at: null,
+        method: 'html_anchor',
+      },
+    },
+  ],
+  metrics: {
+    pages: 3,
+    links: 1,
+    orphaned: 1,
+    highly_linked: 0,
+    deep: 0,
+    broken: 0,
+    unaudited: 3,
+    max_depth: 1,
+    highly_linked_threshold: 3,
+  },
+  truncated: false,
+  calculation_version: 'nav-graph-v1',
+};
+
+async function openResult() {
+  api.startSiteCrawlJob.mockResolvedValue({ success: true, job_id: 'j1' });
+  api.getSiteCrawlJobProgress.mockResolvedValue({
+    status: 'completed',
+    total: 1,
+    completed: 1,
+    failed: 0,
+    skipped: 0,
+    running: 0,
+    pending: 0,
+    percent: 100,
+  });
+  api.getSiteCrawlResults.mockResolvedValue({ success: true, data: result });
+  renderPage();
+  const button = await screen.findByRole('button', { name: /Start AI Site Crawl/ });
+  await waitFor(() => expect((button as HTMLButtonElement).disabled).toBe(false));
+  fireEvent.click(button);
+  await screen.findByText('Fix these first (most pages affected)');
+}
 
 const renderPage = () =>
   render(
@@ -121,6 +247,7 @@ describe('AI Site Crawl page', () => {
     vi.clearAllMocks();
     auth.isAuthenticated = true;
     api.getSiteCrawlQuota.mockResolvedValue(quota);
+    api.getSiteCrawlGraph.mockResolvedValue({ success: true, data: graph });
   });
 
   it('no longer shows the launch hold or a disabled button', async () => {
@@ -204,5 +331,70 @@ describe('AI Site Crawl page', () => {
     renderPage();
     expect(screen.getByText('Sign in to crawl your site')).toBeTruthy();
     expect(screen.queryByRole('button', { name: /Start AI Site Crawl/ })).toBeNull();
+  });
+
+  it('shows the Navigation Graph with filters and page details from observed links', async () => {
+    await openResult();
+    await screen.findByRole('group', { name: 'Filter pages' });
+    fireEvent.click(screen.getByRole('button', { name: 'Orphaned (1)' }));
+    const list = screen.getByText(/Pages in this view \(1\)/);
+    expect(list).toBeTruthy();
+    fireEvent.click(screen.getByRole('button', { name: /orphan/ }));
+    await screen.findByText('No page in this crawl links here.');
+    fireEvent.click(screen.getByRole('button', { name: 'All pages (3)' }));
+    fireEvent.click(screen.getAllByRole('button', { name: new RegExp(A) })[0]);
+    await screen.findByText('Linked from (1)');
+    expect(screen.getByText(/during crawl j1-abcde/)).toBeTruthy();
+  });
+
+  it('says the graph is unavailable when no link relationships were collected', async () => {
+    api.getSiteCrawlGraph.mockResolvedValue({
+      success: true,
+      data: {
+        ...graph,
+        available: false,
+        nodes: [],
+        edges: [],
+        message:
+          'Navigation data collected. Interactive graph unavailable until link relationships are analyzed.',
+      },
+    });
+    await openResult();
+    await screen.findByText(
+      'Navigation data collected. Interactive graph unavailable until link relationships are analyzed.'
+    );
+  });
+
+  it('shows the audit cost before starting an audit, and never audits on its own', async () => {
+    await openResult();
+    expect(nav.navigate).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByRole('button', { name: /Home/ }));
+    expect(screen.getAllByText(/Only pages you've audited are eligible/).length).toBeGreaterThan(0);
+    fireEvent.click(screen.getAllByRole('button', { name: 'Audit this page' })[0]);
+    const dialog = await screen.findByRole('dialog');
+    expect(dialog.textContent).toMatch(/uses 1 audit/);
+    expect(dialog.textContent).toMatch(/You have 7 of 10 audits left this month/);
+    fireEvent.click(screen.getByRole('button', { name: 'Use 1 audit and start' }));
+    expect(nav.navigate).toHaveBeenCalledWith(
+      '/app/scan?url=' + encodeURIComponent('https://example.com/')
+    );
+  });
+
+  it('blocks the audit when no audits are left', async () => {
+    feature.status = {
+      usage: { remainingThisMonth: 0, monthlyLimit: 10 },
+      credits: { packCreditsRemaining: 0 },
+    };
+    await openResult();
+    fireEvent.click(screen.getByRole('button', { name: /Home/ }));
+    fireEvent.click(screen.getAllByRole('button', { name: 'Audit this page' })[0]);
+    await screen.findByText(/no audits left this month/);
+    expect(
+      (screen.getByRole('button', { name: 'Use 1 audit and start' }) as HTMLButtonElement).disabled
+    ).toBe(true);
+    feature.status = {
+      usage: { remainingThisMonth: 7, monthlyLimit: 10 },
+      credits: { packCreditsRemaining: 0 },
+    };
   });
 });

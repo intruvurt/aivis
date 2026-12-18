@@ -262,38 +262,81 @@ export interface CrawlPageDetailRow {
   canonical_url: string | null;
   word_count: number | null;
   outlinks: number;
+  completed_at?: string | null;
+  /** Latest completed audit of this URL in the workspace that has a NIST profile (reused, never re-run). */
   audit_id: string | null;
   audit_score: number | null;
   audit_at: string | null;
   nist_rmf_profile: Record<string, unknown> | null;
+  /** Latest audit attempt of this URL in the workspace, whatever its outcome. */
+  latest_audit_id?: string | null;
+  latest_audit_status?: string | null;
+  latest_audit_at?: string | null;
+  latest_audit_error?: string | null;
 }
+
+const NORMALIZED_URL_SQL = (col: string) =>
+  `lower(regexp_replace(regexp_replace(${col}, '^https?://(www\\.)?', ''), '/+$', ''))`;
 
 /**
  * Every page of a crawl with its readiness score and, where the workspace has
- * already audited that exact URL, the latest audit's score and NIST profile.
- * Only audits in the same workspace are joined, never another tenant's.
+ * already audited that exact URL, the qualifying completed audit (score, NIST
+ * profile, date) and the latest audit attempt (so a failed or running audit
+ * can be explained). Only audits in the same workspace are joined, never
+ * another tenant's. Crawling never creates an audit.
  */
 export async function getCrawlPageDetails(jobId: string, workspaceId: string | null): Promise<CrawlPageDetailRow[]> {
   const { rows } = await getPool().query<CrawlPageDetailRow>(
     `SELECT p.url, p.depth, p.status, p.error, p.visibility_score, p.top_failing_rules,
             p.scrape_method, p.http_status_code, p.page_title, p.canonical_url, p.word_count,
+            p.completed_at,
             (SELECT COUNT(*)::int FROM site_crawl_links l WHERE l.crawl_job_id = p.crawl_job_id AND l.source_url = p.url) AS outlinks,
-            a.id AS audit_id, a.visibility_score AS audit_score, a.created_at AS audit_at,
-            a.result->'nist_rmf_profile' AS nist_rmf_profile
+            q.id AS audit_id, q.visibility_score AS audit_score, COALESCE(q.completed_at, q.created_at) AS audit_at,
+            q.result->'nist_rmf_profile' AS nist_rmf_profile,
+            la.id AS latest_audit_id, la.status AS latest_audit_status, la.created_at AS latest_audit_at,
+            la.result->>'error' AS latest_audit_error
        FROM site_crawl_pages p
        LEFT JOIN LATERAL (
-         SELECT au.id, au.visibility_score, au.created_at, au.result
+         SELECT au.id, au.visibility_score, au.created_at, au.completed_at, au.result
            FROM audits au
           WHERE $2::uuid IS NOT NULL
             AND au.workspace_id = $2::uuid
-            AND lower(regexp_replace(regexp_replace(au.url, '^https?://(www\\.)?', ''), '/+$', ''))
-              = lower(regexp_replace(regexp_replace(p.url, '^https?://(www\\.)?', ''), '/+$', ''))
+            AND au.deleted_at IS NULL
+            AND COALESCE(au.status, 'completed') IN ('completed', 'complete')
+            AND jsonb_typeof(au.result->'nist_rmf_profile') = 'object'
+            AND ${NORMALIZED_URL_SQL('au.url')} = ${NORMALIZED_URL_SQL('p.url')}
           ORDER BY au.created_at DESC
           LIMIT 1
-       ) a ON TRUE
+       ) q ON TRUE
+       LEFT JOIN LATERAL (
+         SELECT au.id, au.status, au.created_at, au.result
+           FROM audits au
+          WHERE $2::uuid IS NOT NULL
+            AND au.workspace_id = $2::uuid
+            AND au.deleted_at IS NULL
+            AND ${NORMALIZED_URL_SQL('au.url')} = ${NORMALIZED_URL_SQL('p.url')}
+          ORDER BY au.created_at DESC
+          LIMIT 1
+       ) la ON TRUE
       WHERE p.crawl_job_id = $1::uuid
       ORDER BY p.depth ASC, p.url ASC`,
     [jobId, workspaceId],
+  );
+  return rows;
+}
+
+/** Every internal link the crawl observed, with when its source page was fetched. */
+export async function getCrawlLinks(
+  jobId: string,
+  limit = 5000,
+): Promise<Array<{ source: string; target: string; observed_at: string | null }>> {
+  const { rows } = await getPool().query<{ source: string; target: string; observed_at: string | null }>(
+    `SELECT l.source_url AS source, l.target_url AS target, s.completed_at AS observed_at
+       FROM site_crawl_links l
+       LEFT JOIN site_crawl_pages s ON s.crawl_job_id = l.crawl_job_id AND s.url = l.source_url
+      WHERE l.crawl_job_id = $1::uuid AND l.source_url <> l.target_url
+      LIMIT $2`,
+    [jobId, limit],
   );
   return rows;
 }

@@ -8,6 +8,7 @@ import {
   failStaleDiscoveringJobs,
   getCrawlEdges,
   getCrawlJob,
+  getCrawlLinks,
   getCrawlPageDetails,
   getCrawlProgress,
   getRollupReport,
@@ -35,7 +36,7 @@ import {
   rootMatchesSite,
   type CrawlTrialDecision,
 } from "../services/siteCrawl/siteCrawlPolicy.js";
-import { buildAiCrawlResult, pickFailingRules } from "../services/siteCrawl/siteCrawlResults.js";
+import { buildAiCrawlResult, buildNavigationGraph, pickFailingRules } from "../services/siteCrawl/siteCrawlResults.js";
 import { trialStart } from "../services/citationTrialLimit.js";
 import { scrapeWebsite } from "../services/scraper.js";
 import { extractEvidenceFromScrapedData } from "../services/audit/evidenceLedger.js";
@@ -415,6 +416,18 @@ export async function getCrawlResults(req: Request, res: Response): Promise<Resp
   const issuesByUrl = new Map<string, SiteHealthIssueType[]>();
   for (const p of health?.pages ?? []) issuesByUrl.set(p.url, p.issues);
   return res.json({ success: true, data: buildAiCrawlResult(job, rows, edges, issuesByUrl) });
+}
+
+/**
+ * GET /api/site-crawl/:jobId/graph — the Navigation Graph: pages as nodes and
+ * the internal links the crawl observed in their HTML as edges, each with its
+ * provenance (crawl job, page it was seen on, when that page was fetched).
+ */
+export async function getCrawlGraph(req: Request, res: Response): Promise<Response | void> {
+  const job = await loadJob(req, res);
+  if (!job) return;
+  const [rows, links] = await Promise.all([getCrawlPageDetails(job.id, job.workspace_id), getCrawlLinks(job.id)]);
+  return res.json({ success: true, data: buildNavigationGraph(job, rows, links) });
 }
 
 export async function cancelSiteCrawl(req: Request, res: Response): Promise<Response | void> {

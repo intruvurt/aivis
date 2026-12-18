@@ -4,6 +4,7 @@ import { workspaceRequired } from "../middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "../middleware/workspacePermission.js";
 import {
   cancelSiteCrawl,
+  getCrawlGraph,
   getCrawlHealthReport,
   getCrawlProgressSnapshot,
   getCrawlQuota,
@@ -42,6 +43,7 @@ siteCrawlRouter.get("/:jobId/progress", safe(getCrawlProgressSnapshot));
 siteCrawlRouter.get("/:jobId/report", safe(getCrawlReport));
 siteCrawlRouter.get("/:jobId/health", safe(getCrawlHealthReport));
 siteCrawlRouter.get("/:jobId/results", safe(getCrawlResults));
+siteCrawlRouter.get("/:jobId/graph", safe(getCrawlGraph));
 siteCrawlRouter.post("/:jobId/cancel", requireWorkspacePermission("audit:run"), safe(cancelSiteCrawl));
 
 export default siteCrawlRouter;

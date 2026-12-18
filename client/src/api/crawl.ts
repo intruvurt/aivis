@@ -86,8 +86,83 @@ export interface AiCrawlPage {
   issues: SiteHealthIssueType[];
   /** Latest full audit of this exact URL in the workspace, if any. */
   audit: { id: string; score: number | null; audited_at: string | null } | null;
+  /** Only set when trust.state is 'available'. */
   nist_rmf_profile: Record<string, unknown> | null;
+  trust: TrustProfileEligibility;
   error: string | null;
+}
+
+export type TrustProfileState =
+  'available' | 'not_audited' | 'audit_running' | 'audit_failed' | 'audit_incomplete';
+
+export interface TrustProfileEligibility {
+  state: TrustProfileState;
+  audit_id: string | null;
+  audited_at: string | null;
+  stale: boolean;
+  reason: string | null;
+}
+
+export type NavNodeStatus = 'audited' | 'crawled' | 'discovered' | 'failed' | 'orphaned';
+
+export interface NavGraphNode {
+  id: string;
+  url: string;
+  title: string | null;
+  depth: number | null;
+  status: NavNodeStatus;
+  crawl_status: 'checked' | 'failed' | 'skipped' | 'pending' | 'not_crawled';
+  http_status_code: number | null;
+  inbound: number;
+  outbound: number;
+  readiness_score: number | null;
+  trust: TrustProfileEligibility | null;
+  flags: {
+    orphaned: boolean;
+    highly_linked: boolean;
+    deep: boolean;
+    broken: boolean;
+    unaudited: boolean;
+  };
+}
+
+export interface NavGraphEdge {
+  source: string;
+  target: string;
+  provenance: {
+    crawl_job_id: string;
+    observed_on: string;
+    observed_at: string | null;
+    method: string;
+  };
+}
+
+export interface NavigationGraphData {
+  available: boolean;
+  message: string | null;
+  root: string;
+  nodes: NavGraphNode[];
+  edges: NavGraphEdge[];
+  metrics: {
+    pages: number;
+    links: number;
+    orphaned: number;
+    highly_linked: number;
+    deep: number;
+    broken: number;
+    unaudited: number;
+    max_depth: number;
+    highly_linked_threshold: number;
+  };
+  truncated: boolean;
+  calculation_version: string;
+}
+
+export function getSiteCrawlGraph(jobId: string) {
+  return apiFetch<{ success: boolean; data: NavigationGraphData }>(
+    `/api/site-crawl/${encodeURIComponent(jobId)}/graph`,
+    { method: 'GET', timeoutMs: 30_000 }
+  );
 }
 
 export interface AiSiteCrawlResult {

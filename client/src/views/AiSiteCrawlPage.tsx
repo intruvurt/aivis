@@ -1,5 +1,5 @@
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import { TIER_LIMITS } from '@aivis/shared-types';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import { useAuthStore } from '../stores/authStore.js';
@@ -8,8 +8,11 @@ import FeatureInstruction from '../components/FeatureInstruction.js';
 import { NistRmfProfileCard } from '../components/NistRmfProfileCard.js';
 import UpgradeWall from '../components/UpgradeWall.js';
 import Spinner from '../components/Spinner.js';
+import NavigationGraph from '../components/crawl/NavigationGraph.js';
+import AuditCostDialog from '../components/crawl/AuditCostDialog.js';
 import {
   cancelSiteCrawlJob,
+  getSiteCrawlGraph,
   getSiteCrawlJobProgress,
   getSiteCrawlQuota,
   getSiteCrawlResults,
@@ -20,6 +23,7 @@ import type {
   AiCrawlPage,
   AiSiteCrawlResult,
   CrawlDiscoveryMethod,
+  NavigationGraphData,
   SiteCrawlJobProgress,
   SiteCrawlJobSummary,
   SiteCrawlQuota,
@@ -104,7 +108,7 @@ function Stat({
   );
 }
 
-function PageRow({ page }: { page: AiCrawlPage }) {
+function PageRow({ page, onAudit }: { page: AiCrawlPage; onAudit: (url: string) => void }) {
   const [open, setOpen] = useState(false);
   return (
     <div className="border border-white/[0.06] rounded-lg bg-white/[0.02]">
@@ -189,47 +193,88 @@ function PageRow({ page }: { page: AiCrawlPage }) {
             </div>
           )}
 
-          <div className="rounded border border-white/[0.06] p-2 text-xs text-white/60">
-            {page.audit ? (
-              <span>
-                Latest full audit:{' '}
-                <span className={scoreColor(page.audit.score)}>{page.audit.score ?? '—'}</span>
-                {page.audit.audited_at &&
-                  ` · ${new Date(page.audit.audited_at).toLocaleDateString()}`}
-              </span>
-            ) : (
-              <span>
-                No full audit of this page yet.{' '}
-                <Link
-                  to={`/app/scan?url=${encodeURIComponent(page.url)}`}
-                  className="underline hover:text-white"
-                >
-                  Run one
-                </Link>{' '}
-                to add its trust profile here.
-              </span>
-            )}
-          </div>
-
-          {page.nist_rmf_profile && (
-            <div>
-              <p className="text-[10px] uppercase tracking-wider text-white/30 mb-2">
-                NIST Trust Profile
-              </p>
-              <NistRmfProfileCard
-                profile={page.nist_rmf_profile as any}
-                compact
-                showFindings={false}
-              />
-            </div>
-          )}
+          <TrustProfileBlock page={page} onAudit={onAudit} />
         </div>
       )}
     </div>
   );
 }
 
-function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () => void }) {
+const TRUST_NOTE =
+  "Trust profiles are generated from completed audits. Only pages you've audited are eligible.";
+
+function TrustProfileBlock({
+  page,
+  onAudit,
+}: {
+  page: AiCrawlPage;
+  onAudit: (url: string) => void;
+}) {
+  const t = page.trust;
+  const canAudit = page.status === 'ok' || page.status === 'error';
+  const auditButton = (label: string) =>
+    canAudit ? (
+      <button
+        type="button"
+        onClick={() => onAudit(page.url)}
+        className="ml-2 rounded border border-white/15 px-2 py-0.5 text-[11px] text-white hover:bg-white/[0.06]"
+      >
+        {label}
+      </button>
+    ) : null;
+
+  return (
+    <div className="rounded border border-white/[0.06] p-2 space-y-2">
+      <p className="text-[10px] uppercase tracking-wider text-white/30">NIST Trust Profile</p>
+      {t.state === 'available' && page.nist_rmf_profile ? (
+        <>
+          <p className="text-xs text-white/60">
+            From the full audit on{' '}
+            {t.audited_at ? new Date(t.audited_at).toLocaleDateString() : 'an earlier date'}
+            {page.audit?.score != null && (
+              <>
+                {' '}
+                (score <span className={scoreColor(page.audit.score)}>{page.audit.score}</span>)
+              </>
+            )}
+            .
+            {t.stale && (
+              <span className="text-amber-300">
+                {' '}
+                Last verified over 30 days ago.
+                {auditButton('Re-audit')}
+              </span>
+            )}
+          </p>
+          <NistRmfProfileCard profile={page.nist_rmf_profile as any} compact showFindings={false} />
+        </>
+      ) : (
+        <p className="text-xs text-white/60">
+          {t.state === 'audit_running'
+            ? 'An audit of this page is running. Its trust profile appears here when it finishes.'
+            : t.state === 'audit_failed'
+              ? `Not available: the last audit did not finish (${t.reason}).`
+              : t.state === 'audit_incomplete'
+                ? `Not available: ${t.reason}`
+                : TRUST_NOTE}
+          {t.state !== 'audit_running' && auditButton('Audit this page')}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function CrawlResultView({
+  data,
+  graph,
+  onNew,
+  onAudit,
+}: {
+  data: AiSiteCrawlResult;
+  graph: NavigationGraphData | null;
+  onNew: () => void;
+  onAudit: (url: string) => void;
+}) {
   const { job, counts, aggregate, navigation_graph, pages } = data;
   const lowPages = pages
     .filter((p) => p.status === 'ok' && p.readiness_score != null && p.readiness_score < 40)
@@ -277,12 +322,12 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
       <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
         <h2 className="text-sm font-semibold text-white flex items-center gap-2 mb-2">
           <Shield className="h-4 w-4 text-indigo-300" />
-          Trust profile across audited pages
+          NIST Trust Profile (pages you&apos;ve audited)
         </h2>
         {aggregate.nist_profiled === 0 ? (
           <p className="text-xs text-white/50">
-            {INSUFFICIENT} None of these pages has a full audit in this workspace yet. Run a full
-            audit on your key pages to see their trust profile here.
+            {INSUFFICIENT} {TRUST_NOTE} Crawling never uses your audits. Open a page below and
+            choose Audit this page.
           </p>
         ) : (
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs text-white/60">
@@ -297,6 +342,12 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
           </div>
         )}
       </div>
+
+      {graph ? (
+        <NavigationGraph data={graph} onAudit={onAudit} />
+      ) : (
+        <p className="text-xs text-white/40">Loading the Navigation Graph…</p>
+      )}
 
       {aggregate.top_failing_rules.length > 0 && (
         <div className="rounded-xl border border-white/[0.06] bg-white/[0.02] p-4">
@@ -359,7 +410,7 @@ function CrawlResultView({ data, onNew }: { data: AiSiteCrawlResult; onNew: () =
 
       <div className="space-y-2">
         {pages.map((page) => (
-          <PageRow key={page.url} page={page} />
+          <PageRow key={page.url} page={page} onAudit={onAudit} />
         ))}
       </div>
       <p className="text-[11px] text-white/30">
@@ -473,7 +524,8 @@ function HowItWorks() {
         'Finding pages: from your sitemap, your internal links, or both. robots.txt is respected.',
         'Checking pages: each page is fetched and scored from the evidence found on it. Pages that time out are retried, and a crawl interrupted by a restart picks up where it stopped.',
         'Results: a readiness score per page, the problems behind it, the issues shared by the most pages, and page basics such as titles, descriptions and broken links.',
-        'Trust profile: pages that already have a full audit in your workspace show their NIST trust profile too.',
+        'Navigation Graph: how your pages link to each other, read from the links on each page. Spot orphaned, buried, broken and over-linked pages.',
+        "NIST Trust Profile: shown for pages you've audited. Crawling never uses your audits; you choose which pages to audit.",
       ]}
       benefit="Fix the problems that affect the most pages first, then crawl again to confirm the scores went up."
     />
@@ -527,6 +579,9 @@ export default function AiSiteCrawlPage() {
   const [progress, setProgress] = useState<SiteCrawlJobProgress | null>(null);
   const [cancelling, setCancelling] = useState(false);
   const [result, setResult] = useState<AiSiteCrawlResult | null>(null);
+  const [graph, setGraph] = useState<NavigationGraphData | null>(null);
+  const [auditUrl, setAuditUrl] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [loadingResult, setLoadingResult] = useState(false);
   const pollRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -570,9 +625,34 @@ export default function AiSiteCrawlPage() {
 
   const loadResult = useCallback(async (id: string) => {
     setLoadingResult(true);
+    setGraph(null);
     try {
       const res = await getSiteCrawlResults(id);
       setResult(res.data);
+      getSiteCrawlGraph(id)
+        .then((g) => setGraph(g.data))
+        .catch(() =>
+          setGraph({
+            available: false,
+            message: 'The Navigation Graph could not be loaded. Try opening this crawl again.',
+            root: res.data.job.root_url,
+            nodes: [],
+            edges: [],
+            metrics: {
+              pages: 0,
+              links: 0,
+              orphaned: 0,
+              highly_linked: 0,
+              deep: 0,
+              broken: 0,
+              unaudited: 0,
+              max_depth: 0,
+              highly_linked_threshold: 0,
+            },
+            truncated: false,
+            calculation_version: '',
+          })
+        );
     } catch (err: any) {
       setError(err?.message || 'Could not load the crawl results.');
     } finally {
@@ -849,6 +929,8 @@ export default function AiSiteCrawlPage() {
       {result && !loadingResult && (
         <CrawlResultView
           data={result}
+          graph={graph}
+          onAudit={setAuditUrl}
           onNew={() => {
             setResult(null);
             setError(null);
@@ -885,6 +967,17 @@ export default function AiSiteCrawlPage() {
             ))}
           </div>
         </div>
+      )}
+
+      {auditUrl && (
+        <AuditCostDialog
+          url={auditUrl}
+          onClose={() => setAuditUrl(null)}
+          onConfirm={(u) => {
+            setAuditUrl(null);
+            navigate(`/app/scan?url=${encodeURIComponent(u)}`);
+          }}
+        />
       )}
 
       <HowItWorks />

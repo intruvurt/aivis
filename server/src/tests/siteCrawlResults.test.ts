@@ -126,3 +126,87 @@ describe('failing rules', () => {
     expect(normalizeFailingRules(null)).toEqual([]);
   });
 });
+
+import { buildNavigationGraph, deriveTrustEligibility, NAV_GRAPH_UNAVAILABLE } from '../services/siteCrawl/siteCrawlResults.js';
+
+describe('NIST Trust Profile eligibility', () => {
+  const now = new Date('2026-12-18T12:00:00Z');
+  const none = { audit_id: null, audit_at: null, nist_rmf_profile: null, latest_audit_id: null, latest_audit_status: null, latest_audit_at: null, latest_audit_error: null };
+
+  it('is available only from a completed audit with a profile', () => {
+    const e = deriveTrustEligibility({ ...none, audit_id: 'a1', audit_at: '2026-12-10T00:00:00Z', nist_rmf_profile: { x: 1 }, latest_audit_id: 'a1', latest_audit_status: 'completed' }, now);
+    expect(e).toMatchObject({ state: 'available', audit_id: 'a1', stale: false });
+  });
+  it('marks an old audit stale but still shows it', () => {
+    const e = deriveTrustEligibility({ ...none, audit_id: 'a1', audit_at: '2026-10-01T00:00:00Z', nist_rmf_profile: { x: 1 } }, now);
+    expect(e).toMatchObject({ state: 'available', stale: true });
+  });
+  it('is not available without an audit, while one runs, after a failure, or with partial evidence', () => {
+    expect(deriveTrustEligibility(none, now).state).toBe('not_audited');
+    expect(deriveTrustEligibility({ ...none, latest_audit_id: 'a2', latest_audit_status: 'analyzing' }, now).state).toBe('audit_running');
+    const failed = deriveTrustEligibility({ ...none, latest_audit_id: 'a2', latest_audit_status: 'error', latest_audit_error: 'Page timed out' }, now);
+    expect(failed).toMatchObject({ state: 'audit_failed', reason: 'Page timed out' });
+    expect(deriveTrustEligibility({ ...none, latest_audit_id: 'a2', latest_audit_status: 'completed' }, now).state).toBe('audit_incomplete');
+  });
+  it('never hands a profile to a page whose audit is not eligible', () => {
+    const r = buildAiCrawlResult(job, [row({ audit_id: null, nist_rmf_profile: { composite_trustworthiness_score: 90 } })], []);
+    expect(r.pages[0].nist_rmf_profile).toBeNull();
+    expect(r.aggregate.nist_profiled).toBe(0);
+  });
+});
+
+describe('Navigation Graph', () => {
+  const now = new Date('2026-12-18T12:00:00Z');
+  const R = 'https://example.com/';
+  const A = 'https://example.com/a';
+  const B = 'https://example.com/b';
+  const O = 'https://example.com/orphan';
+  const X = 'https://example.com/dead';
+  const U = 'https://example.com/not-crawled';
+
+  it('says so instead of drawing a graph when no links were observed', () => {
+    const g = buildNavigationGraph(job, [row({ url: R })], [], now);
+    expect(g.available).toBe(false);
+    expect(g.message).toBe(NAV_GRAPH_UNAVAILABLE);
+    expect(g.nodes).toEqual([]);
+  });
+
+  it('uses only observed links, with provenance, and flags structure problems', () => {
+    const rows = [
+      row({ url: R, depth: 0, completed_at: '2026-12-18T10:00:00Z' } as any),
+      row({ url: A, depth: 1, audit_id: 'a1', audit_at: '2026-12-15T00:00:00Z', nist_rmf_profile: { x: 1 } }),
+      row({ url: B, depth: 3 }),
+      row({ url: O, depth: 1 }),
+      row({ url: X, depth: 1, status: 'skipped', http_status_code: 404, visibility_score: null }),
+    ];
+    const links = [
+      { source: R, target: A, observed_at: '2026-12-18T10:00:00Z' },
+      { source: R, target: B, observed_at: '2026-12-18T10:00:00Z' },
+      { source: A, target: B, observed_at: null },
+      { source: R, target: X, observed_at: null },
+      { source: R, target: U, observed_at: null },
+      { source: R, target: R, observed_at: null }, // self link ignored
+      { source: R, target: A, observed_at: null }, // duplicate ignored
+    ];
+    const g = buildNavigationGraph(job, rows, links, now);
+    expect(g.available).toBe(true);
+    expect(g.edges).toHaveLength(5);
+    expect(g.edges[0].provenance).toEqual({ crawl_job_id: job.id, observed_on: R, observed_at: '2026-12-18T10:00:00Z', method: 'html_anchor' });
+    // No edge into the orphan: nothing was inferred from its URL.
+    expect(g.edges.some((e) => e.target === O)).toBe(false);
+
+    const n = Object.fromEntries(g.nodes.map((x) => [x.url, x]));
+    expect(n[O].status).toBe('orphaned');
+    expect(n[O].flags.orphaned).toBe(true);
+    expect(n[R].flags.orphaned).toBe(false); // start page is never orphaned
+    expect(n[A].status).toBe('audited');
+    expect(n[B]).toMatchObject({ inbound: 2, status: 'crawled' });
+    expect(n[B].flags.deep).toBe(true);
+    expect(n[X].status).toBe('failed');
+    expect(n[X].flags.broken).toBe(true);
+    expect(n[U]).toMatchObject({ status: 'discovered', crawl_status: 'not_crawled', inbound: 1 });
+    expect(n[R].outbound).toBe(4);
+    expect(g.metrics).toMatchObject({ links: 5, orphaned: 1, broken: 1, deep: 1 });
+    expect(g.metrics.unaudited).toBe(4); // crawled pages without a trust profile
+  });
+});

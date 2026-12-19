@@ -20,6 +20,7 @@ import { API_URL } from '../config.js';
 import { useAuthStore } from '../stores/authStore.js';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import useFeatureStatus from '../hooks/useFeatureStatus.js';
+import { renewalLabel } from '../utils/renewalLabel.js';
 import {
   CANONICAL_TIER_PRICING,
   type CanonicalTier,
@@ -954,10 +955,7 @@ export default function BillingPage() {
                   Status: {subscription.status}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
-                  Renews on:{' '}
-                  {subscription.currentPeriodEnd
-                    ? new Date(subscription.currentPeriodEnd).toLocaleDateString()
-                    : 'Not applicable'}
+                  {renewalLabel(subscription, (iso) => new Date(iso).toLocaleDateString())}
                 </p>
                 <p className="text-sm text-white/60 dark:text-white/55">
                   Pack credits wallet: {packCreditsLabel}

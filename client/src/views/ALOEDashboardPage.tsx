@@ -746,7 +746,7 @@ export default function ALOEDashboardPage() {
     <AppPageFrame
       icon={Activity}
       title="Cite Ledger"
-      subtitle="AI citation readiness · evidence-backed scoring · 2026+ framework"
+      subtitle="AI citation readiness · evidence-backed scoring"
       maxWidthClass="max-w-7xl"
       actions={
         <div className="flex flex-wrap items-center gap-2">

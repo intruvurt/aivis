@@ -10,6 +10,7 @@ import { currentDir } from '../utils/runtimePaths.js';
 import { IS_PRODUCTION } from "../config/runtime.js";
 import { getTenantWorkspaceId } from "./requestContext.js";
 import { AUDIT_SITE_SCOPE_PATCH_ID, AUDIT_SITE_SCOPE_STATEMENTS } from "./siteScopeSchema.js";
+import { PATTERN_SITE_SCOPE_PATCH_ID, PATTERN_SITE_SCOPE_STATEMENTS } from "./patternSiteSchema.js";
 
 const { Pool: PgPool, Client: PgClient } = pg;
 
@@ -7228,6 +7229,27 @@ export async function runMigrations(): Promise<void> {
             }
           } catch (err: any) {
             console.warn(`[DB] Incremental patch 075 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
+          // ── Patch 077: per-site attribution for fix_pattern_registry (site_key) ──
+          try {
+            if (await isPatchVersionApplied(client, PATTERN_SITE_SCOPE_PATCH_ID)) {
+              console.log(`[DB] Incremental patch 077 skipped, already applied`);
+            } else {
+              let fail077 = 0;
+              for (const stmt of PATTERN_SITE_SCOPE_STATEMENTS) {
+                try { await queryInSavepoint(client, stmt); }
+                catch (e: any) { console.warn(`[DB] Patch 077 stmt failed: ${e?.message}`); fail077++; }
+              }
+              if (fail077 === 0) {
+                await recordPatchVersion(client, PATTERN_SITE_SCOPE_PATCH_ID);
+                console.log(`[DB] Incremental patch 077 complete: ${PATTERN_SITE_SCOPE_STATEMENTS.length} statements applied`);
+              } else {
+                console.error(`[DB] Patch 077 NOT recorded: ${fail077} statement(s) failed, will retry on next boot`);
+              }
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 077 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
           try {

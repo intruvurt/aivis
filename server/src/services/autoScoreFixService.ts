@@ -15,6 +15,7 @@
 
 import crypto from 'crypto';
 import { getPool, executeTransaction, isDatabaseAvailable } from './postgresql.js';
+import { CROSS_SITE_KEY, ledgerSiteKeySql } from './patternSiteSchema.js';
 import { consumePackCredits } from './scanPackCredits.js';
 import { appendCreditLedgerEvent, getCreditLedgerBalance } from './creditLedger.js';
 import {
@@ -2487,6 +2488,8 @@ export async function lookupFixPattern(params: {
   viewportBucket?: string;
   platform?: string;
   userTier?: string;
+  /** Site host the pattern should be verified on. Omit for the cross-site aggregate. */
+  siteKey?: string;
 }): Promise<{ patchHash: string; patchType: string; confidence: number } | null> {
   const pool = getPool();
   try {
@@ -2499,6 +2502,7 @@ export async function lookupFixPattern(params: {
        AND platform IS NOT DISTINCT FROM $4
        AND tier IS NOT DISTINCT FROM $5
        AND (success_rate >= $6 AND attempts >= $7)
+       AND site_key = $8
        ORDER BY success_rate DESC, attempts DESC
        LIMIT 1`,
       [
@@ -2509,6 +2513,7 @@ export async function lookupFixPattern(params: {
         params.userTier || null,
         FIX_LEARNING_PATTERN_THRESHOLD_SUCCESS_RATE,
         FIX_LEARNING_PATTERN_THRESHOLD_ATTEMPTS,
+        params.siteKey || CROSS_SITE_KEY,
       ]
     );
 
@@ -2540,83 +2545,123 @@ export async function upsertFixPatternRegistry(params: {
 }): Promise<void> {
   const pool = getPool();
   try {
-    // Aggregate ledger events for this pattern
-    const { rows: ledgerRows } = await pool.query(
-      `SELECT
-         COUNT(*) as total_events,
-         SUM(CASE WHEN lifecycle_event = 'applied' THEN 1 ELSE 0 END)::int as successes,
-         SUM(CASE WHEN lifecycle_event = 'regressed' THEN 1 ELSE 0 END)::int as regressions,
-         PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY score_delta) as median_score_delta,
-         PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY citation_delta) as median_citation_delta,
-         (SELECT patch_hash FROM fix_learning_ledger
-          WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
-            AND viewport_bucket IS NOT DISTINCT FROM $3
-            AND lifecycle_event IN ('applied', 'rescan_completed')
-          ORDER BY score_delta DESC NULLS LAST
-          LIMIT 1) as best_patch_hash,
-         (SELECT patch_type FROM fix_learning_ledger
-          WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
-            AND viewport_bucket IS NOT DISTINCT FROM $3
-            AND lifecycle_event IN ('applied', 'rescan_completed')
-          ORDER BY score_delta DESC NULLS LAST
-          LIMIT 1) as best_patch_type
-       FROM fix_learning_ledger
-       WHERE issue_signature = $1
-       AND route_key IS NOT DISTINCT FROM $2
-       AND viewport_bucket IS NOT DISTINCT FROM $3`,
-      [params.issueSignature, params.routeKey || null, params.viewportBucket || null]
+    // Sites that have ledger events for this pattern. Each gets its own row,
+    // alongside the cross-site aggregate ('*'). Patch 077 added site_key.
+    const { rows: siteRows } = await pool.query(
+      `SELECT DISTINCT ${ledgerSiteKeySql('fix_learning_ledger')} AS site_key
+         FROM fix_learning_ledger
+        WHERE issue_signature = $1
+          AND route_key IS NOT DISTINCT FROM $2
+          AND viewport_bucket IS NOT DISTINCT FROM $3`,
+      [params.issueSignature, params.routeKey || null, params.viewportBucket || null],
     );
-
-    if (!ledgerRows.length) return;
-
-    const stats = ledgerRows[0] as any;
-    const totalEvents = Number(stats.total_events || 0);
-    const successes = Number(stats.successes || 0);
-    const regressions = Number(stats.regressions || 0);
-    const successRate = totalEvents > 0 ? Number((successes / totalEvents).toFixed(4)) : 0;
-    const regressionRate = totalEvents > 0 ? Number((regressions / totalEvents).toFixed(4)) : 0;
-
-    await pool.query(
-      `INSERT INTO fix_pattern_registry
-       (issue_signature, route_key, viewport_bucket, platform, tier, attempts, successes, regressions,
-        median_score_delta, median_citation_delta, success_rate, regression_rate,
-        best_patch_hash, best_patch_type, best_confidence, last_seen_at, created_at, updated_at)
-       VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, NOW(), NOW(), NOW())
-       ON CONFLICT (issue_signature, route_key, viewport_bucket, platform, tier) DO UPDATE SET
-         attempts = $6,
-         successes = $7,
-         regressions = $8,
-         median_score_delta = $9,
-         median_citation_delta = $10,
-         success_rate = $11,
-         regression_rate = $12,
-         best_patch_hash = $13,
-         best_patch_type = $14,
-         best_confidence = $15,
-         last_seen_at = NOW(),
-         updated_at = NOW()`,
-      [
-        params.issueSignature,
-        params.routeKey || null,
-        params.viewportBucket || null,
-        params.platform || null,
-        params.tier || null,
-        totalEvents,
-        successes,
-        regressions,
-        stats.median_score_delta || null,
-        stats.median_citation_delta || null,
-        successRate,
-        regressionRate,
-        stats.best_patch_hash || null,
-        stats.best_patch_type || null,
-        successRate,
-      ]
-    );
+    const siteKeys = new Set<string>([CROSS_SITE_KEY]);
+    for (const row of siteRows as Array<{ site_key: string | null }>) {
+      if (row.site_key) siteKeys.add(row.site_key);
+    }
+    for (const siteKey of siteKeys) {
+      await upsertFixPatternScope(pool, params, siteKey);
+    }
   } catch (err) {
     console.error(`[FixLearning] Failed to upsert pattern registry for signature ${params.issueSignature}:`, err);
     // Non-fatal
   }
+}
+
+/**
+ * Aggregate ledger events for one scope and upsert that scope's row.
+ * '*' aggregates every site (the cross-site row); a host aggregates that site only.
+ */
+async function upsertFixPatternScope(
+  pool: ReturnType<typeof getPool>,
+  params: {
+    issueSignature: string;
+    routeKey?: string;
+    viewportBucket?: string;
+    platform?: string;
+    tier?: string;
+  },
+  siteKey: string,
+): Promise<void> {
+  // $4 = scope. '*' matches every row; otherwise only rows whose URL host is that site.
+  const scopeWhere = `($4::text = '*' OR ${ledgerSiteKeySql('fix_learning_ledger')} = $4::text)`;
+  const { rows: ledgerRows } = await pool.query(
+    `SELECT
+       COUNT(*) as total_events,
+       SUM(CASE WHEN lifecycle_event = 'applied' THEN 1 ELSE 0 END)::int as successes,
+       SUM(CASE WHEN lifecycle_event = 'regressed' THEN 1 ELSE 0 END)::int as regressions,
+       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY score_delta) as median_score_delta,
+       PERCENTILE_CONT(0.5) WITHIN GROUP (ORDER BY citation_delta) as median_citation_delta,
+       (SELECT patch_hash FROM fix_learning_ledger
+        WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
+          AND viewport_bucket IS NOT DISTINCT FROM $3
+          AND ${scopeWhere}
+          AND lifecycle_event IN ('applied', 'rescan_completed')
+        ORDER BY score_delta DESC NULLS LAST
+        LIMIT 1) as best_patch_hash,
+       (SELECT patch_type FROM fix_learning_ledger
+        WHERE issue_signature = $1 AND route_key IS NOT DISTINCT FROM $2
+          AND viewport_bucket IS NOT DISTINCT FROM $3
+          AND ${scopeWhere}
+          AND lifecycle_event IN ('applied', 'rescan_completed')
+        ORDER BY score_delta DESC NULLS LAST
+        LIMIT 1) as best_patch_type
+     FROM fix_learning_ledger
+     WHERE issue_signature = $1
+       AND route_key IS NOT DISTINCT FROM $2
+       AND viewport_bucket IS NOT DISTINCT FROM $3
+       AND ${scopeWhere}`,
+    [params.issueSignature, params.routeKey || null, params.viewportBucket || null, siteKey],
+  );
+
+  if (!ledgerRows.length) return;
+
+  const stats = ledgerRows[0] as any;
+  const totalEvents = Number(stats.total_events || 0);
+  if (totalEvents === 0) return;
+  const successes = Number(stats.successes || 0);
+  const regressions = Number(stats.regressions || 0);
+  const successRate = Number((successes / totalEvents).toFixed(4));
+  const regressionRate = Number((regressions / totalEvents).toFixed(4));
+
+  await pool.query(
+    `INSERT INTO fix_pattern_registry
+     (issue_signature, route_key, viewport_bucket, platform, tier, site_key, attempts, successes, regressions,
+      median_score_delta, median_citation_delta, success_rate, regression_rate,
+      best_patch_hash, best_patch_type, best_confidence, last_seen_at, created_at, updated_at)
+     VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11, $12, $13, $14, $15, $16, NOW(), NOW(), NOW())
+     ON CONFLICT (issue_signature, route_key, viewport_bucket, platform, tier, site_key) DO UPDATE SET
+       attempts = $7,
+       successes = $8,
+       regressions = $9,
+       median_score_delta = $10,
+       median_citation_delta = $11,
+       success_rate = $12,
+       regression_rate = $13,
+       best_patch_hash = $14,
+       best_patch_type = $15,
+       best_confidence = $16,
+       last_seen_at = NOW(),
+       updated_at = NOW()`,
+    [
+      params.issueSignature,
+      params.routeKey || null,
+      params.viewportBucket || null,
+      params.platform || null,
+      params.tier || null,
+      siteKey,
+      totalEvents,
+      successes,
+      regressions,
+      stats.median_score_delta || null,
+      stats.median_citation_delta || null,
+      successRate,
+      regressionRate,
+      stats.best_patch_hash || null,
+      stats.best_patch_type || null,
+      successRate,
+    ],
+  );
 }
 
 /**

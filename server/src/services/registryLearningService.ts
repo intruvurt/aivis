@@ -24,6 +24,7 @@
  * an empty prior, never an error into the audit pipeline.
  */
 import { getPool, dbConfigured } from './postgresql.js';
+import { CROSS_SITE_KEY } from './patternSiteSchema.js';
 
 export interface LearnedAuthoritySource {
   sourceDomain: string;
@@ -151,15 +152,17 @@ export async function getDomainLearnedPriors(
       observedInScans: Number(r.observed_in_scans || 0),
     }));
 
-    // Proven fix patterns: cross-site, tier-agnostic, not filtered by domain.
+    // Proven fix patterns: cross-site aggregate rows only (site_key '*'), tier-agnostic,
+    // not filtered by domain. Per-site rows are never mixed into this digest.
     const { rows: patternRows } = await pool
       .query(
         `SELECT issue_signature, best_patch_type, success_rate, attempts
            FROM fix_pattern_registry
           WHERE attempts >= 2 AND success_rate >= 0.5
+            AND site_key = $2
           ORDER BY success_rate DESC, attempts DESC
           LIMIT $1`,
-        [maxPatterns],
+        [maxPatterns, CROSS_SITE_KEY],
       )
       .catch(() => ({ rows: [] as any[] }));
 

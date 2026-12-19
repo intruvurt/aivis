@@ -7,7 +7,7 @@ import { useAuthStore } from '../stores/authStore.js';
 import { apiFetch } from '../utils/api.js';
 import MonitoringPausePanel from '../components/MonitoringPausePanel.js';
 
-type MonitorType = 'scheduled_rescan' | 'competitor' | 'citation_job' | 'brand_check';
+type MonitorType = 'scheduled_rescan' | 'competitor' | 'citation_job' | 'brand_check' | 'project_scan';
 type Channel = 'email' | 'in_app' | 'slack' | 'webhook';
 type ChannelPrefs = Record<Channel, boolean>;
 
@@ -35,13 +35,15 @@ type MonitorsData = {
     webhookSecret: string | null;
     channels: Record<MonitorType, ChannelPrefs>;
   };
-  costs: { quickCheck: string; fullAudit: string; citationJob: string; brandCheck: string };
+  costs: { quickCheck: string; fullAudit: string; citationJob: string; brandCheck: string; projectScan: string };
   options: {
     rescanFrequencies: string[];
     competitorFrequencies: string[];
     citationIntervalHours: number[];
     brandIntervalMinutes: number[];
     canUseCitationJobs: boolean;
+    projectFrequencies: string[];
+    canUseProjectScans: boolean;
   };
   monitors: Record<MonitorType, Monitor[]>;
 };
@@ -75,6 +77,12 @@ const SECTIONS: Array<{
     title: 'Brand Check',
     description: 'Search public sources for new mentions of your brand and check facts AI gets wrong.',
     addHint: { text: 'Set your brand name and facts on', to: '/app/brand-integrity' },
+  },
+  {
+    type: 'project_scan',
+    title: 'Site auto-scans',
+    description: 'Run a full audit of each of your sites on a schedule. Every site you have audited is listed here, off until you turn it on.',
+    addHint: { text: 'Sites appear here after their first audit.' },
   },
 ];
 
@@ -179,12 +187,23 @@ export default function MonitorsPage() {
   };
 
   const remove = async (type: MonitorType, id: string, target: string | null) => {
-    const what = type === 'brand_check' ? 'Turn off automatic Brand Check' : `Remove the monitor for ${target}`;
+    const what =
+      type === 'brand_check'
+        ? 'Turn off automatic Brand Check'
+        : type === 'project_scan'
+          ? `Turn off auto-scans for ${target}`
+          : `Remove the monitor for ${target}`;
     if (!window.confirm(`${what}? Past results are kept.`)) return;
     setBusy(`${type}:${id}`);
     try {
       await call(`/${type}/${encodeURIComponent(id)}`, { method: 'DELETE' });
-      toast.success(type === 'brand_check' ? 'Automatic Brand Check turned off' : 'Monitor removed');
+      toast.success(
+        type === 'brand_check'
+          ? 'Automatic Brand Check turned off'
+          : type === 'project_scan'
+            ? 'Auto-scans turned off'
+            : 'Monitor removed',
+      );
       await load();
     } catch (err: any) {
       toast.error(err?.message || 'Could not remove');
@@ -376,7 +395,9 @@ export default function MonitorsPage() {
                     ? data.costs.citationJob
                     : section.type === 'brand_check'
                       ? data.costs.brandCheck
-                      : `Quick check: ${data.costs.quickCheck} Full audit: ${data.costs.fullAudit}`}
+                      : section.type === 'project_scan'
+                        ? data.costs.projectScan
+                        : `Quick check: ${data.costs.quickCheck} Full audit: ${data.costs.fullAudit}`}
                 </p>
 
                 <div className="mt-3 flex flex-wrap items-center gap-3 text-xs text-white/70">
@@ -423,6 +444,21 @@ export default function MonitorsPage() {
                             onChange={(e) => void update(section.type, m.id, { frequency: e.target.value }, 'Frequency saved')}
                           >
                             {data.options.rescanFrequencies.map((f) => (
+                              <option key={f} value={f}>
+                                {FREQ_LABEL[f] || f}
+                              </option>
+                            ))}
+                          </select>
+                        )}
+                        {section.type === 'project_scan' && (
+                          <select
+                            aria-label="How often"
+                            className={selectClass}
+                            value={m.frequency}
+                            disabled={rowBusy || !data.options.canUseProjectScans}
+                            onChange={(e) => void update(section.type, m.id, { frequency: e.target.value }, 'Frequency saved')}
+                          >
+                            {(data.options.projectFrequencies || []).map((f) => (
                               <option key={f} value={f}>
                                 {FREQ_LABEL[f] || f}
                               </option>
@@ -502,10 +538,21 @@ export default function MonitorsPage() {
                           role="switch"
                           aria-checked={m.enabled}
                           aria-label={`${m.enabled ? 'Turn off' : 'Turn on'} ${m.target || section.title}`}
-                          disabled={rowBusy}
-                          onClick={() =>
-                            void update(section.type, m.id, { enabled: !m.enabled }, m.enabled ? 'Monitor turned off' : 'Monitor turned on')
+                          disabled={rowBusy || (section.type === 'project_scan' && !m.enabled && !data.options.canUseProjectScans)}
+                          title={
+                            section.type === 'project_scan' && !data.options.canUseProjectScans
+                              ? 'Site auto-scans start on the Alignment plan'
+                              : undefined
                           }
+                          onClick={() => {
+                            if (
+                              section.type === 'project_scan' &&
+                              !m.enabled &&
+                              !window.confirm(`${data.costs.projectScan}\n\nTurn on auto-scans for ${m.target}?`)
+                            )
+                              return;
+                            void update(section.type, m.id, { enabled: !m.enabled }, m.enabled ? 'Monitor turned off' : 'Monitor turned on');
+                          }}
                           className={`rounded-full border px-3 py-1.5 text-xs ${
                             m.enabled
                               ? 'border-emerald-300/40 bg-emerald-500/15 text-emerald-100'

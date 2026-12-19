@@ -14,6 +14,14 @@ vi.mock('../services/monitoringPause.js', () => ({
   notPausedSql: (expr: string) => `NOT EXISTS (SELECT 1 FROM user_monitoring_pauses ump WHERE ump.user_id = ${expr})`,
 }));
 
+vi.mock('../services/monitorSettings.js', () => ({
+  ensureMonitorSettingsSchema: vi.fn(async () => undefined),
+  autoAddAllowedSql: (expr: string) => `EXISTS (SELECT 1 FROM user_monitor_settings WHERE user_id = ${expr})`,
+  canAutoAddMonitors: vi.fn(async () => false),
+  normalizeCheckDepth: (v: unknown) => (v === 'quick' || v === 'full' ? v : null),
+  notifyMonitorEvent: vi.fn(async () => ({})),
+}));
+
 vi.mock('../middleware/featureGate.js', () => ({
   hasFeatureAccess: (...args: unknown[]) => mockHasFeatureAccess(...args),
 }));

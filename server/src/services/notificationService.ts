@@ -32,6 +32,15 @@ const EVENT_CATEGORY_MAP: Record<string, NotificationCategory> = {
   auto_score_fix_rescan_failed: 'scan_results',
   auto_score_fix_rescan_scheduled: 'scan_results',
   citation_loss: 'scan_results',
+  scheduled_rescan_score_drop: 'scan_results',
+  scheduled_rescan_full_audit_queued: 'scan_results',
+  citation_job_completed: 'scan_results',
+  citation_job_failed: 'scan_results',
+  brand_check_threat: 'scan_results',
+  brand_check_new_mentions: 'scan_results',
+  brand_check_decay_forecast: 'scan_results',
+  project_auto_scan_queued: 'scan_results',
+  project_auto_scan_skipped: 'scan_results',
   deploy_verification_completed: 'scan_results',
   deploy_verification_failed: 'scan_results',
   agent_task_completed: 'scan_results',
@@ -55,7 +64,7 @@ export function eventToCategory(eventType: string): NotificationCategory {
 }
 
 export const NOTIFICATION_CATEGORIES: { key: NotificationCategory; label: string; description: string }[] = [
-  { key: 'scan_results', label: 'Scan Results', description: 'Scheduled rescans, deploy verifications, and score fix results' },
+  { key: 'scan_results', label: 'Scan Results', description: 'Monitor results: rescans, competitor and citation checks, Brand Check, deploy verifications, and score fixes' },
   { key: 'billing', label: 'Billing & Credits', description: 'Credit spend/add, plan upgrades, downgrades, and cancellations' },
   { key: 'account', label: 'Account & Trials', description: 'Trial start, conversion, expiration, and account events' },
   { key: 'platform', label: 'Platform Announcements', description: 'Product updates and team broadcasts' },

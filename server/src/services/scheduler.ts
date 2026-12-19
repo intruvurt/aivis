@@ -13,6 +13,9 @@
  * preventing duplicate audit enqueues when multiple automation-worker replicas are active.
  */
 import { ensureMonitoringPauseSchema, notPausedSql } from './monitoringPause.js';
+import { ensureMonitorSettingsSchema, notifyMonitorEvent } from './monitorSettings.js';
+import { queueFullMonitorAudit } from './monitorFullAudit.js';
+
 import cron from "node-cron";
 import type { ScheduledTask } from "node-cron";
 import { randomInt } from "crypto";
@@ -21,6 +24,13 @@ import { createDatabaseClient, getPool } from "../services/postgresql.js";
 import { enqueueAuditJob, cleanupStaleAuditJobs } from "../infra/queues/auditQueue.js";
 import { emitBackboneEvent } from "./eventBackbone.js";
 import { SCHEDULER_CONFIG, SYSTEM_CONFIG } from "../config/runtime.system.config.js";
+
+/** SQL interval for a project's chosen auto-scan frequency (default weekly). */
+const PROJECT_SCAN_INTERVAL_SQL = `CASE p.auto_scan_frequency
+  WHEN 'daily' THEN INTERVAL '1 day'
+  WHEN 'biweekly' THEN INTERVAL '14 days'
+  WHEN 'monthly' THEN INTERVAL '30 days'
+  ELSE INTERVAL '7 days' END`;
 
 // PostgreSQL session advisory locks are scoped to one connection. The scheduler
 // keeps this client pinned for the entire leadership lifetime; the shared pool is
@@ -149,25 +159,28 @@ async function enqueueAllProjectsForAudit(): Promise<void> {
   if (!SYSTEM_CONFIG.bix.enabled) return;
   const pool = getPool();
   await ensureMonitoringPauseSchema();
+  await ensureMonitorSettingsSchema();
 
-  // Only process projects where:
-  //   - auto_scan_enabled is explicitly true
-  //   - the project owner is on alignment/signal/scorefix tier (not observer)
-  //   - the project hasn't been audited in the last 6 hours
+  // Projects whose owner switched auto-scan on (Monitors page), on a paid
+  // plan, not paused, and due by the frequency they picked.
   const { rows: projects } = await pool.query(`
-    SELECT p.id, p.domain, p.org_id
+    SELECT p.id, p.domain, p.org_id, p.auto_scan_frequency, p.auto_scan_last_run_at,
+           u.id AS run_as_user, COALESCE(u.tier, 'observer') AS tier,
+           w.id AS workspace_id
     FROM v1_projects p
     JOIN organizations o ON o.id = p.org_id
     JOIN users u ON u.id = o.owner_user_id
+    LEFT JOIN LATERAL (
+      SELECT id FROM workspaces WHERE organization_id = p.org_id ORDER BY created_at ASC LIMIT 1
+    ) w ON TRUE
     WHERE COALESCE(p.auto_scan_enabled, FALSE) = TRUE
-      AND COALESCE(u.tier, 'observer') IN ('alignment', 'signal', 'scorefix')
+      AND COALESCE(u.tier, 'observer') IN ('alignment', 'signal', 'scorefix', 'agency')
       AND ${notPausedSql('u.id')}
-      AND NOT EXISTS (
-        SELECT 1 FROM v1_audits a
-        WHERE a.project_id = p.id
-          AND a.created_at > NOW() - INTERVAL '6 hours'
+      AND (
+        p.auto_scan_last_run_at IS NULL
+        OR p.auto_scan_last_run_at <= NOW() - (${PROJECT_SCAN_INTERVAL_SQL})
       )
-    ORDER BY p.created_at ASC
+    ORDER BY p.auto_scan_last_run_at ASC NULLS FIRST
     LIMIT 50
   `);
 
@@ -181,35 +194,47 @@ async function enqueueAllProjectsForAudit(): Promise<void> {
     cappedCount: cappedProjects.length,
   });
 
-  console.log(`[Scheduler] Enqueuing audits for ${cappedProjects.length}/${projects.length} projects`);
+  console.log(`[Scheduler] Project auto-scans due: ${cappedProjects.length}/${projects.length}`);
 
   for (const project of cappedProjects) {
+    const url = project.domain.startsWith("http") ? project.domain : `https://${project.domain}`;
     try {
-      // Find a user in this org to run the audit as
-      const { rows: members } = await pool.query(
-        `SELECT u.id FROM users u
-         JOIN organizations o ON o.owner_user_id = u.id
-         WHERE o.id = $1
-         LIMIT 1`,
-        [project.org_id],
-      );
+      if (!project.workspace_id) {
+        console.warn(`[Scheduler] Project ${project.id} has no workspace; skipped`);
+        continue;
+      }
+      // A project auto-scan is a full audit, so it is charged like one
+      // (one monthly audit or pack credit, refunded if the audit fails).
+      const queued = await queueFullMonitorAudit({
+        userId: String(project.run_as_user),
+        workspaceId: String(project.workspace_id),
+        url,
+        tier: String(project.tier),
+        runKey: `project:${project.id}:${project.auto_scan_last_run_at ? new Date(project.auto_scan_last_run_at).toISOString() : "first"}`,
+      });
+      await pool.query(`UPDATE v1_projects SET auto_scan_last_run_at = NOW() WHERE id = $1`, [project.id]);
 
-      if (!members.length) continue;
-
-      await enqueueAuditJob({
-        url: project.domain.startsWith("http")
-          ? project.domain
-          : `https://${project.domain}`,
-        userId: members[0].id,
-        priority: "normal",
+      await notifyMonitorEvent({
+        userId: String(project.run_as_user),
+        monitorType: "project_scan",
+        eventType: queued.queued ? "project_auto_scan_queued" : "project_auto_scan_skipped",
+        title: queued.queued ? `Auto-scan started for ${project.domain}` : `Auto-scan skipped for ${project.domain}`,
+        message: queued.queued
+          ? `A full audit of ${url} is running. It used ${queued.via === "pack_credit" ? "one pack credit" : "one monthly audit"}.`
+          : `${queued.reason}. It will try again at the next scheduled time.`,
+        url,
+        important: !queued.queued,
+        metadata: { projectId: project.id, jobId: queued.queued ? queued.jobId : null },
       });
 
-      emitBackboneEvent("bix.scan.enqueued", {
-        source: "scheduler",
-        userId: members[0].id,
-        domain: project.domain,
-        orgId: project.org_id,
-      });
+      if (queued.queued) {
+        emitBackboneEvent("bix.scan.enqueued", {
+          source: "scheduler",
+          userId: String(project.run_as_user),
+          domain: project.domain,
+          orgId: project.org_id,
+        });
+      }
     } catch (err: any) {
       console.warn(
         `[Scheduler] Failed to enqueue audit for project ${project.id}: ${err.message}`,

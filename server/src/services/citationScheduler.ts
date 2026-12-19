@@ -14,6 +14,7 @@ import type { ScheduledCitationJob, CitationSchedulePreset } from '@aivis/shared
 import { CITATION_PRESET_HOURS } from '@aivis/shared-types/server';
 import { detectAndStoreDropAlert } from './citationIntelligenceService.js';
 import { sendCitationDropAlert } from './trendAlertEmails.js';
+import { notifyMonitorEvent } from './monitorSettings.js';
 import { emitBackboneEvent } from './eventBackbone.js';
 import { runWithDistributedLock } from './distributedLock.js';
 import { publishCCPREvent } from './citationControlPlane.js';
@@ -190,6 +191,16 @@ async function executeJob(job: ScheduledCitationJob): Promise<void> {
 
     console.log(`[CitationScheduler] Job ${job.id} complete. Next: ${nextRun.toISOString()}`);
 
+    await notifyMonitorEvent({
+      userId: job.user_id,
+      monitorType: 'citation_job',
+      eventType: 'citation_job_completed',
+      title: 'Scheduled citation check finished',
+      message: `Citation ranking re-ran for ${job.target_url}. Next run ${nextRun.toISOString().slice(0, 16).replace('T', ' ')} UTC.`,
+      url: job.target_url,
+      metadata: { jobId: job.id, rankingId: result?.id ?? null },
+    });
+
     // Check for mention-rate drops and fire email if threshold exceeded
     try {
       const alert = await detectAndStoreDropAlert(job.user_id, job.target_url);
@@ -200,23 +211,24 @@ async function executeJob(job: ScheduledCitationJob): Promise<void> {
           previousScore: alert.previous_mention_rate,
           latestScore: alert.current_mention_rate,
         });
-        // Look up the user's email to send the notification
-        const { rows: userRows } = await pool.query<{ email: string }>(
-          `SELECT email FROM users WHERE id = $1 LIMIT 1`,
-          [job.user_id]
-        );
-        const userEmail = userRows[0]?.email;
-        if (userEmail) {
-          await sendCitationDropAlert({
-            to: userEmail,
-            url: job.target_url,
-            previousMentionRate: alert.previous_mention_rate,
-            currentMentionRate: alert.current_mention_rate,
-            drop: alert.drop_magnitude,
-          }).catch((e: Error) => {
-            console.warn(`[CitationScheduler] Drop alert email failed for ${job.id}:`, e.message);
-          });
-        }
+        await notifyMonitorEvent({
+          userId: job.user_id,
+          monitorType: 'citation_job',
+          eventType: 'citation_loss',
+          title: `AI citation rate dropped for ${job.target_url}`,
+          message: `Mention rate went from ${Number(alert.previous_mention_rate).toFixed(0)}% to ${Number(alert.current_mention_rate).toFixed(0)}% on the scheduled citation check.`,
+          url: job.target_url,
+          important: true,
+          metadata: { jobId: job.id, drop: alert.drop_magnitude },
+          emailOverride: (to) =>
+            sendCitationDropAlert({
+              to,
+              url: job.target_url,
+              previousMentionRate: alert.previous_mention_rate,
+              currentMentionRate: alert.current_mention_rate,
+              drop: alert.drop_magnitude,
+            }),
+        });
       }
     } catch (dropErr: any) {
       console.warn(`[CitationScheduler] Drop detection failed for ${job.id}:`, dropErr.message);
@@ -229,6 +241,16 @@ async function executeJob(job: ScheduledCitationJob): Promise<void> {
       domain: job.target_url,
       jobId: job.id,
       error: String(err?.message || err),
+    });
+    await notifyMonitorEvent({
+      userId: job.user_id,
+      monitorType: 'citation_job',
+      eventType: 'citation_job_failed',
+      title: 'Scheduled citation check failed',
+      message: `The citation check for ${job.target_url} failed and will retry at its next run.`,
+      url: job.target_url,
+      important: true,
+      metadata: { jobId: job.id, error: String(err?.message || err).slice(0, 300) },
     });
     // Update next_run_at without incrementing to avoid missing runs
     const nextRun = addHours(new Date(), job.interval_hours);

@@ -17,8 +17,22 @@ export interface CanonicalAuditPayload {
   analyzed_at: string | Date | null;
   visibility_score: number | null;
   scores: Record<string, number>;
+  /** Share of applicable scoring weight that was actually evaluated (null when unknown). */
+  scoring_coverage?: { coverage_pct: number; unverified_dimensions?: string[] } | null;
   snapshot: unknown;
   result: unknown;
+}
+
+/**
+ * One human-readable line that says how much of the score was evaluated.
+ * Returns null when the audit predates coverage tracking, so old exports stay unchanged.
+ */
+export function scoringCoverageText(payload: CanonicalAuditPayload): string | null {
+  const c = payload.scoring_coverage;
+  if (!c || typeof c.coverage_pct !== "number") return null;
+  const unverified = c.unverified_dimensions ?? [];
+  const tail = unverified.length > 0 ? `; not evaluated: ${unverified.join(", ")}` : "";
+  return `${Math.round(c.coverage_pct)}% of applicable scoring weight evaluated${tail}`;
 }
 
 /**
@@ -33,6 +47,7 @@ export function migrateLegacyPayload(raw: Record<string, unknown>): CanonicalAud
     analyzed_at: (raw.analyzed_at as string | Date | null) ?? null,
     visibility_score: (raw.visibility_score as number | null) ?? (raw.overallScore as number | null) ?? null,
     scores: (raw.scores ?? nested.scores ?? {}) as Record<string, number>,
+    scoring_coverage: (raw.scoring_coverage ?? null) as CanonicalAuditPayload["scoring_coverage"],
     snapshot: raw.snapshot ?? raw.reportSnapshot ?? null,
     result: raw.result ?? raw.analysis ?? raw.payload ?? null,
   };
@@ -118,6 +133,7 @@ function safeAuditPayload(auditDoc: any): CanonicalAuditPayload {
       a?.overallScore ??
       null,
     scores: (result?.scores ?? a?.scores ?? {}) as Record<string, number>,
+    scoring_coverage: (result?.scoring_coverage ?? a?.scoring_coverage ?? null) as CanonicalAuditPayload["scoring_coverage"],
     // Keep the best available body while still allowing UI rendering.
     snapshot,
     result,
@@ -214,6 +230,7 @@ router.get(
     <div><strong>URL:</strong> ${String(payload.url || "").replaceAll("<", "&lt;")}</div>
     <div><strong>Analyzed:</strong> ${payload.analyzed_at ? String(payload.analyzed_at) : "-"}</div>
     <div><strong>Score:</strong> ${payload.visibility_score ?? "-"}</div>
+    ${scoringCoverageText(payload) ? `<div><strong>Scoring coverage:</strong> ${scoringCoverageText(payload)!.replaceAll("<", "&lt;")}</div>` : ""}
   </div>
 
   ${payload.snapshot
@@ -408,6 +425,7 @@ function buildMarkdownReport(payload: CanonicalAuditPayload): string {
     `| **URL** | ${payload.url || "-"} |`,
     `| **Analyzed** | ${payload.analyzed_at ? String(payload.analyzed_at) : "-"} |`,
     `| **Visibility score** | ${payload.visibility_score ?? "-"} |`,
+    ...(scoringCoverageText(payload) ? [`| **Scoring coverage** | ${scoringCoverageText(payload)} |`] : []),
     `| **Audit ID** | ${payload.auditId} |`,
     ``,
   ];
@@ -449,7 +467,9 @@ function buildRtfReport(payload: CanonicalAuditPayload): string {
     `{\\b\\fs32 AI Visibility Audit Report}\\par\\par`,
     `{\\b URL:} ${rtfEscape(payload.url || "-")}\\par`,
     `{\\b Analyzed:} ${rtfEscape(payload.analyzed_at ? String(payload.analyzed_at) : "-")}\\par`,
-    `{\\b Visibility score:} ${payload.visibility_score ?? "-"}\\par\\par`,
+    `{\\b Visibility score:} ${payload.visibility_score ?? "-"}\\par`,
+    ...(scoringCoverageText(payload) ? [`{\\b Scoring coverage:} ${rtfEscape(scoringCoverageText(payload)!)}\\par`] : []),
+    `\\par`,
   ];
   const scores = payload.scores || {};
   if (Object.keys(scores).length > 0) {
@@ -597,6 +617,7 @@ router.get(
         `URL:       ${payload.url || "-"}`,
         `Analyzed:  ${payload.analyzed_at ? String(payload.analyzed_at) : "-"}`,
         `Score:     ${payload.visibility_score ?? "-"}`,
+        ...(scoringCoverageText(payload) ? [`Coverage:  ${scoringCoverageText(payload)}`] : []),
         ``,
         `Contents:`,
         `  report.md            Human-readable audit report (markdown)`,
@@ -797,6 +818,7 @@ router.get("/shared/:token", async (req, res) => {
         url: payload.url,
         analyzed_at: payload.analyzed_at,
         visibility_score: payload.visibility_score,
+        scoring_coverage: payload.scoring_coverage ?? null,
         snapshot: payload.snapshot, // best universal summary container
       };
 

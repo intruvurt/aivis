@@ -23,6 +23,10 @@
  *   node scripts/security/two-tenant-isolation-probe.mjs
  *
  * Instead of passwords you can pass session tokens: A_TOKEN / B_TOKEN.
+ * A run outlasts a login token. With a password login the probe signs in again
+ * when the API answers "token expired" and retries once; a check that still
+ * only got an expired-token answer is SKIP, never PASS. A *_TOKEN cannot be
+ * renewed, so prefer passwords for a full run.
  * Optional: AIVIS_API_BASE (default https://api.aivis.biz),
  *           PROBE_DELAY_MS (default 800, keeps under the 90 req/min IP limit),
  *           PROBE_MAX_IDS (ids tried per resource kind, default 3),
@@ -33,6 +37,7 @@
  */
 
 import { writeFileSync } from 'node:fs';
+import { pathToFileURL } from 'node:url';
 
 const BASE = (process.env.AIVIS_API_BASE || 'https://api.aivis.biz').replace(/\/+$/, '');
 const DELAY_MS = Number(process.env.PROBE_DELAY_MS || 800);
@@ -218,6 +223,36 @@ async function http(method, path, { token, headers = {}, body } = {}) {
   return { status: 429, text: 'rate limited after retries', json: null };
 }
 
+// ── Expired logins ───────────────────────────────────────────────────────────
+// A full run takes longer than a login token lives. Before this, a 401
+// "Token expired" counted as PASS ("denied"), which says nothing about tenant
+// isolation. Now an expired token is renewed once and the request retried; a
+// check that still only got an expired-token answer is SKIP, never PASS.
+export function isExpiredLogin(res) {
+  if (!res || res.status !== 401) return false;
+  const code = String(res.json?.code || res.json?.error?.code || '').toUpperCase();
+  if (code === 'TOKEN_EXPIRED' || code === 'JWT_EXPIRED') return true;
+  return /token expired|jwt expired|session expired/i.test(res.text || '');
+}
+
+const EXPIRED_REASON = 'login expired before this check; not tested';
+
+/** GET as tenant t; on an expired token, sign in again (password logins only) and retry once. */
+async function authed(t, path, { headers = {} } = {}) {
+  let res = await http('GET', path, { token: t.token, headers });
+  if (!isExpiredLogin(res)) return res;
+  if (!t.relogin) return res; // static *_TOKEN: cannot renew
+  try {
+    await t.relogin();
+    t.renewals = (t.renewals || 0) + 1;
+    console.log(`  account ${t.label}: login expired, signed in again`);
+  } catch (e) {
+    console.log(`  account ${t.label}: login expired and renewal failed: ${e?.message || e}`);
+    return res;
+  }
+  return http('GET', path, { token: t.token, headers });
+}
+
 // ── Id harvesting ────────────────────────────────────────────────────────────
 const isIdLike = (v) =>
   (typeof v === 'string' && v.length >= 6 && v.length <= 80 && /^[A-Za-z0-9_\-:.]+$/.test(v) && /\d/.test(v)) ||
@@ -283,8 +318,9 @@ function leakedMarkers(text, owner, requestedId) {
   return hits;
 }
 
-function judgeCross(res, owner, requestedId, opts = {}) {
+export function judgeCross(res, owner, requestedId, opts = {}) {
   const text = res.text || '';
+  if (isExpiredLogin(res)) return ['SKIP', EXPIRED_REASON];
   if (res.status === 0) return ['WARN', 'network error'];
   if (res.status >= 500) return ['WARN', 'server error instead of a clean deny'];
   if ([400, 401, 403, 404, 405, 410, 422].includes(res.status)) return ['PASS', 'denied'];
@@ -311,16 +347,16 @@ async function crossChecks(attacker, owner) {
     for (const id of ids) {
       const url = tpl.replace('{id}', encodeURIComponent(id));
       // Control: does the owner itself get the resource? If not, the cross test proves little.
-      const control = await http('GET', url, { token: owner.token });
+      const control = await authed(owner, url);
       const controlOk = control.status >= 200 && control.status < 300;
 
-      const r1 = await http('GET', url, { token: attacker.token });
+      const r1 = await authed(attacker, url);
       let [v1, why1] = judgeCross(r1, owner, id, opts);
       if (v1 === 'PASS' && !controlOk) why1 += `; inconclusive: owner itself got ${control.status}`;
       record({ check: 'cross-id', direction: dir, kind, url, status: r1.status, controlStatus: control.status, verdict: v1, reason: why1, evidence: snippet(r1.text) });
 
       if (ownerWs) {
-        const r2 = await http('GET', url, { token: attacker.token, headers: { 'X-Workspace-Id': ownerWs } });
+        const r2 = await authed(attacker, url, { headers: { 'X-Workspace-Id': ownerWs } });
         const [v2, why2] = judgeCross(r2, owner, id, opts);
         record({ check: 'cross-header', direction: dir, kind, url, header: `X-Workspace-Id=${ownerWs}`, status: r2.status, verdict: v2, reason: why2, evidence: snippet(r2.text) });
       }
@@ -338,6 +374,15 @@ async function crossChecks(attacker, owner) {
   }
 }
 
+export function judgeList(res, owner) {
+  if (isExpiredLogin(res)) return ['SKIP', EXPIRED_REASON];
+  if (!(res.status >= 200 && res.status < 300)) {
+    return res.status >= 500 ? ['WARN', 'server error'] : ['PASS', 'not readable'];
+  }
+  const hits = leakedMarkers(res.text || '', owner, null);
+  return hits.length ? ['FAIL', `contains ${hits.join(', ')}`] : ['PASS', 'no data of the other account'];
+}
+
 async function listLeakChecks(attacker, owner) {
   const dir = `${attacker.label}->${owner.label}`;
   const ownerWs = [...(owner.ids.workspace || [])][0];
@@ -350,13 +395,9 @@ async function listLeakChecks(attacker, owner) {
       variants.push({ name: 'list+foreign-query', url: `${p}${sep}workspaceId=${ownerWs}&workspace_id=${ownerWs}&team=true`, headers: { 'X-Workspace-Id': ownerWs } });
     }
     for (const v of variants) {
-      const r = await http('GET', v.url, { token: attacker.token, headers: v.headers });
-      if (!(r.status >= 200 && r.status < 300)) {
-        record({ check: v.name, direction: dir, url: v.url, status: r.status, verdict: r.status >= 500 ? 'WARN' : 'PASS', reason: r.status >= 500 ? 'server error' : 'not readable', evidence: snippet(r.text) });
-        continue;
-      }
-      const hits = leakedMarkers(r.text || '', owner, null);
-      record({ check: v.name, direction: dir, url: v.url, status: r.status, verdict: hits.length ? 'FAIL' : 'PASS', reason: hits.length ? `contains ${hits.join(', ')}` : 'no data of the other account', evidence: hits.length ? snippet(r.text) : undefined });
+      const r = await authed(attacker, v.url, { headers: v.headers });
+      const [verdict, reason] = judgeList(r, owner);
+      record({ check: v.name, direction: dir, url: v.url, status: r.status, verdict, reason, evidence: verdict === 'PASS' && r.status < 300 ? undefined : snippet(r.text) });
     }
   }
 }
@@ -368,10 +409,13 @@ async function signIn(t, prefix) {
   else {
     const email = process.env[`${prefix}_EMAIL`], password = process.env[`${prefix}_PASSWORD`];
     if (!email || !password) throw new Error(`set ${prefix}_EMAIL and ${prefix}_PASSWORD (or ${prefix}_TOKEN)`);
-    const r = await http('POST', '/api/auth/login', { body: { email, password } });
-    const tok = r.json?.data?.token || r.json?.token;
-    if (!tok) throw new Error(`login for account ${prefix} failed: HTTP ${r.status} ${snippet(r.text)}`);
-    t.token = tok;
+    t.relogin = async () => {
+      const r = await http('POST', '/api/auth/login', { body: { email, password } });
+      const tok = r.json?.data?.token || r.json?.token;
+      if (!tok) throw new Error(`login for account ${prefix} failed: HTTP ${r.status} ${snippet(r.text)}`);
+      t.token = tok;
+    };
+    await t.relogin();
   }
   const me = await http('GET', '/api/auth/me', { token: t.token });
   const u = me.json?.data?.user || me.json?.user || me.json?.data || me.json;
@@ -383,11 +427,11 @@ async function signIn(t, prefix) {
 
 async function collect(t) {
   for (const l of LISTS) {
-    const r = await http('GET', l.path, { token: t.token });
+    const r = await authed(t, l.path);
     t.lists[l.path] = r.status;
     if (r.status >= 200 && r.status < 300) harvest(t, l.kind, r.json);
   }
-  const me = await http('GET', '/api/auth/me', { token: t.token });
+  const me = await authed(t, '/api/auth/me');
   harvest(t, null, me.json);
 }
 
@@ -434,14 +478,22 @@ async function main() {
       B: { userId: B.userId, tier: B.tier, idsByKind: summarize(B), listStatus: B.lists },
     },
     summary,
+    loginRenewals: { A: A.renewals || 0, B: B.renewals || 0 },
+    skippedExpiredLogin: results.filter((r) => r.reason === EXPIRED_REASON).length,
     failures: results.filter((r) => r.verdict === 'FAIL'),
     warnings: results.filter((r) => r.verdict === 'WARN'),
     results,
   };
   writeFileSync(OUT, JSON.stringify(report, null, 2));
   console.log(`\nSummary: ${JSON.stringify(summary)} over ${requestCount} requests`);
+  console.log(`Login renewals: A ${A.renewals || 0}, B ${B.renewals || 0}; checks skipped for an expired login: ${report.skippedExpiredLogin}`);
   console.log(`Report written to ${OUT}`);
   process.exit(summary.FAIL > 0 ? 1 : 0);
 }
 
-main().catch((e) => { console.error(e); process.exit(2); });
+// Run only when executed directly, so the test file can import the helpers.
+if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) {
+  main().catch((e) => { console.error(e); process.exit(2); });
+}
+
+export { authed };

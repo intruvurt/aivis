@@ -13,6 +13,7 @@ const FILES = [
   'components/scan/ResultView.tsx',
   'views/ScoreFixPage.tsx',
   'views/ALOEDashboardPage.tsx',
+  'views/EvidenceRegistryPage.tsx',
   'components/SystemStatusTiles.tsx',
 ];
 
@@ -29,6 +30,7 @@ const BANNED: RegExp[] = [
   /public (audit )?(shell|payload)/i,
   /backend support queue/i,
   /24\/7 BI&P/,
+  /framework"/,
   /Redis/,
   /queue worker/i,
   /GitHub App configuration/,

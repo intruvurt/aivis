@@ -304,7 +304,9 @@ function judgeCross(res, owner, requestedId, opts = {}) {
 const renewLogin = async (t) => {
   if (!t.creds) return null;
   const r = await http('POST', '/api/auth/login', { body: t.creds });
-  return r.json?.data?.token || r.json?.token || null;
+  const tok = r.json?.data?.token || r.json?.token || null;
+  if (tok) t.renewals = (t.renewals || 0) + 1;
+  return tok;
 };
 const authed = (t, path, opts = {}) =>
   requestWithRenewal(t, (token) => http('GET', path, { ...opts, token }), renewLogin);
@@ -450,12 +452,15 @@ async function main() {
       B: { userId: B.userId, tier: B.tier, idsByKind: summarize(B), listStatus: B.lists },
     },
     summary,
+    loginRenewals: { A: A.renewals || 0, B: B.renewals || 0 },
+    skippedExpiredLogin: results.filter((r) => r.verdict === 'SKIP' && String(r.reason).startsWith('login expired')).length,
     failures: results.filter((r) => r.verdict === 'FAIL'),
     warnings: results.filter((r) => r.verdict === 'WARN'),
     results,
   };
   writeFileSync(OUT, JSON.stringify(report, null, 2));
   console.log(`\nSummary: ${JSON.stringify(summary)} over ${requestCount} requests`);
+  console.log(`Login renewals: A ${A.renewals || 0}, B ${B.renewals || 0}; checks skipped for an expired login: ${results.filter((r) => r.verdict === 'SKIP' && String(r.reason).startsWith('login expired')).length}`);
   console.log(`Report written to ${OUT}`);
   process.exit(summary.FAIL > 0 ? 1 : 0);
 }

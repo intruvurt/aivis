@@ -305,7 +305,7 @@ export default function SemanticQueryPanel({
             className="inline-flex items-center gap-1 rounded-lg border border-white/15 px-3 py-1.5 text-xs text-white/65 transition-colors hover:border-[#f4b860]/40 hover:text-[#f4b860]"
           >
             <ExternalLink className="h-3.5 w-3.5" />
-            Live LLM Tracker
+            LLM Tracker
           </a>
           <a
             href="/app/aloe/gaps"

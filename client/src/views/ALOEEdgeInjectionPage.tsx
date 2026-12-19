@@ -11,6 +11,7 @@ import {
 } from 'lucide-react';
 import AppPageFrame from '../components/AppPageFrame.js';
 import { apiFetch } from '../utils/api.js';
+import { formatUpliftPct } from '../utils/upliftLabel.js';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 
@@ -36,7 +37,8 @@ interface EdgeData {
   aggregate: {
     total_pages: number;
     injected_pages: number;
-    avg_citation_uplift: number;
+    /** null until an injected page has a measured uplift. */
+    avg_citation_uplift: number | null;
   };
 }
 
@@ -88,7 +90,13 @@ function BotTag({
 }
 
 function UpliftBar({ value }: { value: number | null }) {
-  if (value === null) return <span className="text-[10px] text-[#ffe5c1]/30">,</span>;
+  // Was a stray "," for pages with no measured uplift.
+  if (value === null)
+    return (
+      <span className="text-[10px] text-[#ffe5c1]/30" aria-label="Not measured yet">
+        –
+      </span>
+    );
   const color = value > 0 ? 'bg-emerald-500' : value < 0 ? 'bg-rose-500' : 'bg-[#ffe5c1]/20';
   const absVal = Math.min(Math.abs(value), 100);
   return (
@@ -196,8 +204,13 @@ export default function ALOEEdgeInjectionPage() {
                 { label: 'Injected Pages', value: agg.injected_pages, color: 'text-emerald-400' },
                 {
                   label: 'Avg Citation Uplift',
-                  value: `${agg.avg_citation_uplift > 0 ? '+' : ''}${agg.avg_citation_uplift}%`,
-                  color: agg.avg_citation_uplift > 0 ? 'text-emerald-400' : 'text-[#ffe5c1]/50',
+                  value: formatUpliftPct(agg.avg_citation_uplift).text,
+                  color: formatUpliftPct(agg.avg_citation_uplift).positive
+                    ? 'text-emerald-400'
+                    : 'text-[#ffe5c1]/50',
+                  hint: formatUpliftPct(agg.avg_citation_uplift).measured
+                    ? undefined
+                    : 'Not measured yet',
                 },
               ].map((m) => (
                 <div
@@ -206,6 +219,9 @@ export default function ALOEEdgeInjectionPage() {
                 >
                   <div className={`text-2xl font-bold ${m.color}`}>{m.value}</div>
                   <div className="text-[10px] text-[#ffe5c1]/40 mt-0.5">{m.label}</div>
+                  {'hint' in m && m.hint ? (
+                    <div className="text-[10px] text-[#ffe5c1]/30 mt-0.5">{m.hint}</div>
+                  ) : null}
                 </div>
               ))}
             </div>

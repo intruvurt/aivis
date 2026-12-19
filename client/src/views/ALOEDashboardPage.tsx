@@ -29,11 +29,6 @@ import { useAuthStore } from '../stores/authStore.js';
 import { meetsMinimumTier } from '@aivis/shared-types';
 import { emitGrowthBrainEvent } from '../services/growthBrainService.js';
 import {
-  ALOE_SEED_PROMPTS,
-  ALOE_INTENT_COLORS,
-  ALOE_GAP_META,
-} from '../constants/aloeSeedPrompts.js';
-import {
   LineChart,
   Line,
   XAxis,
@@ -43,6 +38,12 @@ import {
   CartesianGrid,
 } from 'recharts';
 import { hasPlanAccess } from '../utils/planAccess.js';
+import {
+  promptRowsForDomain,
+  scoreDeltaLabel,
+  urlInDomain,
+  type LedgerPromptInput,
+} from '../utils/aloeDashboard.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -51,6 +52,43 @@ interface HeroMetrics {
   citation_rate: number;
   missed_prompts: number;
   fixes_applied: number;
+  /** Score of the audit before the latest one, same site; null when there is none. */
+  previous_visibility_score?: number | null;
+  audit_id?: string | null;
+  scanned_url?: string | null;
+  /** Domain every number on Home describes: the picked site, or the latest audit's domain. */
+  focus_domain?: string | null;
+  site?: { id: string; domain: string } | null;
+  last_scan_at?: string | null;
+}
+
+interface FamilyRow {
+  name: string;
+  score: number;
+  weight: number | null;
+  grade: string | null;
+}
+
+interface EvidenceRow {
+  evidence_id: string;
+  label: string;
+  status: string;
+}
+
+interface GapRow {
+  type: string;
+  label: string;
+  count: number;
+  severity: string;
+  fix_preview: string;
+  examples: string[];
+  evidence_ids: string[];
+}
+
+interface GapSummary {
+  total_gaps: number;
+  evidence_status: 'ledger_derived' | 'no_completed_audit_recommendations';
+  by_type: GapRow[];
 }
 
 interface TrendPoint {
@@ -72,6 +110,12 @@ interface DashboardData {
   hero: HeroMetrics;
   trend: TrendPoint[];
   opportunities: OpportunityItem[];
+  /** Scoring families of the same audit as hero.visibility_score. */
+  families?: FamilyRow[];
+  /** First evidence records of that audit. */
+  evidence?: EvidenceRow[];
+  /** Gaps counted from that audit's recommendations (same rule as Citation Gaps). */
+  gaps?: GapSummary;
   loop_status: string;
 }
 
@@ -335,20 +379,7 @@ function EvBadge({
   );
 }
 
-// ── Seed-based default opportunities ─────────────────────────────────────────
-
-function buildDefaultOpportunities(): OpportunityItem[] {
-  return ALOE_SEED_PROMPTS.map((seed) => ({
-    prompt_id: seed.id,
-    prompt_text: seed.template,
-    intent: seed.intent,
-    competitor_present: null,
-    fix_strategy: seed.why_it_matters,
-    gap_type: seed.expected_gap_types[0],
-    impact: seed.expected_gap_types.includes('entity_confusion') ? 'high' : 'medium',
-  }));
-}
-
+// Empty-state rows for the scoring family card (shown greyed out, never as data).
 const CANONICAL_DIMS: DimRow[] = [
   { name: 'Schema & Structured Data', score: 0, weight: 18 },
   { name: 'Entity & Heading Signals', score: 0, weight: 14 },
@@ -371,12 +402,10 @@ export default function ALOEDashboardPage() {
   const [runJob, setRunJob] = useState<RunAllJob | null>(null);
   const [fixingId, setFixingId] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
-  const [livePromptRows, setLivePromptRows] = useState<PromptRow[]>([]);
+  const [ledgerPrompts, setLedgerPrompts] = useState<LedgerPromptInput[]>([]);
   const [liveNotifications, setLiveNotifications] = useState<LiveNotification[]>([]);
   const [liveForensicAlerts, setLiveForensicAlerts] = useState<LiveForensicAlert[]>([]);
   const [pageSummaries, setPageSummaries] = useState<LivePageSummary[]>([]);
-  const [dims, setDims] = useState<DimRow[]>([]);
-  const [evidenceRows, setEvidenceRows] = useState<{ label: string }[]>([]);
   const token = useAuthStore((s) => s.token);
   // Picked site in the top bar; null means no site picked (user-wide view).
   const activeSiteId = useActiveSite()?.id ?? null;
@@ -454,84 +483,15 @@ export default function ALOEDashboardPage() {
         const ledgerRes = await apiFetch('/api/citations/prompt-ledger?limit=120');
         if (!ledgerRes.ok || cancelled) return;
         const ledgerPayload = await ledgerRes.json().catch(() => ({}) as any);
-        const prompts = Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : [];
-        const byPrompt = new Map<
-          string,
-          { prompt: string; mentioned: boolean; position: number | null }
-        >();
-        for (const entry of prompts) {
-          const prompt = String(entry?.query || '').trim();
-          const key = prompt.toLowerCase();
-          if (!key) continue;
-          const mentioned = Boolean(entry?.mentioned);
-          const pos = Number(entry?.position);
-          const position = Number.isFinite(pos) && pos > 0 ? pos : null;
-          const prior = byPrompt.get(key);
-          if (prior?.mentioned) continue;
-          byPrompt.set(key, { prompt, mentioned, position });
-        }
-        const rows: PromptRow[] = Array.from(byPrompt.values())
-          .sort((a, b) => Number(a.mentioned) - Number(b.mentioned))
-          .slice(0, 3)
-          .map((row, idx) => {
-            const status: PromptRow['status'] = !row.mentioned
-              ? 'missing'
-              : row.position === 1
-                ? 'top'
-                : 'partial';
-            return {
-              id: `live-${idx}`,
-              prompt: row.prompt,
-              status,
-              position: row.mentioned && row.position ? `#${row.position}` : '–',
-              competitors: 0,
-              action:
-                status === 'missing'
-                  ? 'Generate answer block and schema alignment'
-                  : 'Strengthen the cited answer to hold position',
-            };
-          });
-        if (!cancelled && rows.length > 0) setLivePromptRows(rows);
+        // Rows are filtered to the dashboard's domain at render time, once the
+        // dashboard response says which domain that is.
+        if (!cancelled)
+          setLedgerPrompts(Array.isArray(ledgerPayload?.prompts) ? ledgerPayload.prompts : []);
       } catch {
         // Keep dashboard functional with derived/fallback data.
       }
     };
     void fetchLiveCards();
-    return () => {
-      cancelled = true;
-    };
-  }, [token, activeSiteId]);
-
-  useEffect(() => {
-    let cancelled = false;
-    setDims([]);
-    setEvidenceRows([]);
-    apiFetch(withSiteId('/api/audits?limit=1&status=completed', activeSiteId))
-      .then((r) => r.json())
-      .then((res) => {
-        if (cancelled) return;
-        const rows = res?.data?.audits ?? res?.audits ?? (Array.isArray(res?.data) ? res.data : []);
-        const audit = Array.isArray(rows) ? rows[0] : null;
-        const ev: any[] = Array.isArray(audit?.evidence) ? audit.evidence : [];
-        const parsed: DimRow[] = ev
-          .map((e: any) => {
-            const m = String(e?.finding ?? '').match(/score (\d+)\/100 at weight (\d+)/);
-            return {
-              name: String(e?.category ?? ''),
-              score: m ? parseInt(m[1]) : 0,
-              weight: m ? parseInt(m[2]) : 0,
-            };
-          })
-          .filter((d: DimRow) => d.name && d.score > 0);
-        if (!cancelled && parsed.length >= 1) setDims(parsed.slice(0, 7));
-        const evidenceLabels = ev
-          .map((e: any) => String(e?.finding ?? e?.category ?? '').trim())
-          .filter((label: string) => label.length > 0)
-          .slice(0, 6)
-          .map((label: string) => ({ label }));
-        if (!cancelled) setEvidenceRows(evidenceLabels);
-      })
-      .catch(() => {});
     return () => {
       cancelled = true;
     };
@@ -593,47 +553,53 @@ export default function ALOEDashboardPage() {
     fixes_applied: 0,
   };
   const trend = data?.trend ?? [];
-  const opportunities = data?.opportunities?.length
-    ? data.opportunities
-    : buildDefaultOpportunities();
+  const opportunities: OpportunityItem[] = data?.opportunities ?? [];
+  // Domain every card on this page describes: the picked site, or the domain
+  // of the latest audit. Rows from other domains are left out.
+  const focusDomain = hero.focus_domain ?? null;
+  const scoreDelta = scoreDeltaLabel(hero.visibility_score, hero.previous_visibility_score);
 
-  const displayTrend = useMemo(() => {
-    if (trend.length > 0) return trend;
-    const base = Math.max(12, hero.visibility_score || 46);
-    return [
-      { date: 'W1', score: Math.max(0, base - 18) },
-      { date: 'W2', score: Math.max(0, base - 12) },
-      { date: 'W3', score: Math.max(0, base - 7) },
-      { date: 'W4', score: base },
-    ];
-  }, [trend, hero.visibility_score]);
+  const promptRows = useMemo<PromptRow[]>(() => {
+    const live = promptRowsForDomain(ledgerPrompts, focusDomain, 3);
+    if (live.length > 0) {
+      return live.map((row, idx) => ({
+        id: `live-${idx}`,
+        prompt: row.prompt,
+        status: row.status,
+        position: row.position,
+        competitors: 0,
+        action:
+          row.status === 'missing'
+            ? 'Generate answer block and schema alignment'
+            : 'Strengthen the cited answer to hold position',
+      }));
+    }
+    // Opportunities are uncited results, so each one is "missing" with no
+    // position. Positions used to be invented from the impact level.
+    return opportunities.slice(0, 3).map((op, index) => ({
+      id: `${op.prompt_id}-${index}`,
+      prompt: op.prompt_text,
+      status: 'missing' as const,
+      position: '–',
+      competitors: op.competitor_present ? 1 : 0,
+      action: op.fix_strategy,
+    }));
+  }, [opportunities, ledgerPrompts, focusDomain]);
 
-  const promptRows = useMemo(() => {
-    if (livePromptRows.length > 0) return livePromptRows;
-    return opportunities.slice(0, 3).map((op, index) => {
-      const status = op.impact === 'high' ? 'missing' : op.impact === 'medium' ? 'partial' : 'top';
-      return {
-        id: `${op.prompt_id}-${index}`,
-        prompt: op.prompt_text,
-        status,
-        position: status === 'top' ? '#1' : status === 'partial' ? '#3' : '–',
-        competitors: op.competitor_present ? 1 : 0,
-        action: op.fix_strategy,
-      };
-    });
-  }, [opportunities, livePromptRows]);
-
-  const gapBreakdown = useMemo(() => {
-    const totals = new Map<string, number>();
-    for (const item of opportunities)
-      totals.set(item.gap_type, (totals.get(item.gap_type) || 0) + 1);
-    return [
-      { key: 'structure_missing', label: 'Structure issues' },
-      { key: 'weak_claims', label: 'Weak claims' },
-      { key: 'missing_schema', label: 'Missing schema' },
-      { key: 'entity_confusion', label: 'Entity confusion' },
-    ].map((item) => ({ ...item, count: totals.get(item.key) || 0 }));
-  }, [opportunities]);
+  // Same gap counts as Citation Gaps: the server classifies the latest audit's
+  // recommendations once for both pages.
+  const gapBreakdown = [
+    { key: 'structure_missing', label: 'Structure issues' },
+    { key: 'weak_claims', label: 'Weak claims' },
+    { key: 'missing_schema', label: 'Missing schema' },
+    { key: 'entity_confusion', label: 'Entity confusion' },
+  ].map((item) => ({
+    ...item,
+    count: data?.gaps?.by_type.find((g) => g.type === item.key)?.count ?? 0,
+  }));
+  const topGap = (data?.gaps?.by_type ?? [])
+    .filter((g) => g.count > 0)
+    .sort((a, b) => b.count - a.count)[0];
 
   const alerts = useMemo<DashboardAlert[]>(() => {
     if (liveForensicAlerts.length > 0 || liveNotifications.length > 0) {
@@ -677,37 +643,36 @@ export default function ALOEDashboardPage() {
         tone: 'warning',
         href: '/app/prompt-intelligence',
       });
-    items.push({
-      id: 'opportunity',
-      title: 'New citation opportunity',
-      detail: 'Deploy an answer block and FAQ schema to recover extractability.',
-      tone: hero.fixes_applied > 0 ? 'positive' : 'warning',
-      href: '/app/aloe/gaps',
-    });
     return items.slice(0, 3);
   }, [hero, opportunities, liveForensicAlerts, liveNotifications]);
 
-  const pageAverage =
-    pageSummaries.length > 0
+  const focusPages = pageSummaries.filter((p) => urlInDomain(p.url, focusDomain));
+  const pageAverage: number | null =
+    focusPages.length > 0
       ? Math.round(
-          pageSummaries.reduce((acc, p) => acc + Number(p.extractability_score || 0), 0) /
-            pageSummaries.length
+          focusPages.reduce((acc, p) => acc + Number(p.extractability_score || 0), 0) /
+            focusPages.length
         )
-      : Math.max(48, hero.visibility_score - 6);
+      : null;
   const ignoredSections =
-    pageSummaries.length > 0
-      ? pageSummaries.reduce((acc, p) => acc + Number(p.sections_ignored || 0), 0)
+    focusPages.length > 0
+      ? focusPages.reduce((acc, p) => acc + Number(p.sections_ignored || 0), 0)
       : null;
   const schemaMissing =
-    pageSummaries.length > 0 ? pageSummaries.filter((p) => !p.has_schema).length : null;
-  const topOpportunity = opportunities[0];
-  const displayDims = dims.length >= 1 ? dims : CANONICAL_DIMS;
-  const hasDimData = dims.length >= 1;
+    focusPages.length > 0 ? focusPages.filter((p) => !p.has_schema).length : null;
+  const families: DimRow[] = (data?.families ?? []).map((f) => ({
+    name: f.name,
+    score: f.score,
+    weight: f.weight ?? 0,
+  }));
+  const displayDims = families.length >= 1 ? families : CANONICAL_DIMS;
+  const hasDimData = families.length >= 1;
+  const evidenceRows = data?.evidence ?? [];
 
-  const hasScan = data !== null && (hero.visibility_score > 0 || trend.length > 0 || hasDimData);
+  const hasScan = data !== null && Boolean(hero.audit_id ?? hero.last_scan_at ?? hero.visibility_score);
   const hasCitationData = hasScan && (hero.citation_rate > 0 || hero.missed_prompts > 0);
   const citedPct = Math.max(0, Math.min(100, Math.round(hero.citation_rate)));
-  const gapsFound = data?.opportunities?.length ?? 0;
+  const gapsFound = data?.gaps?.total_gaps ?? 0;
   const progressSteps = [
     {
       label: 'Scan your site',
@@ -736,7 +701,7 @@ export default function ALOEDashboardPage() {
     { label: 'Hard to read', min: -1, max: 40, color: '#e24b4a' },
   ].map((band) => ({
     ...band,
-    count: pageSummaries.filter((p) => {
+    count: focusPages.filter((p) => {
       const score = Number(p.extractability_score || 0);
       return score >= band.min && score < band.max;
     }).length,
@@ -792,20 +757,45 @@ export default function ALOEDashboardPage() {
         </div>
       )}
 
+      {/* Which site these numbers describe */}
+      {focusDomain ? (
+        <div
+          className="mb-4 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-4 py-2.5 text-xs text-[color:var(--text-dim)]"
+          data-testid="home-focus-domain"
+        >
+          <span>
+            Showing{' '}
+            <span className="font-medium text-[color:var(--text)]">{focusDomain}</span>
+            {hero.last_scan_at
+              ? ` · latest audit ${new Date(hero.last_scan_at).toLocaleDateString()}`
+              : ''}
+          </span>
+          {!hero.site && (
+            <span className="text-[color:var(--text-muted)]">
+              This is the site you audited most recently. Pick your own site in the top bar to
+              keep Home on it.
+            </span>
+          )}
+        </div>
+      ) : null}
+      {error && (
+        <div
+          role="alert"
+          className="mb-4 rounded-xl border border-red-500/20 bg-red-500/5 px-4 py-2.5 text-xs text-red-300"
+        >
+          {error}
+        </div>
+      )}
+
       {/* Metric cards */}
       <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 mb-5">
         <MetricPill
           label="Cite score"
           value={`${hero.visibility_score}/100`}
-          delta={data ? '+6 vs last audit' : undefined}
-          deltaUp
+          delta={scoreDelta?.text}
+          deltaUp={scoreDelta?.up}
         />
-        <MetricPill
-          label="Citation rate"
-          value={`${hero.citation_rate}%`}
-          delta={hero.citation_rate > 0 ? 'vs prior period' : undefined}
-          deltaUp={hero.citation_rate > 0}
-        />
+        <MetricPill label="Citation rate" value={`${hero.citation_rate}%`} />
         <MetricPill
           label="Missed prompts"
           value={hero.missed_prompts}
@@ -818,7 +808,10 @@ export default function ALOEDashboardPage() {
           delta={hero.fixes_applied > 0 ? 'this cycle' : undefined}
           deltaUp
         />
-        <MetricPill label="Page extractability" value={`${pageAverage}/100`} />
+        <MetricPill
+          label="Page extractability"
+          value={pageAverage === null ? '–' : `${pageAverage}/100`}
+        />
       </div>
 
       <div className="grid gap-3 lg:grid-cols-3 mb-5">
@@ -889,7 +882,7 @@ export default function ALOEDashboardPage() {
           title="How readable your pages are"
           caption="How easily AI can pull clear answers from each page."
         >
-          {pageSummaries.length > 0 ? (
+          {focusPages.length > 0 ? (
             <>
               <div className="space-y-2">
                 {readabilityBands.map((band) => (
@@ -901,7 +894,7 @@ export default function ALOEDashboardPage() {
                       <div
                         className="h-2 rounded-full transition-all duration-500"
                         style={{
-                          width: `${(band.count / pageSummaries.length) * 100}%`,
+                          width: `${(band.count / focusPages.length) * 100}%`,
                           background: band.color,
                         }}
                       />
@@ -913,7 +906,7 @@ export default function ALOEDashboardPage() {
                 ))}
               </div>
               <p className="mt-3 text-[11px] text-[color:var(--text-dim)]">
-                {pageSummaries.length} page{pageSummaries.length === 1 ? '' : 's'} checked
+                {focusPages.length} page{focusPages.length === 1 ? '' : 's'} checked
                 {schemaMissing ? ` · ${schemaMissing} missing structured data` : ''}
               </p>
             </>
@@ -965,9 +958,16 @@ export default function ALOEDashboardPage() {
               {/* Trend chart */}
               <div>
                 <p className="text-xs text-[color:var(--text-dim)] mb-2">Score trend</p>
+                {trend.length < 2 ? (
+                  <p className="flex h-[100px] items-center text-xs text-[color:var(--text-muted)]">
+                    {trend.length === 1
+                      ? 'One audit day so far. Re-audit after a fix to see the trend.'
+                      : 'No audits in the last 30 days.'}
+                  </p>
+                ) : (
                 <ResponsiveContainer width="100%" height={100}>
                   <LineChart
-                    data={displayTrend}
+                    data={trend}
                     margin={{ top: 4, right: 4, left: -22, bottom: 0 }}
                   >
                     <CartesianGrid strokeDasharray="2 2" stroke="var(--border)" />
@@ -1002,6 +1002,7 @@ export default function ALOEDashboardPage() {
                     />
                   </LineChart>
                 </ResponsiveContainer>
+                )}
                 <div className="grid grid-cols-3 gap-2 mt-3">
                   {[
                     { label: 'Score', val: `${hero.visibility_score}` },
@@ -1021,7 +1022,7 @@ export default function ALOEDashboardPage() {
           {/* Opportunity feed */}
           <Card
             title="Fix opportunities"
-            badge={`${opportunities.slice(0, 5).length} pending`}
+            badge={`${opportunities.length} uncited`}
             action={
               <Link
                 to="/app/aloe/gaps"
@@ -1036,10 +1037,15 @@ export default function ALOEDashboardPage() {
                 <Loader2 className="mr-2 h-4 w-4 animate-spin text-[color:var(--signal)]" />
                 Loading opportunities…
               </div>
+            ) : opportunities.length === 0 ? (
+              <p className="py-4 text-xs text-[color:var(--text-dim)]">
+                No uncited prompts in the last 30 days
+                {focusDomain ? ` for ${focusDomain}` : ''}. Run a citation test to find prompts
+                where AI answers leave you out.
+              </p>
             ) : (
               <div className="space-y-2.5">
                 {opportunities.slice(0, 4).map((op) => {
-                  const gapMeta = ALOE_GAP_META[op.gap_type];
                   const sevColor =
                     op.impact === 'high'
                       ? 'var(--border)'
@@ -1149,6 +1155,11 @@ export default function ALOEDashboardPage() {
                     <span className="text-[color:var(--text-muted)]">{row.position}</span>
                   </div>
                 ))}
+                {promptRows.length === 0 && (
+                  <p className="border-t border-[color:var(--border)] px-3 py-2.5 text-xs text-[color:var(--text-dim)]">
+                    No citation test results{focusDomain ? ` for ${focusDomain}` : ''} yet.
+                  </p>
+                )}
               </div>
             </Card>
 
@@ -1177,13 +1188,23 @@ export default function ALOEDashboardPage() {
                   </div>
                 ))}
               </div>
-              <div className="mt-3 rounded-xl border border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] p-3">
-                <p className="text-[10px] font-semibold text-[color:var(--amber)] mb-1">Insight</p>
-                <p className="text-xs text-[color:var(--text-dim)]">
-                  Your page lacks a direct answer in the first 100 words. Insert a definition block
-                  and summary bullets to lift extractability.
+              {topGap ? (
+                <div className="mt-3 rounded-xl border border-[color:var(--amber-dim)] bg-[color:var(--amber-dim)] p-3">
+                  <p className="text-[10px] font-semibold text-[color:var(--amber)] mb-1">
+                    Biggest gap: {topGap.label}
+                  </p>
+                  <p className="text-xs text-[color:var(--text-dim)]">
+                    {topGap.examples[0] ? `"${topGap.examples[0]}". ` : ''}
+                    Next step: {topGap.fix_preview}.
+                  </p>
+                </div>
+              ) : (
+                <p className="mt-3 text-xs text-[color:var(--text-dim)]">
+                  {data?.gaps?.evidence_status === 'no_completed_audit_recommendations'
+                    ? 'The latest audit stored no recommendations to count as gaps.'
+                    : 'No gaps found in the latest audit.'}
                 </p>
-              </div>
+              )}
             </Card>
           </div>
         </div>
@@ -1245,16 +1266,23 @@ export default function ALOEDashboardPage() {
             }
           >
             {evidenceRows.length > 0 ? (
-              evidenceRows.map((row, i) => (
-                <EvBadge
-                  key={`${row.label}-${i}`}
-                  icon={ShieldCheck}
-                  label={row.label}
-                  evId=""
-                  conf=""
-                  tone="ok"
-                />
-              ))
+              evidenceRows.map((row) => {
+                const tone: 'ok' | 'warn' | 'bad' = /fail|missing|critical|error/i.test(row.status)
+                  ? 'bad'
+                  : /warn|partial|weak/i.test(row.status)
+                    ? 'warn'
+                    : 'ok';
+                return (
+                  <EvBadge
+                    key={row.evidence_id}
+                    icon={tone === 'ok' ? ShieldCheck : AlertTriangle}
+                    label={row.label || row.evidence_id}
+                    evId={row.evidence_id}
+                    conf={row.status}
+                    tone={tone}
+                  />
+                );
+              })
             ) : (
               <p className="text-xs text-[color:var(--text-dim)]">
                 Run an audit to see the evidence behind your scores.
@@ -1301,30 +1329,11 @@ export default function ALOEDashboardPage() {
             title="Auto-fix control"
             action={<RefreshCw className="h-3.5 w-3.5 text-[color:var(--text-dim)]" />}
           >
-            <div className="space-y-2 mb-4">
-              {[
-                { label: 'AnswerPacks', val: 'On', ok: true },
-                { label: 'Edge deploy', val: 'On', ok: true },
-                { label: 'Weekly re-test', val: 'Active', ok: true },
-                {
-                  label: 'System state',
-                  val: data?.loop_status ?? 'Awaiting first run',
-                  ok: !!data?.loop_status,
-                },
-              ].map(({ label, val, ok }) => (
-                <div
-                  key={label}
-                  className="flex items-center justify-between rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-panel)] px-3 py-2"
-                >
-                  <span className="text-xs text-[color:var(--text-dim)]">{label}</span>
-                  <span
-                    className={`text-xs font-medium ${ok ? 'text-[color:var(--signal)]' : 'text-[color:var(--amber)]'}`}
-                  >
-                    {val}
-                  </span>
-                </div>
-              ))}
-            </div>
+            {/* These used to be hardcoded "On" / "Active" rows that no setting backed. */}
+            <p className="mb-4 text-xs text-[color:var(--text-dim)]">
+              Fixes are opened as pull requests from Citation Gaps or Score Fix after you connect a
+              repository. Nothing runs automatically until you start it there.
+            </p>
             <Link
               to="/app/aloe/gaps"
               className="inline-flex items-center gap-1.5 text-xs font-medium text-[color:var(--signal)] hover:opacity-80"
@@ -1345,34 +1354,35 @@ export default function ALOEDashboardPage() {
               </Link>
             }
           >
-            <div className="flex items-center gap-4 mb-4">
-              <ScoreRing score={pageAverage} size={64} />
-              <div>
-                <p className="text-xs text-[color:var(--text-dim)] mb-1">Avg. extractability</p>
-                <p className={`text-2xl font-medium ${scoreTextClass(pageAverage)}`}>
-                  {pageAverage}
-                  <span className="text-sm text-[color:var(--text-muted)]">/100</span>
-                </p>
-              </div>
-            </div>
-            <div className="space-y-1.5 text-xs text-[color:var(--text-dim)]">
-              {ignoredSections !== null ? (
-                <p>
-                  Ignored sections:{' '}
-                  <span className="text-[color:var(--text)]">{ignoredSections}</span>
-                </p>
-              ) : (
-                <p>Pricing tables without extraction context detected</p>
-              )}
-              {schemaMissing !== null ? (
-                <p>
-                  Pages missing schema:{' '}
-                  <span className="text-[color:var(--text)]">{schemaMissing}</span>
-                </p>
-              ) : (
-                <p>FAQ and comparison tables missing schema</p>
-              )}
-            </div>
+            {pageAverage === null ? (
+              <p className="text-xs text-[color:var(--text-dim)]">
+                No pages checked{focusDomain ? ` for ${focusDomain}` : ''} yet. Run an AI Site Crawl
+                to score each page.
+              </p>
+            ) : (
+              <>
+                <div className="flex items-center gap-4 mb-4">
+                  <ScoreRing score={pageAverage} size={64} />
+                  <div>
+                    <p className="text-xs text-[color:var(--text-dim)] mb-1">Avg. extractability</p>
+                    <p className={`text-2xl font-medium ${scoreTextClass(pageAverage)}`}>
+                      {pageAverage}
+                      <span className="text-sm text-[color:var(--text-muted)]">/100</span>
+                    </p>
+                  </div>
+                </div>
+                <div className="space-y-1.5 text-xs text-[color:var(--text-dim)]">
+                  <p>
+                    Ignored sections:{' '}
+                    <span className="text-[color:var(--text)]">{ignoredSections ?? 0}</span>
+                  </p>
+                  <p>
+                    Pages missing schema:{' '}
+                    <span className="text-[color:var(--text)]">{schemaMissing ?? 0}</span>
+                  </p>
+                </div>
+              </>
+            )}
           </Card>
         </div>
       </div>

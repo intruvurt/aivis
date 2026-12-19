@@ -1038,7 +1038,7 @@ export default function Landing() {
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
                 TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a
                 SEO checker or generic reporting tool. It measures LLM visibility, explains why your
-                score is what it is, prioritizes the fixes that helps your get cited and attributed,
+                score is what it is, prioritizes the fixes that help you get cited and attributed,
                 verifies the outcome and tracks your brand progress vs competitors over time.
               </p>
             </div>
@@ -1157,7 +1157,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com – Interpretation Checks</div>
+                <div className="ac-url-bar">Sample result · yoursite.com – Interpretation Checks</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">

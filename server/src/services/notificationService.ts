@@ -39,6 +39,8 @@ const EVENT_CATEGORY_MAP: Record<string, NotificationCategory> = {
   brand_check_threat: 'scan_results',
   brand_check_new_mentions: 'scan_results',
   brand_check_decay_forecast: 'scan_results',
+  project_auto_scan_queued: 'scan_results',
+  project_auto_scan_skipped: 'scan_results',
   deploy_verification_completed: 'scan_results',
   deploy_verification_failed: 'scan_results',
   agent_task_completed: 'scan_results',

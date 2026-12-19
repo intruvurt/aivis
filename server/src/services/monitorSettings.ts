@@ -15,7 +15,7 @@ import { getPool } from './postgresql.js';
 import { createUserNotification } from './notificationService.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 
-export const MONITOR_TYPES = ['scheduled_rescan', 'competitor', 'citation_job', 'brand_check'] as const;
+export const MONITOR_TYPES = ['scheduled_rescan', 'competitor', 'citation_job', 'brand_check', 'project_scan'] as const;
 export type MonitorType = (typeof MONITOR_TYPES)[number];
 
 export const MONITOR_CHANNELS = ['email', 'in_app', 'slack', 'webhook'] as const;
@@ -61,6 +61,11 @@ export function ensureMonitorSettingsSchema(): Promise<void> {
       // Brand Check monitoring searches for this brand on each run.
       await pool.query(`ALTER TABLE brand_integrity_configs ADD COLUMN IF NOT EXISTS brand_name TEXT`);
       await pool.query(`ALTER TABLE brand_integrity_configs ADD COLUMN IF NOT EXISTS brand_domain TEXT`);
+      // Project auto-scans: user-chosen frequency and when the last one was queued.
+      await pool.query(
+        `ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_frequency TEXT NOT NULL DEFAULT 'weekly'`,
+      );
+      await pool.query(`ALTER TABLE v1_projects ADD COLUMN IF NOT EXISTS auto_scan_last_run_at TIMESTAMPTZ`);
     })().catch((err) => {
       schemaReady = null;
       throw err;

@@ -6,7 +6,7 @@
  *   PATCH  /api/features/monitors/:type/:id       enabled, frequency, depth
  *   DELETE /api/features/monitors/:type/:id       remove (Brand Check: switch off)
  *
- * Types: scheduled_rescan | competitor | citation_job | brand_check.
+ * Types: scheduled_rescan | competitor | citation_job | brand_check | project_scan.
  * Every query is scoped to the signed-in user (and workspace for rescans).
  * "Pause all monitoring" (PR 450) stays separate and still wins over all of this.
  */
@@ -37,7 +37,8 @@ const router = Router();
 const COMPETITOR_FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly'];
 const CITATION_INTERVAL_HOURS = [24, 168, 180, 360, 720];
 const BRAND_INTERVAL_MINUTES = [15, 30, 60, 180, 360, 720, 1440];
-const TYPES = ['scheduled_rescan', 'competitor', 'citation_job', 'brand_check'] as const;
+const TYPES = ['scheduled_rescan', 'competitor', 'citation_job', 'brand_check', 'project_scan'] as const;
+const PROJECT_FREQUENCIES = ['daily', 'weekly', 'biweekly', 'monthly'];
 type Type = (typeof TYPES)[number];
 
 function uiTier(req: Request): string {
@@ -58,6 +59,7 @@ function costInfo(tier: string) {
     fullAudit: `Full AI audit. Uses 1 of your ${limits.scansPerMonth} monthly audits each run (or 1 pack credit when they run out). Skipped when the page has not changed.`,
     citationJob: 'Runs AI citation ranking queries on every run. Not charged to your audits or credits.',
     brandCheck: 'Searches public sources for new mentions on each run. Uses your free monthly mention scans only and never spends credits.',
+    projectScan: `Full AI audit of the whole site. Uses 1 of your ${limits.scansPerMonth} monthly audits each run (or 1 pack credit when they run out).`,
   };
 }
 
@@ -69,7 +71,7 @@ router.get('/', async (req: Request, res: Response) => {
     await ensureMonitorSettingsSchema();
     const pool = getPool();
 
-    const [settings, pause, rescans, competitors, citationJobs, brand] = await Promise.all([
+    const [settings, pause, rescans, competitors, citationJobs, brand, projects] = await Promise.all([
       getMonitorSettings(userId),
       getMonitoringPause(userId),
       pool.query(
@@ -94,6 +96,18 @@ router.get('/', async (req: Request, res: Response) => {
         .query(
           `SELECT monitoring_enabled, check_interval_minutes, next_check_at, brand_name
              FROM brand_integrity_configs WHERE user_id = $1 LIMIT 1`,
+          [userId],
+        )
+        .catch(() => ({ rows: [] as any[] })),
+      // Projects are the sites your audits created, in organizations you own.
+      pool
+        .query(
+          `SELECT p.id, p.domain, COALESCE(p.auto_scan_enabled, FALSE) AS auto_scan_enabled,
+                  p.auto_scan_frequency, p.auto_scan_last_run_at
+             FROM v1_projects p
+             JOIN organizations o ON o.id = p.org_id
+            WHERE o.owner_user_id = $1
+            ORDER BY p.created_at ASC`,
           [userId],
         )
         .catch(() => ({ rows: [] as any[] })),
@@ -122,6 +136,8 @@ router.get('/', async (req: Request, res: Response) => {
           citationIntervalHours: CITATION_INTERVAL_HOURS,
           brandIntervalMinutes: BRAND_INTERVAL_MINUTES,
           canUseCitationJobs: meetsMinimumTier(((req.user as any)?.tier || 'observer') as any, 'signal'),
+          projectFrequencies: PROJECT_FREQUENCIES,
+          canUseProjectScans: meetsMinimumTier(((req.user as any)?.tier || 'observer') as any, 'alignment'),
         },
         monitors: {
           scheduled_rescan: rescans.rows.map((r: any) => ({
@@ -164,6 +180,21 @@ router.get('/', async (req: Request, res: Response) => {
                 },
               ]
             : [],
+          project_scan: projects.rows.map((r: any) => {
+            const freq = PROJECT_FREQUENCIES.includes(r.auto_scan_frequency) ? r.auto_scan_frequency : 'weekly';
+            const days = freq === 'daily' ? 1 : freq === 'biweekly' ? 14 : freq === 'monthly' ? 30 : 7;
+            const last = r.auto_scan_last_run_at ? new Date(r.auto_scan_last_run_at) : null;
+            return {
+              id: r.id,
+              target: r.domain,
+              enabled: r.auto_scan_enabled === true,
+              frequency: freq,
+              depth: 'full',
+              lastRunAt: iso(last),
+              // The scheduler checks every 6 hours, so this is the earliest time it can run.
+              nextRunAt: last ? new Date(last.getTime() + days * 86400000).toISOString() : null,
+            };
+          }),
         },
       },
     });
@@ -279,6 +310,30 @@ router.patch('/:type/:id', async (req: Request, res: Response) => {
       return res.json({ success: true });
     }
 
+    if (type === 'project_scan') {
+      if (!meetsMinimumTier(((req.user as any)?.tier || 'observer') as any, 'alignment')) {
+        return res.status(403).json({ success: false, error: 'Project auto-scans start on the Alignment plan' });
+      }
+      let frequency: string | null = null;
+      if (body.frequency !== undefined) {
+        if (!PROJECT_FREQUENCIES.includes(String(body.frequency))) {
+          return res.status(400).json({ success: false, error: 'Unknown frequency' });
+        }
+        frequency = String(body.frequency);
+      }
+      const { rows } = await pool.query(
+        `UPDATE v1_projects p
+            SET auto_scan_enabled = COALESCE($1, p.auto_scan_enabled),
+                auto_scan_frequency = COALESCE($2, p.auto_scan_frequency)
+           FROM organizations o
+          WHERE p.id = $3 AND o.id = p.org_id AND o.owner_user_id = $4
+          RETURNING p.id`,
+        [enabled ?? null, frequency, id, userId],
+      );
+      if (!rows[0]) return res.status(404).json({ success: false, error: 'Monitor not found' });
+      return res.json({ success: true });
+    }
+
     // brand_check: one per user
     if (body.intervalMinutes !== undefined && !BRAND_INTERVAL_MINUTES.includes(Number(body.intervalMinutes))) {
       return res.status(400).json({ success: false, error: 'Unknown interval' });
@@ -327,6 +382,15 @@ router.delete('/:type/:id', async (req: Request, res: Response) => {
       removed = (r.rowCount ?? 0) > 0;
     } else if (type === 'citation_job') {
       removed = await deleteScheduledJob(id, userId);
+    } else if (type === 'project_scan') {
+      // The project is your site's history, so removing the monitor only stops auto-scans.
+      const r = await getPool().query(
+        `UPDATE v1_projects p SET auto_scan_enabled = FALSE
+           FROM organizations o
+          WHERE p.id = $1 AND o.id = p.org_id AND o.owner_user_id = $2`,
+        [id, userId],
+      );
+      removed = (r.rowCount ?? 0) > 0;
     } else {
       // Brand Check keeps the user's facts; removing the monitor only stops automatic checks.
       const r = await getPool().query(

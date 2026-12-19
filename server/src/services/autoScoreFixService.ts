@@ -29,8 +29,10 @@ import {
   SCOREFIX_CODE_GEN_CHAIN,
   SIGNAL_AI1,
   normalizeAiProvider,
+  type AiProviderInput,
 } from './aiProviders.js';
 import { renderPrompt } from './promptRegistry.js';
+import { resolveScoreFixModelChoice, scoreFixModelChoiceById } from './scoreFixModelChoices.js';
 import { isGitHubAppConfigured, getInstallationForUser, getInstallationForWorkspace, getInstallationToken, createPRViaApp } from './githubAppService.js';
 import { mapRuleResultsToIntents, getDeterministicIntents } from './fixIntentMapper.js';
 import { buildDeterministicPatches } from './deterministicPatchBuilder.js';
@@ -130,6 +132,12 @@ export interface AutoScoreFixJobInput {
   productionOverrideToken?: string;
   screenshotMode?: ScreenshotMode;
   /**
+   * Score Fix model picker choice id (scoreFixModelChoices.ts), already
+   * checked against the user's tier by the route. null/undefined means the
+   * default chain. The picked model runs first; the default chain follows.
+   */
+  modelChoice?: string | null;
+  /**
    * BRAG-validated evidence bundle, produced by buildAutofixContext().
    * When present, Autofix uses ONLY BRAG-approved findings.
    * Takes precedence over auditEvidence for fix generation when supplied.
@@ -202,6 +210,16 @@ const SCOREFIX_CODE_GEN_PRIMARY_CHAIN = [
   ...SCOREFIX_CODE_GEN_CHAIN,
   normalizeAiProvider(SIGNAL_AI1.model),
 ];
+
+/** The default chain, with the user's picked model (if any) tried first. */
+export function codeGenChainFor(modelChoice: string | null | undefined): Array<AiProviderInput> {
+  const choice = scoreFixModelChoiceById(modelChoice);
+  if (!choice) return [...SCOREFIX_CODE_GEN_PRIMARY_CHAIN];
+  const rest = SCOREFIX_CODE_GEN_PRIMARY_CHAIN.filter(
+    (m) => normalizeAiProvider(m).model !== choice.model,
+  );
+  return [choice.model, ...rest];
+}
 
 const SCOREFIX_CROSS_REFERENCE_MODELS = [
   'anthropic/claude-sonnet-4.5',
@@ -288,6 +306,8 @@ type JobExecutionRow = {
   screenshot_mode: ScreenshotMode;
   before_screenshot_url: string | null;
   after_screenshot_url: string | null;
+  /** Score Fix model picker choice id, or null for the default chain. */
+  codegen_model_choice: string | null;
   created_at: string;
 };
 
@@ -497,7 +517,7 @@ export async function generateFixPlan(input: AutoScoreFixJobInput): Promise<Auto
   let selectedModel = '';
   let lastError: unknown = null;
 
-  for (const modelConfig of SCOREFIX_CODE_GEN_PRIMARY_CHAIN) {
+  for (const modelConfig of codeGenChainFor(input.modelChoice)) {
     const normalized = normalizeAiProvider(modelConfig);
     attemptedModels.push(normalized.model);
     try {
@@ -975,8 +995,8 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
   const { rows } = await pool.query(
     `INSERT INTO auto_score_fix_jobs
        (user_id, workspace_id, audit_id, target_url, vcs_provider, repo_owner, repo_name, repo_branch,
-        status, credits_spent, expires_at, evidence_snapshot, screenshot_mode)
-      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'generating',$9,$10,$11,$12)
+        status, credits_spent, expires_at, evidence_snapshot, screenshot_mode, codegen_model_choice)
+      VALUES ($1,$2,$3,$4,$5,$6,$7,$8,'generating',$9,$10,$11,$12,$13)
      RETURNING id`,
     [
       adjustedInput.userId,
@@ -991,6 +1011,7 @@ export async function submitAutoScoreFixJob(input: AutoScoreFixJobInput): Promis
       expiresAt.toISOString(),
       JSON.stringify(adjustedInput.auditEvidence),
       screenshotMode,
+      scoreFixModelChoiceById(adjustedInput.modelChoice)?.id ?? null,
     ]
   );
   const jobId: string = rows[0].id;
@@ -1011,7 +1032,8 @@ async function loadJobExecutionRow(jobId: string): Promise<JobExecutionRow | nul
             COALESCE(u.tier, 'observer') AS user_tier,
             COALESCE(j.screenshot_mode, 'auto') AS screenshot_mode,
             j.before_screenshot_url,
-            j.after_screenshot_url
+            j.after_screenshot_url,
+            j.codegen_model_choice
      FROM auto_score_fix_jobs j
      LEFT JOIN vcs_tokens t ON t.user_id = j.user_id AND t.provider = j.vcs_provider
      LEFT JOIN users u ON u.id = j.user_id
@@ -1041,6 +1063,7 @@ async function loadJobExecutionRow(jobId: string): Promise<JobExecutionRow | nul
     screenshot_mode: (raw.screenshot_mode || 'auto') as ScreenshotMode,
     before_screenshot_url: raw.before_screenshot_url || null,
     after_screenshot_url: raw.after_screenshot_url || null,
+    codegen_model_choice: raw.codegen_model_choice || null,
     created_at: raw.created_at,
   };
 }
@@ -1245,6 +1268,12 @@ async function processAutoScoreFixJob(jobId: string): Promise<void> {
         encryptedToken: row.encrypted_token || '',
         repoTree,
         auditEvidence: row.evidence_snapshot,
+        // Re-check against the tier at run time: a plan downgraded after the
+        // job was queued falls back to the default chain.
+        modelChoice: (() => {
+          const r = resolveScoreFixModelChoice(row.user_tier, row.codegen_model_choice);
+          return r.ok ? r.choice?.id ?? null : null;
+        })(),
       };
 
       const { rows: userRows } = await pool.query(

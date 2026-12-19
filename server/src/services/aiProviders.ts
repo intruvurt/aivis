@@ -230,22 +230,23 @@ export const SCOREFIX_AI3 = normalizeAiProvider(auditModelChain[2]);
 
 // ── ScoreFix code-generation chain ───────────────────────────────────────────
 // Dedicated to schema patch / FAQ / structured-code generation tasks.
-// Priority: GLM-5.2 (code-focused MoE) → Cohere North Mini Code (free, fast)
-// → Perplexity Sonar (search-grounded fallback) → primary audit model.
+// Priority: Gemini 2.5 Flash Lite → Gemma 4 26B (free) → Perplexity Sonar
+// (search-grounded fallback) → primary audit model. Updated 19 Dec 2026.
 export const SCOREFIX_CODE_GEN_CHAIN: AiProviderConfig[] = [
   {
+    // Replaced GLM-5.2 on 19 Dec 2026 at the owner's request.
     provider: 'openrouter',
-    model: 'z-ai/glm-5.2',
+    model: 'google/gemini-2.5-flash-lite',
     endpoint: OPENROUTER_ENDPOINT,
-    label: 'GLM-5.2',
-    displayName: 'GLM-5.2 (Code Gen Primary)',
+    label: 'Gemini 2.5 Flash Lite',
+    displayName: 'Gemini 2.5 Flash Lite (Code Gen Primary)',
   },
   {
     provider: 'openrouter',
     model: 'google/gemma-4-26b-a4b-it:free',
     endpoint: OPENROUTER_ENDPOINT,
-    label: 'North Mini Code',
-    displayName: 'Cohere North Mini Code (Free)',
+    label: 'Gemma 4 26B',
+    displayName: 'Gemma 4 26B (Free)',
   },
   {
     provider: 'openrouter',

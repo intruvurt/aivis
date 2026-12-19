@@ -118,6 +118,8 @@ interface WizardProps {
   creditCost: number;
   screenshotCaptureEligible?: boolean;
   defaultScreenshotMode?: ScreenshotMode;
+  /** From /api/auto-score-fix/status. Only plans at Alignment and above get choices. */
+  modelPicker?: { available: boolean; choices: Array<{ id: string; label: string }> };
   onClose?: () => void;
 }
 
@@ -530,6 +532,9 @@ function Step3Connect({
   screenshotMode,
   onScreenshotModeChange,
   screenshotCaptureEligible,
+  modelPicker,
+  modelChoice,
+  onModelChoiceChange,
 }: {
   token: string;
   onNext: (owner: string, repo: string, branch: string) => void;
@@ -538,6 +543,9 @@ function Step3Connect({
   screenshotMode: ScreenshotMode;
   onScreenshotModeChange: (mode: ScreenshotMode) => void;
   screenshotCaptureEligible: boolean;
+  modelPicker?: WizardProps['modelPicker'];
+  modelChoice: string;
+  onModelChoiceChange: (choice: string) => void;
 }) {
   const [importMethod, setImportMethod] = useState<ImportMethod>('github_app');
   // GitHub App state
@@ -931,6 +939,31 @@ function Step3Connect({
             />
           </label>
           {err && <p className="text-xs text-red-400">{err}</p>}
+        </div>
+      )}
+
+      {modelPicker?.available && modelPicker.choices.length > 0 && (
+        <div className="rounded-xl border border-white/8 bg-white/3 px-4 py-3 text-xs text-white/60 space-y-2">
+          <label htmlFor="scorefix-model-choice" className="font-medium text-white/75 block">
+            Model that writes this fix
+          </label>
+          <select
+            id="scorefix-model-choice"
+            value={modelChoice}
+            onChange={(e) => onModelChoiceChange(e.target.value)}
+            className="w-full rounded-lg border border-white/15 bg-slate-900 px-3 py-2 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+          >
+            <option value="auto">Automatic (recommended)</option>
+            {modelPicker.choices.map((c) => (
+              <option key={c.id} value={c.id}>
+                {c.label}
+              </option>
+            ))}
+          </select>
+          <p>
+            If the model you pick is unavailable, the fix falls back to the automatic choice.
+            Every fix is still checked before it is offered.
+          </p>
         </div>
       )}
 
@@ -1626,6 +1659,7 @@ export default function ScoreFixWizard({
   creditCost,
   screenshotCaptureEligible = true,
   defaultScreenshotMode = 'auto',
+  modelPicker,
   onClose,
 }: WizardProps) {
   const [step, setStep] = useState<WizardStep>(1);
@@ -1644,6 +1678,7 @@ export default function ScoreFixWizard({
   const [submitting, setSubmitting] = useState(false);
   const [submitErr, setSubmitErr] = useState('');
   const [screenshotMode, setScreenshotMode] = useState<ScreenshotMode>(defaultScreenshotMode);
+  const [modelChoice, setModelChoice] = useState<string>('auto');
 
   // Results
   const [scoreAfter, setScoreAfter] = useState(0);
@@ -1671,6 +1706,9 @@ export default function ScoreFixWizard({
           repo_name: repo,
           repo_branch: branch,
           screenshot_mode: screenshotMode,
+          // Only sent when the plan offers choices; the server refuses a
+          // model above the plan, so a stale value cannot upgrade anyone.
+          ...(modelPicker?.available && modelChoice !== 'auto' ? { model_choice: modelChoice } : {}),
           audit_evidence: {
             visibility_score: auditSnapshot.visibility_score,
             recommendations: auditSnapshot.recommendations,
@@ -1859,6 +1897,9 @@ export default function ScoreFixWizard({
               screenshotMode={screenshotMode}
               onScreenshotModeChange={setScreenshotMode}
               screenshotCaptureEligible={screenshotCaptureEligible}
+              modelPicker={modelPicker}
+              modelChoice={modelChoice}
+              onModelChoiceChange={setModelChoice}
             />
           </>
         )}

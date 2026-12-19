@@ -46,6 +46,12 @@ import {
   cancelJob,
 } from '../services/autoScoreFixService.js';
 import { getScoreFixAiGenerationReadiness } from '../services/scoreFixReadiness.js';
+import {
+  SCOREFIX_AUTO_MODEL,
+  canPickScoreFixModel,
+  resolveScoreFixModelChoice,
+  scoreFixModelChoicesForTier,
+} from '../services/scoreFixModelChoices.js';
 
 const router = Router();
 const VALID_PROVIDERS: VcsProvider[] = ['github', 'gitlab', 'bitbucket'];
@@ -135,6 +141,13 @@ router.get('/status', authRequired, workspaceRequired, async (req: Request, res:
       pr_worker_ready: pipelineReady,
     },
     ai_generation: aiGeneration,
+    // Which code-gen models this user may pick. Empty below Alignment: those
+    // plans always use the default chain and the client shows no picker.
+    model_picker: {
+      available: canPickScoreFixModel(userTier),
+      default: SCOREFIX_AUTO_MODEL,
+      choices: scoreFixModelChoicesForTier(userTier).map((c) => ({ id: c.id, label: c.label })),
+    },
     screenshot_capture_eligible: screenshotCaptureEligible,
     screenshot_mode_default: 'auto',
     screenshot_mode_options: VALID_SCREENSHOT_MODES,
@@ -410,7 +423,18 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
     repo_name?: string;
     repo_branch?: string;
     screenshot_mode?: ScreenshotMode;
+    model_choice?: string;
   };
+
+  // Tier comes from the session, never the client. A choice above the plan
+  // is refused, not silently swapped, so the user knows which model ran.
+  const modelResolution = resolveScoreFixModelChoice(userTier, body.model_choice);
+  if (!modelResolution.ok) {
+    return res.status(modelResolution.status).json({
+      error: modelResolution.error,
+      code: modelResolution.code,
+    });
+  }
 
   const auditId = String(body.audit_id || '').trim();
   const targetUrl = String(body.target_url || '').trim();
@@ -530,6 +554,7 @@ router.post('/jobs', workspaceRequired, async (req: Request, res: Response) => {
       repoBranch,
       encryptedToken: storedToken?.encrypted || '',
       screenshotMode,
+      modelChoice: modelResolution.choice?.id ?? null,
       auditEvidence: serverAuditEvidence as any,
       // Must be explicit: the service defaults to dry_run, which saves no job,
       // opens no PR and returns a JSON plan string instead of a job id.

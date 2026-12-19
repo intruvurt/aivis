@@ -105,11 +105,16 @@ export function readRedditCredentials(
   return null;
 }
 
-/** True when Reddit app credentials are set, so server-side search can run. */
+/**
+ * True when server-side Reddit search can run: either Reddit app credentials
+ * are set, or the web search provider (You.com) is configured for a
+ * reddit.com-restricted search.
+ */
 export function isRedditSearchConfigured(
   env: NodeJS.ProcessEnv = process.env,
 ): boolean {
-  return readRedditCredentials(env) !== null;
+  if (readRedditCredentials(env) !== null) return true;
+  return getYouComApiKey().length > 0;
 }
 
 let cachedToken: { value: string; expiresAt: number } | null = null;

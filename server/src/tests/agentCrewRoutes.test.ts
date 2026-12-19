@@ -120,18 +120,28 @@ describe('agent crew beta testers', () => {
     expect(res.body.discovery_providers).toEqual({ reddit: true, x: false });
   });
 
-  it('reports Reddit search as unavailable when no Reddit app credentials are set', async () => {
-    const saved = { id: process.env.REDDIT_CLIENT_ID, secret: process.env.REDDIT_CLIENT_SECRET, key: process.env.REDDIT_API_KEY };
-    delete process.env.REDDIT_CLIENT_ID;
-    delete process.env.REDDIT_CLIENT_SECRET;
-    delete process.env.REDDIT_API_KEY;
+  it('reports Reddit search as unavailable when neither Reddit credentials nor a web search key are set', async () => {
+    const keys = ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET', 'REDDIT_API_KEY', 'YDC_API_KEY', 'SEARCH_API_KEY'] as const;
+    const saved: Record<string, string | undefined> = {};
+    for (const k of keys) { saved[k] = process.env[k]; delete process.env[k]; }
     try {
       const res = await request(makeApp()).get('/api/agent-crew/access');
       expect(res.body.discovery_providers).toEqual({ reddit: false, x: false });
     } finally {
-      if (saved.id !== undefined) process.env.REDDIT_CLIENT_ID = saved.id;
-      if (saved.secret !== undefined) process.env.REDDIT_CLIENT_SECRET = saved.secret;
-      if (saved.key !== undefined) process.env.REDDIT_API_KEY = saved.key;
+      for (const k of keys) { if (saved[k] !== undefined) process.env[k] = saved[k]; }
+    }
+  });
+
+  it('reports Reddit search as available through the web search key when no Reddit credentials are set', async () => {
+    const keys = ['REDDIT_CLIENT_ID', 'REDDIT_CLIENT_SECRET', 'REDDIT_API_KEY', 'YDC_API_KEY', 'SEARCH_API_KEY'] as const;
+    const saved: Record<string, string | undefined> = {};
+    for (const k of keys) { saved[k] = process.env[k]; delete process.env[k]; }
+    process.env.YDC_API_KEY = 'test-ydc-key';
+    try {
+      const res = await request(makeApp()).get('/api/agent-crew/access');
+      expect(res.body.discovery_providers).toEqual({ reddit: true, x: false });
+    } finally {
+      for (const k of keys) { if (saved[k] !== undefined) process.env[k] = saved[k]; else delete process.env[k]; }
     }
   });
 

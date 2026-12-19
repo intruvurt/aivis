@@ -122,6 +122,24 @@ describe('monitor settings', () => {
     expect(webhookHeaders['X-AiVIS-Signature']).toMatch(/^t=\d+,v1=[0-9a-f]{64}$/);
   });
 
+  it('onlyChannels limits delivery (quiet hours: in-app only)', async () => {
+    const d = await notifyMonitorEvent(
+      {
+        userId: 'u1',
+        monitorType: 'competitor',
+        eventType: 'competitor_monitoring_change',
+        title: 't',
+        message: 'm',
+        important: true,
+        onlyChannels: ['in_app'],
+      },
+      { getEmail: async () => 'a@example.com' },
+    );
+    expect(d.in_app).toBe('sent');
+    expect(d.email).toBe('skipped');
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
   it('a failing channel is reported and does not throw', async () => {
     fetchMock.mockImplementationOnce(async () => ({ ok: false, status: 500, json: async () => ({}) }));
     const d = await notifyMonitorEvent(

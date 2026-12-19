@@ -23,6 +23,7 @@ const EXPLICIT_PUBLIC_ALLOWLIST_REASON: Record<string, string> = {
     'badgeRoutes.ts': 'public embeddable badge surface',
     'statusRoutes.ts': 'public /status page snapshot; cached 30s, no hosts, keys or raw errors in payload',
     'workerProgressRoutes.ts': 'mounted behind authRequired+requireAdminKey at server route registration',
+    'monitorRoutes.ts': 'mounted behind authRequired+workspaceRequired at server route registration (/api/features/monitors)',
     'internalCompilerRoutes.ts': 'internal service key checks outside user auth boundary',
     'a2aOAuthRoutes.ts': 'A2A OAuth uses RFC 9728 JWT-bearer verification with trusted-issuer allowlist, not user session auth',
     'publicScanRoutes.ts': 'anonymous first-audit flow protected by per-IP quota enforcement and scan-scoped short-lived tokens',

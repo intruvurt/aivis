@@ -9,7 +9,8 @@ import { getPool } from './postgresql.js';
 import { randomInt } from 'node:crypto';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
 import { getUserById } from '../models/User.js';
-import { buildScoreChangeReason, detectSubstantialChange } from './changeDetectionService.js';
+import { buildScoreChangeReason, detectSubstantialChange, type ChangeSnapshot } from './changeDetectionService.js';
+import { buildChangeEvents, claimsStateFrom, recordAndAlertCompetitorChanges } from './competitorChangeEvents.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { createUserNotification } from './notificationService.js';
 import { queueFullMonitorAudit } from './monitorFullAudit.js';
@@ -830,11 +831,28 @@ export async function processDueCompetitorAutopilot(
           continue;
         }
 
+        const previousEvidence =
+          typeof row.last_change_evidence === 'string'
+            ? (() => { try { return JSON.parse(row.last_change_evidence); } catch { return null; } })()
+            : row.last_change_evidence || null;
+        const previousClaims = claimsStateFrom(previousEvidence?.claims);
         const check = await detectSubstantialChange(
           row.competitor_url,
           row.last_change_fingerprint || null,
           row.last_change_snapshot || null,
+          previousClaims?.digest ?? null,
         );
+        // Keep the pricing/plan/feature claims with the evidence so the next
+        // run can say exactly what changed. Carry the old ones forward when
+        // this crawl could not read the page.
+        const nextClaims = check.drift.claims
+          ? {
+              pricing_digest: check.drift.claims.pricing_digest,
+              pricing_terms_found: check.drift.claims.pricing_terms_found,
+              tier_names_found: check.drift.claims.tier_names_found,
+            }
+          : previousEvidence?.claims ?? null;
+        const evidenceToStore = { ...check.evidence, claims: nextClaims };
 
         const nextMonitor = new Date(new Date().getTime() + (FREQUENCY_MS[row.monitor_frequency] || FREQUENCY_MS.daily));
 
@@ -853,7 +871,7 @@ export async function processDueCompetitorAutopilot(
               nextMonitor.toISOString(),
               check.fingerprint,
               JSON.stringify(check.snapshot),
-              JSON.stringify(check.evidence),
+              JSON.stringify(evidenceToStore),
               row.id,
             ]
           );
@@ -913,30 +931,35 @@ export async function processDueCompetitorAutopilot(
             nextMonitor.toISOString(),
             check.fingerprint,
             JSON.stringify(check.snapshot),
-            JSON.stringify(check.evidence),
+            JSON.stringify(evidenceToStore),
             scoreReason ? JSON.stringify(scoreReason) : null,
             row.id,
           ]
         );
 
-        // Surface actionable competitor movement in-app so this is not console-only automation.
-        await notifyMonitorEvent({
+        // Record what really changed in the Change feed, then alert by the
+        // user's competitor alert rules on their Monitors page channels.
+        const changeEvents = buildChangeEvents({
+          previous: (row.last_change_snapshot as ChangeSnapshot | null) || null,
+          next: check.snapshot,
+          changedSignals: check.evidence.changed_signals || [],
+          previousClaims,
+          nextClaims: claimsStateFrom(nextClaims),
+        });
+        await recordAndAlertCompetitorChanges(pool, {
           userId: String(row.user_id),
-          monitorType: 'competitor',
-          eventType: 'competitor_monitoring_change',
-          title: 'Competitor movement detected',
-          message: `Change detected for ${row.competitor_url}. ${
-            fullAuditJobId
-              ? 'A full audit was queued (uses one monthly audit).'
-              : auditId
-                ? 'A quick check scored the new version.'
-                : 'Monitoring evidence was updated.'
-          }`,
-          url: String(row.competitor_url),
-          important: true,
+          workspaceId: row.workspace_id ? String(row.workspace_id) : null,
+          competitorId: String(row.id),
+          competitorUrl: String(row.competitor_url),
+          competitorName: row.nickname || null,
+          events: changeEvents,
+          extraMessage: fullAuditJobId
+            ? 'A full audit was queued (uses one monthly audit).'
+            : auditId
+              ? `A quick check scored the new version${newScore !== null ? `: ${newScore}` : ''}.`
+              : undefined,
           metadata: {
             competitor_url: row.competitor_url,
-            competitor_id: row.id,
             workspace_id: row.workspace_id,
             audit_id: auditId,
             full_audit_job_id: fullAuditJobId,

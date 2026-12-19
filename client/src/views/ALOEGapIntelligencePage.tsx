@@ -19,26 +19,43 @@ import { ALOE_GAP_META } from '../constants/aloeSeedPrompts.js';
 
 interface GapBreakdown {
   type: string;
+  label?: string;
   count: number;
   severity: 'critical' | 'high' | 'medium' | 'low';
   problem: string;
   impact: string;
   fix_preview: string;
-  affected_pages: number;
+  /** Titles of the audit recommendations counted for this gap type. */
+  examples?: string[];
+  /** Evidence ids those recommendations cite. */
+  evidence_ids?: string[];
 }
 
 interface TopInsight {
+  gap_type?: string;
   problem: string;
   impact: string;
   fix: string;
-  affected_pages: string[];
+  affected_count?: number;
+  examples?: string[];
+}
+
+interface GapAudit {
+  id: string;
+  url: string | null;
+  domain: string | null;
+  created_at: string | null;
 }
 
 interface GapData {
+  success?: boolean;
+  error?: string;
   breakdown: GapBreakdown[];
   top_insights: TopInsight[];
   total_gaps: number;
   scan_id: string | null;
+  audit?: GapAudit | null;
+  evidence_status?: 'ledger_derived' | 'no_completed_audit_recommendations';
 }
 
 // ── Gap card ──────────────────────────────────────────────────────────────────
@@ -59,15 +76,7 @@ function SeverityBadge({ severity }: { severity: GapBreakdown['severity'] }) {
   );
 }
 
-function GapCard({
-  gap,
-  onFix,
-  fixing,
-}: {
-  gap: GapBreakdown;
-  onFix: () => void;
-  fixing: boolean;
-}) {
+function GapCard({ gap, fixHref }: { gap: GapBreakdown; fixHref: string | null }) {
   const [expanded, setExpanded] = useState(false);
   const meta = ALOE_GAP_META[gap.type];
 
@@ -83,7 +92,10 @@ function GapCard({
               </span>
               <SeverityBadge severity={gap.severity} />
             </div>
-            <span className="text-xs text-[#ffe5c1]/40">{gap.affected_pages} pages affected</span>
+            <span className="text-xs text-[#ffe5c1]/40">
+              {gap.count === 1 ? '1 recommendation' : `${gap.count} recommendations`} in the latest
+              audit
+            </span>
           </div>
         </div>
         <span className={`text-2xl font-bold ${meta?.color ?? 'text-[#f4b860]'}`}>{gap.count}</span>
@@ -108,14 +120,32 @@ function GapCard({
         </div>
       )}
 
-      <button
-        onClick={onFix}
-        disabled={fixing}
-        className="flex items-center gap-2 text-xs text-[#f4b860] border border-[#f4b860]/30 px-3 py-1.5 rounded-xl hover:bg-[#f4b860]/10 transition-colors disabled:opacity-50"
-      >
-        {fixing ? <Loader2 className="w-3 h-3 animate-spin" /> : <Zap className="w-3 h-3" />}
-        Apply Fix
-      </button>
+      {(gap.examples?.length ?? 0) > 0 && (
+        <ul className="mb-3 space-y-1 text-xs text-[#ffe5c1]/60">
+          {gap.examples!.map((title) => (
+            <li key={title}>· {title}</li>
+          ))}
+        </ul>
+      )}
+      {(gap.evidence_ids?.length ?? 0) > 0 && (
+        <p className="mb-3 font-mono text-[10px] text-[#ffe5c1]/35">
+          Evidence: {gap.evidence_ids!.slice(0, 4).join(', ')}
+          {gap.evidence_ids!.length > 4 ? ` +${gap.evidence_ids!.length - 4}` : ''}
+        </p>
+      )}
+
+      {/* "Apply Fix" used to POST the gap type to /api/aloe/autofix/:issueId,
+          which only accepts audit issue ids, so it always failed silently. Fixes
+          for an audit start in the Score Fix wizard. */}
+      {gap.count > 0 && fixHref ? (
+        <Link
+          to={fixHref}
+          className="inline-flex items-center gap-2 text-xs text-[#f4b860] border border-[#f4b860]/30 px-3 py-1.5 rounded-xl hover:bg-[#f4b860]/10 transition-colors"
+        >
+          <Zap className="w-3 h-3" />
+          Fix in Score Fix
+        </Link>
+      ) : null}
     </div>
   );
 }
@@ -125,7 +155,7 @@ function GapCard({
 export default function ALOEGapIntelligencePage() {
   const [data, setData] = useState<GapData | null>(null);
   const [loading, setLoading] = useState(true);
-  const [fixing, setFixing] = useState<string | null>(null);
+  const [error, setError] = useState<string | null>(null);
 
   // Picked site in the top bar; null means no site picked (user-wide view).
   const activeSiteId = useActiveSite()?.id ?? null;
@@ -133,12 +163,24 @@ export default function ALOEGapIntelligencePage() {
   useEffect(() => {
     let cancelled = false;
     setLoading(true);
+    setError(null);
     apiFetch(withSiteId('/api/aloe/gaps', activeSiteId))
-      .then((r) => r.json())
+      .then(async (r) => {
+        const res = (await r.json().catch(() => null)) as GapData | null;
+        // A 403/500 body used to be stored as gap data and shown as "0 gaps".
+        if (!r.ok || !res || res.success === false) {
+          throw new Error(res?.error || `HTTP ${r.status}`);
+        }
+        return res;
+      })
       .then((res) => {
         if (!cancelled) setData(res);
       })
-      .catch(() => {})
+      .catch((err: unknown) => {
+        if (cancelled) return;
+        setData(null);
+        setError(err instanceof Error ? err.message : 'Could not load gap data.');
+      })
       .finally(() => {
         if (!cancelled) setLoading(false);
       });
@@ -147,58 +189,14 @@ export default function ALOEGapIntelligencePage() {
     };
   }, [activeSiteId]);
 
-  const handleFix = async (gapType: string) => {
-    setFixing(gapType);
-    try {
-      await apiFetch(`/api/aloe/autofix/${gapType}`, { method: 'POST' });
-    } finally {
-      setFixing(null);
-    }
-  };
-
-  // Static fallback breakdown mirroring seed prompt gap_types
-  const fallbackBreakdown: GapBreakdown[] = [
-    {
-      type: 'structure_missing',
-      count: 0,
-      severity: 'high',
-      problem: 'Pages lack structured content that AI can extract into answers.',
-      impact: 'AI cannot cite your brand when structured extraction is required.',
-      fix_preview: 'Add answer blocks, Q&A sections, and headlined content to target pages.',
-      affected_pages: 0,
-    },
-    {
-      type: 'weak_claims',
-      count: 0,
-      severity: 'medium',
-      problem: 'Existing content makes claims without evidence anchors.',
-      impact: 'AI skips weakly evidenced content in favour of cited competitors.',
-      fix_preview: 'Add statistics, case study callouts, and verifiable claims to key pages.',
-      affected_pages: 0,
-    },
-    {
-      type: 'missing_schema',
-      count: 0,
-      severity: 'high',
-      problem: 'No machine-readable schema markup found on key pages.',
-      impact: 'AI knowledge graphs cannot resolve your brand entity accurately.',
-      fix_preview: 'Inject Organization, FAQPage, and SoftwareApplication JSON-LD.',
-      affected_pages: 0,
-    },
-    {
-      type: 'entity_confusion',
-      count: 0,
-      severity: 'critical',
-      problem: 'AI models conflate your brand with competitors or adjacent entities.',
-      impact: 'Citation score is split or attributed to wrong entity.',
-      fix_preview:
-        'Strengthen entity disambiguation via About page, schema name fields, and consistent NAP signals.',
-      affected_pages: 0,
-    },
-  ];
-
-  const breakdown = data?.breakdown?.length ? data.breakdown : fallbackBreakdown;
+  // No placeholder rows: without data the page says why instead.
+  const breakdown = data?.breakdown ?? [];
   const insights = data?.top_insights ?? [];
+  const audit = data?.audit ?? null;
+  const fixHref = audit
+    ? `/app/score-fix?audit=${encodeURIComponent(audit.id)}&source=aloe-gaps`
+    : null;
+  const auditDate = audit?.created_at ? new Date(audit.created_at).toLocaleDateString() : null;
 
   return (
     <AppPageFrame
@@ -225,15 +223,20 @@ export default function ALOEGapIntelligencePage() {
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">
-              Critical classes
+              High-severity types found
             </p>
+            {/* Was "Critical classes", but no gap type is ever critical, so it always read 0. */}
             <p className="mt-1 text-lg font-semibold text-rose-300">
-              {breakdown.filter((gap) => gap.severity === 'critical').length}
+              {breakdown.filter((gap) => gap.severity === 'high' && gap.count > 0).length}
             </p>
           </div>
           <div className="rounded-xl border border-white/10 bg-white/5 p-3">
             <p className="text-[10px] uppercase tracking-[0.2em] text-[#ffe5c1]/40">Based on</p>
-            <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80">Your latest audits</p>
+            <p className="mt-1 text-sm font-semibold text-[#ffe5c1]/80" data-testid="gaps-audit">
+              {audit
+                ? `Latest audit of ${audit.domain ?? audit.url ?? 'your site'}${auditDate ? `, ${auditDate}` : ''}`
+                : 'No completed audit yet'}
+            </p>
           </div>
         </div>
       </section>
@@ -256,15 +259,39 @@ export default function ALOEGapIntelligencePage() {
         </p>
       </section>
 
+      {error && (
+        <div
+          role="alert"
+          className="mb-6 rounded-2xl border border-rose-400/20 bg-rose-400/5 px-5 py-3 text-sm text-rose-300"
+        >
+          Could not load citation gaps ({error}). Reload the page to try again.
+        </div>
+      )}
+
       {/* Summary bar */}
       {data && (
         <div className="flex items-center gap-3 mb-6 bg-[#0f0f0f] border border-[#f4b860]/15 rounded-2xl px-5 py-3">
           <AlertTriangle className="w-4 h-4 text-rose-400 shrink-0" />
           <span className="text-sm text-[#ffe5c1]/70">
-            <span className="text-rose-400 font-bold">{data.total_gaps}</span> total gaps detected
-            across all prompt categories
-            {data.scan_id && (
-              <span className="ml-2 text-[#ffe5c1]/30 text-xs">scan: {data.scan_id}</span>
+            {!audit ? (
+              <>
+                No completed audit yet.{' '}
+                <Link to="/app/scan" className="text-[#f4b860] hover:text-[#ffe5c1]">
+                  Run an audit
+                </Link>{' '}
+                to find citation gaps.
+              </>
+            ) : data.evidence_status === 'no_completed_audit_recommendations' ? (
+              <>
+                The latest audit of {audit.domain ?? audit.url} stored no recommendations, so there
+                are no gaps to count. Re-run the audit to collect them.
+              </>
+            ) : (
+              <>
+                <span className="text-rose-400 font-bold">{data.total_gaps}</span> gap
+                {data.total_gaps === 1 ? '' : 's'} found in the latest audit of{' '}
+                {audit.domain ?? audit.url}
+              </>
             )}
           </span>
         </div>
@@ -280,12 +307,7 @@ export default function ALOEGapIntelligencePage() {
         ) : (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {breakdown.map((gap) => (
-              <GapCard
-                key={gap.type}
-                gap={gap}
-                onFix={() => handleFix(gap.type)}
-                fixing={fixing === gap.type}
-              />
+              <GapCard key={gap.type} gap={gap} fixHref={fixHref} />
             ))}
           </div>
         )}
@@ -321,9 +343,9 @@ export default function ALOEGapIntelligencePage() {
                     <p className="text-xs text-[#ffe5c1]/70">{ins.fix}</p>
                   </div>
                 </div>
-                {ins.affected_pages?.length > 0 && (
+                {(ins.examples?.length ?? 0) > 0 && (
                   <div className="mt-3 flex flex-wrap gap-2">
-                    {ins.affected_pages.map((pg) => (
+                    {ins.examples!.map((pg) => (
                       <span
                         key={pg}
                         className="text-[10px] text-[#ffe5c1]/40 bg-white/5 px-2 py-0.5 rounded-full"

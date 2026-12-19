@@ -82,8 +82,9 @@ export default function IntegrationsHubPage() {
             </div>
             <h1 className="text-xl font-bold text-white mb-2">Integrations &amp; Automation</h1>
             <p className="text-sm text-white/55 max-w-md mx-auto mb-2">
-              API access, webhooks, and scheduled rescans start on Alignment. OAuth 2.0 and MCP
-              Server require Signal or higher for deeper automation.
+              API access, webhooks, and scheduled rescans start on Alignment. The MCP Server
+              starts on Starter, with more tools on higher plans. OAuth 2.0 requires Signal or
+              higher.
             </p>
             <p className="text-xs text-white/35 mb-7">
               Observer [Free] includes manual audits only.
@@ -95,7 +96,7 @@ export default function IntegrationsHubPage() {
                 { label: 'Webhooks', tier: 'Alignment+' },
                 { label: 'OpenAPI Spec', tier: 'Alignment+' },
                 { label: 'OAuth 2.0', tier: 'Signal+' },
-                { label: 'MCP Server', tier: 'Signal+' },
+                { label: 'MCP Server', tier: 'Starter+' },
               ].map((f) => (
                 <div key={f.label} className="rounded-xl border border-white/8 bg-white/[0.03] p-3">
                   <p className="text-xs font-medium text-white/70">{f.label}</p>
@@ -461,8 +462,8 @@ function IntegrationsHubContent() {
                 <h2 className="text-lg font-bold text-white">MCP Console</h2>
                 <p className="text-sm text-white/50 max-w-lg">
                   Connect AI agents like Claude Desktop and Cursor to your AiVIS Cite Ledger
-                  account. 8 tools for auditing, analytics, and competitor tracking - all via Model
-                  Context Protocol.
+                  account. Tools for auditing, analytics, and competitor tracking, all via Model
+                  Context Protocol. Which tools you can use depends on your plan.
                 </p>
               </div>
             </div>
@@ -560,12 +561,13 @@ function IntegrationsHubContent() {
                 <Bot className="h-4 w-4" /> MCP Server
               </div>
               <p className="mt-2 text-xs leading-6 text-white/60">
-                Expose AiVIS Cite Ledger tools to AI agents via Model Context Protocol. 8 tools
-                including audit execution, history retrieval, and analytics queries.
+                Expose AiVIS Cite Ledger tools to AI agents via Model Context Protocol, including
+                audit execution, history retrieval, and analytics queries. Starter can run audits;
+                more tools unlock on Alignment and Signal.
               </p>
               <div className="mt-2 flex items-center gap-2">
                 <span className="inline-block rounded-full border border-violet-400/30 bg-violet-500/10 px-2 py-0.5 text-[10px] text-violet-300 uppercase tracking-wide">
-                  Signal+
+                  Starter+
                 </span>
                 <Link
                   to="/app/mcp"

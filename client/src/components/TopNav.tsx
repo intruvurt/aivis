@@ -707,6 +707,22 @@ export default function TopNav() {
     setTheme(resolvedTheme === 'dark' ? 'light' : 'dark');
   };
 
+  // Signed-out visitors get the same menu as the homepage header, so the site
+  // doesn't switch menus between the homepage and every other page.
+  const publicNavLinks = [
+    { to: '/methodology', label: t('nav.methodology', 'Methodology') },
+    { to: '/guide', label: t('nav.guide', 'Guide') },
+    { to: '/pricing', label: t('nav.publicPricing', 'Pricing') },
+    { to: '/compare', label: t('nav.compare', 'Compare') },
+    { to: '/blog', label: t('nav.blog', 'Blog') },
+    { to: '/faq', label: t('nav.faq', 'FAQ') },
+    { to: '/api-docs', label: t('nav.api', 'API') },
+  ];
+  const isPublicLinkActive = (to: string) =>
+    location.pathname === to || location.pathname.startsWith(`${to}/`);
+  // Signed-out menu has 7 short links, so it fits inline from lg; the app menu needs xl.
+  const menuHiddenClass = hasSession ? 'xl:hidden' : 'lg:hidden';
+
   return (
     <nav
       aria-label="Main navigation"
@@ -737,258 +753,279 @@ export default function TopNav() {
           {/* System Status removed from top nav to free space; available in footer */}
         </div>
 
-        {/* Center nav - desktop */}
-        <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
-          <div className="flex min-w-0 max-w-full items-center gap-3 2xl:gap-4 text-sm font-medium overflow-visible sm:whitespace-nowrap">
-            {/* Home */}
-            <Link
-              to="/"
-              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg transition-colors ${
-                location.pathname === '/' ? navActiveClass : navInactiveClass
-              }`}
-            >
-              {t('nav.home')}
-            </Link>
-
-            {/* Research cascade */}
-            <div
-              ref={researchRef}
-              className="relative shrink-0"
-              onMouseEnter={openResearch}
-              onMouseLeave={closeResearch}
-            >
-              <button
-                type="button"
-                onClick={openResearch}
-                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
-                aria-expanded={researchOpen ? 'true' : 'false'}
-                aria-haspopup="menu"
-              >
-                {t('nav.research')}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {researchOpen && (
-                <AnimatePresence>
-                  <motion.div
-                    role="menu"
-                    aria-hidden={researchOpen ? false : true}
-                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: 'easeOut' }}
-                    className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
-                  >
-                    <div className={`w-72 ${menuPanelClass}`}>
-                      <div className={`p-1.5 ${dropdownScrollClass}`}>
-                        {localizedResearchGroups.map((group, gi) => (
-                          <div key={group.heading}>
-                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                            <p
-                              className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                            >
-                              {group.heading}
-                            </p>
-                            {group.links.map((link) => {
-                              const Icon = link.icon;
-                              const isGated = isToolLocked(link);
-                              const isActive = location.pathname === link.to;
-                              return (
-                                <Link
-                                  key={link.to}
-                                  to={link.to}
-                                  className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                                  title={isGated ? `${link.label}: Upgrade required` : undefined}
-                                >
-                                  <div
-                                    className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
-                                  >
-                                    <Icon className="w-8 h-8" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-medium text-inherit">
-                                        {link.label}
-                                      </span>
-                                      {isGated && (
-                                        <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                          Locked
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-[11px] text-white/50 leading-tight">
-                                      {link.desc}
-                                    </p>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              )}
+        {/* Center nav - desktop, signed out: same links as the homepage header */}
+        {!hasSession && (
+          <div className="hidden lg:flex flex-1 min-w-0 items-center justify-center px-2">
+            <div className="flex min-w-0 items-center gap-1 text-sm font-medium whitespace-nowrap">
+              {publicNavLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  className={`shrink-0 px-2 py-1.5 rounded-lg transition-colors ${
+                    isPublicLinkActive(link.to) ? navActiveClass : navInactiveClass
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
             </div>
-
-            {/* AI Tools cascade */}
-            <div
-              ref={aiToolsRef}
-              className="relative shrink-0"
-              onMouseEnter={openAiTools}
-              onMouseLeave={closeAiTools}
-            >
-              <button
-                type="button"
-                onClick={openAiTools}
-                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
-                aria-expanded={aiToolsOpen ? 'true' : 'false'}
-                aria-haspopup="menu"
-              >
-                {t('nav.aiTools')}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${aiToolsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {aiToolsOpen && (
-                <AnimatePresence>
-                  <motion.div
-                    role="menu"
-                    aria-hidden={aiToolsOpen ? false : true}
-                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: 'easeOut' }}
-                    className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
-                  >
-                    <div className={`w-72 ${menuPanelClass}`}>
-                      <div className={`p-1.5 ${dropdownScrollClass}`}>
-                        {localizedAiToolGroups.map((group, gi) => (
-                          <div key={group.heading}>
-                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                            <p
-                              className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                            >
-                              {group.heading}
-                            </p>
-                            {group.links.map((link) => {
-                              const Icon = link.icon;
-                              const isGated = isToolLocked(link);
-                              const isActive = location.pathname === link.to;
-                              return (
-                                <Link
-                                  key={link.to}
-                                  to={link.to}
-                                  className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                                  title={isGated ? `${link.label}: Upgrade required` : undefined}
-                                >
-                                  <div
-                                    className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
-                                  >
-                                    <Icon className="w-8 h-8" />
-                                  </div>
-                                  <div className="flex-1 min-w-0">
-                                    <div className="flex items-center gap-1.5">
-                                      <span className="text-sm font-medium text-inherit">
-                                        {link.label}
-                                      </span>
-                                      {isGated && (
-                                        <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                          Locked
-                                        </span>
-                                      )}
-                                    </div>
-                                    <p className="text-[11px] text-white/50 leading-tight">
-                                      {link.desc}
-                                    </p>
-                                  </div>
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              )}
-            </div>
-
-            {/* Docs cascade */}
-            <div
-              ref={docsRef}
-              className="relative shrink-0"
-              onMouseEnter={openDocs}
-              onMouseLeave={closeDocs}
-            >
-              <button
-                type="button"
-                onClick={openDocs}
-                className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
-                aria-expanded={docsOpen ? 'true' : 'false'}
-                aria-haspopup="menu"
-              >
-                {t('nav.docs')}
-                <ChevronDown
-                  className={`w-3.5 h-3.5 transition-transform duration-200 ${docsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-              {docsOpen && (
-                <AnimatePresence>
-                  <motion.div
-                    role="menu"
-                    aria-hidden={docsOpen ? false : true}
-                    initial={{ opacity: 0, y: -6, scale: 0.98 }}
-                    animate={{ opacity: 1, y: 0, scale: 1 }}
-                    exit={{ opacity: 0, y: -6, scale: 0.98 }}
-                    transition={{ duration: 0.16, ease: 'easeOut' }}
-                    className={`absolute right-0 top-full pt-1.5 z-[200] origin-top`}
-                  >
-                    <div className={`w-64 ${menuPanelClass}`}>
-                      <div className="p-1.5">
-                        {DOCS_GROUPS.map((group, gi) => (
-                          <div key={group.heading}>
-                            {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                            <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">
-                              {group.heading}
-                            </p>
-                            {group.links.map((link) => {
-                              const Icon = link.icon;
-                              const isActive = location.pathname === link.to;
-                              return (
-                                <Link
-                                  key={link.to}
-                                  to={link.to}
-                                  className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
-                                >
-                                  <Icon
-                                    className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
-                                  />
-                                  {link.label}
-                                </Link>
-                              );
-                            })}
-                          </div>
-                        ))}
-                      </div>
-                    </div>
-                  </motion.div>
-                </AnimatePresence>
-              )}
-            </div>
-
-            {/* Free Tools moved to footer only (removed from top nav to reduce header crowding) */}
-
-            <Link
-              to="/pricing"
-              className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${location.pathname === '/pricing' ? navActiveClass : navInactiveClass}`}
-            >
-              {t('nav.pricing')}
-            </Link>
           </div>
-        </div>
+        )}
+
+        {/* Center nav - desktop, signed in */}
+        {hasSession && (
+          <div className="hidden xl:flex flex-1 min-w-0 items-center justify-center px-2 xl:px-4">
+            <div className="flex min-w-0 max-w-full items-center gap-3 2xl:gap-4 text-sm font-medium overflow-visible sm:whitespace-nowrap">
+              {/* Home */}
+              <Link
+                to="/"
+                className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg transition-colors ${
+                  location.pathname === '/' ? navActiveClass : navInactiveClass
+                }`}
+              >
+                {t('nav.home')}
+              </Link>
+
+              {/* Research cascade */}
+              <div
+                ref={researchRef}
+                className="relative shrink-0"
+                onMouseEnter={openResearch}
+                onMouseLeave={closeResearch}
+              >
+                <button
+                  type="button"
+                  onClick={openResearch}
+                  className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isResearchActive ? navActiveClass : navInactiveClass}`}
+                  aria-expanded={researchOpen ? 'true' : 'false'}
+                  aria-haspopup="menu"
+                >
+                  {t('nav.research')}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${researchOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {researchOpen && (
+                  <AnimatePresence>
+                    <motion.div
+                      role="menu"
+                      aria-hidden={researchOpen ? false : true}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
+                    >
+                      <div className={`w-72 ${menuPanelClass}`}>
+                        <div className={`p-1.5 ${dropdownScrollClass}`}>
+                          {localizedResearchGroups.map((group, gi) => (
+                            <div key={group.heading}>
+                              {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                              <p
+                                className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
+                              >
+                                {group.heading}
+                              </p>
+                              {group.links.map((link) => {
+                                const Icon = link.icon;
+                                const isGated = isToolLocked(link);
+                                const isActive = location.pathname === link.to;
+                                return (
+                                  <Link
+                                    key={link.to}
+                                    to={link.to}
+                                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                    title={isGated ? `${link.label}: Upgrade required` : undefined}
+                                  >
+                                    <div
+                                      className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
+                                    >
+                                      <Icon className="w-8 h-8" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="text-sm font-medium text-inherit">
+                                          {link.label}
+                                        </span>
+                                        {isGated && (
+                                          <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                            Locked
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-[11px] text-white/50 leading-tight">
+                                        {link.desc}
+                                      </p>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
+
+              {/* AI Tools cascade */}
+              <div
+                ref={aiToolsRef}
+                className="relative shrink-0"
+                onMouseEnter={openAiTools}
+                onMouseLeave={closeAiTools}
+              >
+                <button
+                  type="button"
+                  onClick={openAiTools}
+                  className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isAiToolActive ? navActiveClass : navInactiveClass}`}
+                  aria-expanded={aiToolsOpen ? 'true' : 'false'}
+                  aria-haspopup="menu"
+                >
+                  {t('nav.aiTools')}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${aiToolsOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {aiToolsOpen && (
+                  <AnimatePresence>
+                    <motion.div
+                      role="menu"
+                      aria-hidden={aiToolsOpen ? false : true}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className={`absolute left-0 top-full pt-1.5 z-[200] origin-top`}
+                    >
+                      <div className={`w-72 ${menuPanelClass}`}>
+                        <div className={`p-1.5 ${dropdownScrollClass}`}>
+                          {localizedAiToolGroups.map((group, gi) => (
+                            <div key={group.heading}>
+                              {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                              <p
+                                className={`px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
+                              >
+                                {group.heading}
+                              </p>
+                              {group.links.map((link) => {
+                                const Icon = link.icon;
+                                const isGated = isToolLocked(link);
+                                const isActive = location.pathname === link.to;
+                                return (
+                                  <Link
+                                    key={link.to}
+                                    to={link.to}
+                                    className={`group flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all duration-150 ${isActive && !isGated ? navActiveClass : isGated ? 'text-white/45 hover:text-white/70 hover:bg-charcoal-light' : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                    title={isGated ? `${link.label}: Upgrade required` : undefined}
+                                  >
+                                    <div
+                                      className={`p-1.5 social-icon-chip transition-colors ${isActive && !isGated ? 'bg-charcoal text-white' : isGated ? 'bg-charcoal-light text-white/45' : `bg-charcoal-light ${link.color} group-hover:bg-charcoal group-hover:text-white`}`}
+                                    >
+                                      <Icon className="w-8 h-8" />
+                                    </div>
+                                    <div className="flex-1 min-w-0">
+                                      <div className="flex items-center gap-1.5">
+                                        <span className="text-sm font-medium text-inherit">
+                                          {link.label}
+                                        </span>
+                                        {isGated && (
+                                          <span className="inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                            Locked
+                                          </span>
+                                        )}
+                                      </div>
+                                      <p className="text-[11px] text-white/50 leading-tight">
+                                        {link.desc}
+                                      </p>
+                                    </div>
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
+
+              {/* Docs cascade */}
+              <div
+                ref={docsRef}
+                className="relative shrink-0"
+                onMouseEnter={openDocs}
+                onMouseLeave={closeDocs}
+              >
+                <button
+                  type="button"
+                  onClick={openDocs}
+                  className={`flex items-center gap-1 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${isDocsActive ? navActiveClass : navInactiveClass}`}
+                  aria-expanded={docsOpen ? 'true' : 'false'}
+                  aria-haspopup="menu"
+                >
+                  {t('nav.docs')}
+                  <ChevronDown
+                    className={`w-3.5 h-3.5 transition-transform duration-200 ${docsOpen ? 'rotate-180' : ''}`}
+                  />
+                </button>
+                {docsOpen && (
+                  <AnimatePresence>
+                    <motion.div
+                      role="menu"
+                      aria-hidden={docsOpen ? false : true}
+                      initial={{ opacity: 0, y: -6, scale: 0.98 }}
+                      animate={{ opacity: 1, y: 0, scale: 1 }}
+                      exit={{ opacity: 0, y: -6, scale: 0.98 }}
+                      transition={{ duration: 0.16, ease: 'easeOut' }}
+                      className={`absolute right-0 top-full pt-1.5 z-[200] origin-top`}
+                    >
+                      <div className={`w-64 ${menuPanelClass}`}>
+                        <div className="p-1.5">
+                          {DOCS_GROUPS.map((group, gi) => (
+                            <div key={group.heading}>
+                              {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                              <p className="px-3 pt-2 pb-1 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                                {group.heading}
+                              </p>
+                              {group.links.map((link) => {
+                                const Icon = link.icon;
+                                const isActive = location.pathname === link.to;
+                                return (
+                                  <Link
+                                    key={link.to}
+                                    to={link.to}
+                                    className={`group flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm transition-colors ${isActive ? navActiveClass : 'text-white/75 hover:text-white hover:bg-charcoal-light'}`}
+                                  >
+                                    <Icon
+                                      className={`w-4 h-4 flex-shrink-0 ${isActive ? 'text-white' : link.color}`}
+                                    />
+                                    {link.label}
+                                  </Link>
+                                );
+                              })}
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </motion.div>
+                  </AnimatePresence>
+                )}
+              </div>
+
+              {/* Free Tools moved to footer only (removed from top nav to reduce header crowding) */}
+
+              <Link
+                to="/pricing"
+                className={`shrink-0 px-2 2xl:px-2.5 py-1.5 rounded-lg whitespace-nowrap transition-colors ${location.pathname === '/pricing' ? navActiveClass : navInactiveClass}`}
+              >
+                {t('nav.pricing')}
+              </Link>
+            </div>
+          </div>
+        )}
 
         {/* Right side */}
         <div className="flex min-w-0 items-center gap-1.5 max-[390px]:gap-1 xl:gap-2">
@@ -1066,7 +1103,7 @@ export default function TopNav() {
                 setMobileDocsOpen(false);
               }
             }}
-            className="xl:hidden p-2 text-white/65 hover:text-white transition-colors"
+            className={`${menuHiddenClass} p-2 text-white/65 hover:text-white transition-colors`}
             aria-label="Toggle menu"
             aria-expanded={mobileOpen ? 'true' : 'false'}
             aria-controls="mobile-nav-menu"
@@ -1369,9 +1406,6 @@ export default function TopNav() {
               >
                 {t('nav.logIn')}
               </Link>
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full border border-emerald-300/35 bg-emerald-500/12 text-emerald-200 text-[10px] font-black tracking-[0.1em] uppercase">
-                {t('nav.free')}
-              </span>
               <Link
                 to="/auth?mode=signup"
                 className="cta-border-highlight text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap max-[390px]:px-2.5 max-[390px]:text-[11px]"
@@ -1387,7 +1421,7 @@ export default function TopNav() {
       {mobileOpen && (
         <div
           id="mobile-nav-menu"
-          className="xl:hidden border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid max-h-[calc(100vh-4.25rem)] overflow-y-auto overscroll-contain pb-[max(0.5rem,env(safe-area-inset-bottom))]"
+          className={`${menuHiddenClass} border-t border-white/12 dark:border-white/10 bg-charcoal-deep dark:bg-charcoal-solid max-h-[calc(100vh-4.25rem)] overflow-y-auto overscroll-contain pb-[max(0.5rem,env(safe-area-inset-bottom))]`}
         >
           <div className="px-4 py-3 space-y-1">
             {hasSession && tierTheme && (
@@ -1448,225 +1482,235 @@ export default function TopNav() {
 
             {/* System Status removed from mobile menu — link retained in footer only */}
 
-            {!hasSession && (
-              <div className="px-3 py-2">
-                <span className="inline-flex items-center px-2.5 py-1 rounded-full border border-emerald-300/35 bg-emerald-500/12 text-emerald-200 text-[10px] font-black tracking-[0.1em] uppercase">
-                  FREE TO START
-                </span>
-              </div>
+            {/* Signed out: same links as the homepage header */}
+            {!hasSession &&
+              publicNavLinks.map((link) => (
+                <Link
+                  key={link.to}
+                  to={link.to}
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                    isPublicLinkActive(link.to) ? navActiveClass : navInactiveClass
+                  }`}
+                >
+                  {link.label}
+                </Link>
+              ))}
+
+            {hasSession && (
+              <>
+                {/* Research - collapsible group */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!mobileResearchOpen) {
+                        setMobileResearchOpen(true);
+                        setMobileAiToolsOpen(false);
+                        setMobileDocsOpen(false);
+                      } else setMobileResearchOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
+                      mobileResearchOpen || isResearchActive
+                        ? navActiveClass
+                        : `text-[color:var(--text)] bg-[rgba(17,24,20,0.82)] ${tierTheme.menuBorder} hover:text-[color:var(--text)] ${tierTheme.navHover}`
+                    }`}
+                    aria-expanded={mobileResearchOpen ? 'true' : 'false'}
+                  >
+                    <span className="font-semibold tracking-wide">{t('nav.research')}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileResearchOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {mobileResearchOpen && (
+                    <div
+                      className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
+                    >
+                      {localizedResearchGroups.map((group) => (
+                        <div key={group.heading}>
+                          <p
+                            className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
+                          >
+                            {group.heading}
+                          </p>
+                          {group.links.map((link) => {
+                            const Icon = link.icon;
+                            const isGated = isToolLocked(link);
+                            return (
+                              <Link
+                                key={link.to}
+                                to={link.to}
+                                onClick={() => setMobileOpen(false)}
+                                className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg border transition-colors ${
+                                  isGated
+                                    ? 'text-white/75 bg-charcoal-light/65 border-white/10 hover:text-white hover:bg-charcoal-light/80'
+                                    : location.pathname === link.to
+                                      ? navActiveClass
+                                      : `text-white/90 bg-charcoal-light/65 ${tierTheme.menuBorder} hover:text-white ${tierTheme.navHover}`
+                                }`}
+                              >
+                                <Icon
+                                  className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`}
+                                />
+                                {link.label}
+                                {isGated && (
+                                  <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                    Locked
+                                  </span>
+                                )}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* AI Tools - collapsible group */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!mobileAiToolsOpen) {
+                        setMobileAiToolsOpen(true);
+                        setMobileResearchOpen(false);
+                        setMobileDocsOpen(false);
+                      } else setMobileAiToolsOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
+                      mobileAiToolsOpen || isAiToolActive
+                        ? navActiveClass
+                        : `text-[color:var(--text)] bg-[rgba(17,24,20,0.82)] ${tierTheme.menuBorder} hover:text-[color:var(--text)] ${tierTheme.navHover}`
+                    }`}
+                    aria-expanded={mobileAiToolsOpen ? 'true' : 'false'}
+                  >
+                    <span className="font-semibold tracking-wide">{t('nav.aiTools')}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileAiToolsOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {mobileAiToolsOpen && (
+                    <div
+                      className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
+                    >
+                      {localizedAiToolGroups.map((group) => (
+                        <div key={group.heading}>
+                          <p
+                            className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
+                          >
+                            {group.heading}
+                          </p>
+                          {group.links.map((link) => {
+                            const Icon = link.icon;
+                            const isGated = isToolLocked(link);
+                            return (
+                              <Link
+                                key={link.to}
+                                to={link.to}
+                                onClick={() => setMobileOpen(false)}
+                                className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg border transition-colors ${
+                                  isGated
+                                    ? 'text-white/75 bg-charcoal-light/65 border-white/10 hover:text-white hover:bg-charcoal-light/80'
+                                    : location.pathname === link.to
+                                      ? navActiveClass
+                                      : `text-white/90 bg-charcoal-light/65 ${tierTheme.menuBorder} hover:text-white ${tierTheme.navHover}`
+                                }`}
+                              >
+                                <Icon
+                                  className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`}
+                                />
+                                {link.label}
+                                {isGated && (
+                                  <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
+                                    Locked
+                                  </span>
+                                )}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Docs - collapsible group */}
+                <div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      if (!mobileDocsOpen) {
+                        setMobileDocsOpen(true);
+                        setMobileResearchOpen(false);
+                        setMobileAiToolsOpen(false);
+                      } else setMobileDocsOpen(false);
+                    }}
+                    className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
+                      mobileDocsOpen || isDocsActive
+                        ? navActiveClass
+                        : `text-[color:var(--text-dim)] bg-[rgba(17,24,20,0.82)] border-[color:var(--border)] hover:text-[color:var(--text)] ${tierTheme.navHover}`
+                    }`}
+                    aria-expanded={mobileDocsOpen ? 'true' : 'false'}
+                  >
+                    <span className="font-semibold tracking-wide">{t('nav.docs')}</span>
+                    <ChevronDown
+                      className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileDocsOpen ? 'rotate-180' : ''}`}
+                    />
+                  </button>
+
+                  {mobileDocsOpen && (
+                    <div className="mt-2 ml-3 pl-3 border-l-2 border-white/25 space-y-1">
+                      {DOCS_GROUPS.map((group, gi) => (
+                        <div key={group.heading}>
+                          {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
+                          <p className="px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/35">
+                            {group.heading}
+                          </p>
+                          {group.links.map((link) => {
+                            const Icon = link.icon;
+                            return (
+                              <Link
+                                key={link.to}
+                                to={link.to}
+                                onClick={() => setMobileOpen(false)}
+                                className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors ${
+                                  location.pathname === link.to
+                                    ? navActiveClass
+                                    : 'text-white/75 hover:text-white hover:bg-charcoal-light'
+                                }`}
+                              >
+                                <Icon className={`w-4 h-4 ${link.color}`} />
+                                {link.label}
+                              </Link>
+                            );
+                          })}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+                </div>
+
+                {/* Free Tools moved to footer only (removed from mobile menu) */}
+
+                <Link
+                  to="/pricing"
+                  onClick={() => setMobileOpen(false)}
+                  className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
+                    location.pathname === '/pricing' ? navActiveClass : navInactiveClass
+                  }`}
+                >
+                  {t('nav.pricing')}
+                </Link>
+              </>
             )}
 
-            {/* Research - collapsible group */}
-            <div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!mobileResearchOpen) {
-                    setMobileResearchOpen(true);
-                    setMobileAiToolsOpen(false);
-                    setMobileDocsOpen(false);
-                  } else setMobileResearchOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
-                  mobileResearchOpen || isResearchActive
-                    ? navActiveClass
-                    : `text-[color:var(--text)] bg-[rgba(17,24,20,0.82)] ${tierTheme.menuBorder} hover:text-[color:var(--text)] ${tierTheme.navHover}`
-                }`}
-                aria-expanded={mobileResearchOpen ? 'true' : 'false'}
-              >
-                <span className="font-semibold tracking-wide">{t('nav.research')}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileResearchOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {mobileResearchOpen && (
-                <div
-                  className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
-                >
-                  {localizedResearchGroups.map((group) => (
-                    <div key={group.heading}>
-                      <p
-                        className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                      >
-                        {group.heading}
-                      </p>
-                      {group.links.map((link) => {
-                        const Icon = link.icon;
-                        const isGated = isToolLocked(link);
-                        return (
-                          <Link
-                            key={link.to}
-                            to={link.to}
-                            onClick={() => setMobileOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg border transition-colors ${
-                              isGated
-                                ? 'text-white/75 bg-charcoal-light/65 border-white/10 hover:text-white hover:bg-charcoal-light/80'
-                                : location.pathname === link.to
-                                  ? navActiveClass
-                                  : `text-white/90 bg-charcoal-light/65 ${tierTheme.menuBorder} hover:text-white ${tierTheme.navHover}`
-                            }`}
-                          >
-                            <Icon className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`} />
-                            {link.label}
-                            {isGated && (
-                              <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                Locked
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* AI Tools - collapsible group */}
-            <div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!mobileAiToolsOpen) {
-                    setMobileAiToolsOpen(true);
-                    setMobileResearchOpen(false);
-                    setMobileDocsOpen(false);
-                  } else setMobileAiToolsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
-                  mobileAiToolsOpen || isAiToolActive
-                    ? navActiveClass
-                    : `text-[color:var(--text)] bg-[rgba(17,24,20,0.82)] ${tierTheme.menuBorder} hover:text-[color:var(--text)] ${tierTheme.navHover}`
-                }`}
-                aria-expanded={mobileAiToolsOpen ? 'true' : 'false'}
-              >
-                <span className="font-semibold tracking-wide">{t('nav.aiTools')}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileAiToolsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {mobileAiToolsOpen && (
-                <div
-                  className={`mt-2 ml-3 pl-3 border-l-2 ${tierTheme.mobileMenuBorder} space-y-1`}
-                >
-                  {localizedAiToolGroups.map((group) => (
-                    <div key={group.heading}>
-                      <p
-                        className={`px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider ${group.accent}`}
-                      >
-                        {group.heading}
-                      </p>
-                      {group.links.map((link) => {
-                        const Icon = link.icon;
-                        const isGated = isToolLocked(link);
-                        return (
-                          <Link
-                            key={link.to}
-                            to={link.to}
-                            onClick={() => setMobileOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg border transition-colors ${
-                              isGated
-                                ? 'text-white/75 bg-charcoal-light/65 border-white/10 hover:text-white hover:bg-charcoal-light/80'
-                                : location.pathname === link.to
-                                  ? navActiveClass
-                                  : `text-white/90 bg-charcoal-light/65 ${tierTheme.menuBorder} hover:text-white ${tierTheme.navHover}`
-                            }`}
-                          >
-                            <Icon className={`w-8 h-8 ${isGated ? 'text-white/45' : link.color}`} />
-                            {link.label}
-                            {isGated && (
-                              <span className="ml-auto inline-flex items-center rounded-full border border-amber-300/35 bg-amber-500/15 px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-[0.08em] text-amber-200">
-                                Locked
-                              </span>
-                            )}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Docs - collapsible group */}
-            <div>
-              <button
-                type="button"
-                onClick={() => {
-                  if (!mobileDocsOpen) {
-                    setMobileDocsOpen(true);
-                    setMobileResearchOpen(false);
-                    setMobileAiToolsOpen(false);
-                  } else setMobileDocsOpen(false);
-                }}
-                className={`w-full flex items-center justify-between px-3 py-2 text-sm rounded-lg border transition-colors ${
-                  mobileDocsOpen || isDocsActive
-                    ? navActiveClass
-                    : `text-[color:var(--text-dim)] bg-[rgba(17,24,20,0.82)] border-[color:var(--border)] hover:text-[color:var(--text)] ${tierTheme.navHover}`
-                }`}
-                aria-expanded={mobileDocsOpen ? 'true' : 'false'}
-              >
-                <span className="font-semibold tracking-wide">{t('nav.docs')}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-white/85 transition-transform duration-200 ${mobileDocsOpen ? 'rotate-180' : ''}`}
-                />
-              </button>
-
-              {mobileDocsOpen && (
-                <div className="mt-2 ml-3 pl-3 border-l-2 border-white/25 space-y-1">
-                  {DOCS_GROUPS.map((group, gi) => (
-                    <div key={group.heading}>
-                      {gi > 0 && <div className="mx-3 my-1 border-t border-white/5" />}
-                      <p className="px-3 pt-2 pb-0.5 text-[10px] font-semibold uppercase tracking-wider text-white/35">
-                        {group.heading}
-                      </p>
-                      {group.links.map((link) => {
-                        const Icon = link.icon;
-                        return (
-                          <Link
-                            key={link.to}
-                            to={link.to}
-                            onClick={() => setMobileOpen(false)}
-                            className={`flex items-center gap-2.5 px-3 py-2 text-sm rounded-lg transition-colors ${
-                              location.pathname === link.to
-                                ? navActiveClass
-                                : 'text-white/75 hover:text-white hover:bg-charcoal-light'
-                            }`}
-                          >
-                            <Icon className={`w-4 h-4 ${link.color}`} />
-                            {link.label}
-                          </Link>
-                        );
-                      })}
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-
-            {/* Free Tools moved to footer only (removed from mobile menu) */}
-
-            <Link
-              to="/pricing"
-              onClick={() => setMobileOpen(false)}
-              className={`flex items-center gap-2 px-3 py-2 text-sm rounded-lg transition-colors ${
-                location.pathname === '/pricing' ? navActiveClass : navInactiveClass
-              }`}
-            >
-              {t('nav.pricing')}
-            </Link>
-
-            {!isAuthenticated && (
-              <div className="pt-2 border-t border-white/10 space-y-2">
-                <Link
-                  to="/auth?mode=signup"
-                  onClick={() => setMobileOpen(false)}
-                  className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition"
-                >
-                  {t('nav.checkAiPresence', 'Run Free Audit')}
-                </Link>
+            {/* "Run Free Audit" is always in the header bar, so the menu doesn't repeat it.
+                "Log in" is hidden in the header below sm, so it stays here for phones. */}
+            {!hasSession && (
+              <div className="sm:hidden pt-2 border-t border-white/10">
                 <Link
                   to="/auth?mode=signin"
                   onClick={() => setMobileOpen(false)}

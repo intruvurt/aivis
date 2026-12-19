@@ -771,7 +771,14 @@ export default function AiSiteCrawlPage() {
         </p>
       </div>
 
-      {quotaError && <p className="text-sm text-red-400">{quotaError}</p>}
+      {quotaError && (
+        <p className="text-sm text-red-400" role="alert">
+          Could not load your crawl allowance: {quotaError}{' '}
+          <button type="button" className="underline" onClick={() => void refreshQuota()}>
+            Try again
+          </button>
+        </p>
+      )}
       {quota && !quota.enabled && (
         <p className="text-sm text-amber-300">
           The crawl is switched off right now. Please try again later.
@@ -828,7 +835,11 @@ export default function AiSiteCrawlPage() {
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
             <div>
               <label htmlFor="ai-crawl-max-pages" className="block text-xs text-white/50 mb-1.5">
-                Pages to check (your plan: up to {quota?.page_cap ?? '…'})
+                {quota
+                  ? `Pages to check (your plan: up to ${quota.page_cap})`
+                  : quotaError
+                    ? 'Pages to check (plan allowance not loaded)'
+                    : 'Pages to check (loading your plan allowance…)'}
               </label>
               <input
                 id="ai-crawl-max-pages"

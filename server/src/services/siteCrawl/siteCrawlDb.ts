@@ -57,8 +57,11 @@ CREATE TABLE IF NOT EXISTS site_crawl_pages (
 CREATE INDEX IF NOT EXISTS idx_site_crawl_pages_job_status ON site_crawl_pages(crawl_job_id, status);
 CREATE INDEX IF NOT EXISTS idx_site_crawl_pages_job_pending ON site_crawl_pages(crawl_job_id, queued_at) WHERE status = 'pending';
 CREATE INDEX IF NOT EXISTS idx_site_crawl_jobs_status ON site_crawl_jobs(status, created_at);
-CREATE INDEX IF NOT EXISTS idx_audits_batch_id ON audits(batch_id) WHERE batch_id IS NOT NULL;
+-- The column must exist before its index. In the other order, a database whose
+-- audits table has no batch_id fails this whole block, every /api/site-crawl
+-- route returns 500, and AI Site Crawl shows an error on load.
 ALTER TABLE audits ADD COLUMN IF NOT EXISTS batch_id UUID;
+CREATE INDEX IF NOT EXISTS idx_audits_batch_id ON audits(batch_id) WHERE batch_id IS NOT NULL;
 `;
 
 export const SITE_CRAWL_HEALTH_MIGRATIONS = `

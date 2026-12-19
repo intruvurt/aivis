@@ -101,3 +101,13 @@ export async function userCanAccessScan(
 }
 
 export { AUDIT_ACCESS_SQL };
+/**
+ * SQL condition that limits a user's own audit history to the workspace being
+ * viewed. Audits written before workspace_id was recorded (NULL) belong to the
+ * user's default (personal) workspace, so they show there and nowhere else.
+ * `wsParam` and `isDefaultParam` are the $ positions of the workspace id and a
+ * boolean "this is the default workspace".
+ */
+export function personalWorkspaceAuditCondition(wsParam: number, isDefaultParam: number): string {
+  return `(a.workspace_id = $${wsParam}::uuid OR ($${isDefaultParam}::boolean AND a.workspace_id IS NULL))`;
+}

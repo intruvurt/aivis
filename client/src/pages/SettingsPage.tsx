@@ -15,6 +15,7 @@ import MonitoringPausePanel from '../components/MonitoringPausePanel.js';
 import AppPageFrame from '../components/AppPageFrame.js';
 import toast from 'react-hot-toast';
 import { persistAnalyticsConsentWithRetry } from '../lib/consentRetryQueue.js';
+import { setOnboardingStep } from '../utils/onboardingTour.js';
 import {
   Zap,
   Shield,
@@ -49,7 +50,12 @@ import { useWorkspaceStore } from '../stores/workspaceStore.js';
 /*  Onboarding helper (inlined - OnboardingModal removed)              */
 /* ================================================================== */
 function resetOnboarding() {
-  localStorage.removeItem('aivis_onboarding_v2');
+  // The tour step lives on the user row (users.onboarding_step) with a
+  // localStorage fallback; reset both, and the in-memory user, so the
+  // Dashboard sees 'analyze' right away instead of the stored 'done'.
+  setOnboardingStep('analyze');
+  const auth = useAuthStore.getState();
+  if (auth.user) auth.setUser({ ...auth.user, onboarding_step: 'analyze' });
 }
 
 /* ================================================================== */
@@ -442,6 +448,35 @@ const SettingsPage: React.FC = () => {
         if (typeof profile.email_notifications === 'boolean') {
           useSettingsStore.getState().setEmailNotifications(profile.email_notifications);
         }
+
+        // Brand and accent colors are stored in the workspace branding record
+        // (plans with white-label). Read them back so this browser shows the
+        // saved values and a profile save does not overwrite them with stale
+        // local ones. Other plans get 403 here and keep the local values.
+        try {
+          const brandingRes = await apiFetch(`${base}/api/features/branding`, {
+            credentials: 'include',
+          });
+          if (brandingRes.ok) {
+            const brandingPayload = await brandingRes.json().catch(() => ({}));
+            const branding = brandingPayload?.data;
+            const colors: Partial<typeof s.profile> = {};
+            if (typeof branding?.primary_color === 'string' && branding.primary_color) {
+              colors.primaryColor = branding.primary_color;
+            }
+            if (typeof branding?.accent_color === 'string' && branding.accent_color) {
+              colors.accentColor = branding.accent_color;
+            }
+            if (Object.keys(colors).length > 0) {
+              useSettingsStore.getState().updateProfile(colors);
+              if (!profileDirty && !savingProfile) {
+                setProfileDraft((prev) => ({ ...prev, ...colors }));
+              }
+            }
+          }
+        } catch {
+          // Non-blocking: keep local colors if branding is unavailable.
+        }
         if (typeof profile.share_link_expiration_days === 'number') {
           useSettingsStore
             .getState()
@@ -504,8 +539,18 @@ const SettingsPage: React.FC = () => {
         if (parsed.compactMode !== undefined) s.setCompactMode(parsed.compactMode);
         if (parsed.touchMode !== undefined) s.setTouchMode(parsed.touchMode);
         if (parsed.showAnimations !== undefined) s.setShowAnimations(parsed.showAnimations);
-        if (parsed.profile) s.updateProfile(parsed.profile);
-        toast.success('Settings imported');
+        if (parsed.profile && typeof parsed.profile === 'object') {
+          // Profile fields live on the server. Load them into the form and
+          // let the user review and press Save, instead of changing only this
+          // browser's copy (which the server value replaced on next load).
+          updateDraft(parsed.profile);
+          setActiveSection('profile');
+          toast.success(
+            'Display settings imported. Review your profile and press Save to keep it.'
+          );
+        } else {
+          toast.success('Settings imported');
+        }
       } catch {
         toast.error('Invalid settings file');
       }
@@ -919,9 +964,16 @@ const SettingsPage: React.FC = () => {
               </button>
               <button
                 onClick={() => {
-                  if (confirm('Reset all settings to defaults?')) {
+                  if (
+                    confirm(
+                      'Reset display settings on this browser (theme, font size, layout, animations) to defaults? Your profile, notifications and account settings are not changed.'
+                    )
+                  ) {
+                    const keepProfile = useSettingsStore.getState().profile;
                     s.resetSettings();
-                    toast.success('Settings reset to defaults');
+                    // Profile is server-backed; keep the loaded copy.
+                    useSettingsStore.getState().updateProfile(keepProfile);
+                    toast.success('Display settings reset to defaults');
                   }
                 }}
                 className="w-full flex items-center gap-2.5 rounded-xl px-3.5 py-2 text-sm text-white/80 transition-colors hover:bg-white/[0.04]"

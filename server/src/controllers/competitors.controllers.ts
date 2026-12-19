@@ -1,5 +1,6 @@
 import type { Request, Response } from 'express';
 import { getPool } from '../services/postgresql.js';
+import { workspaceMemberCondition } from '../services/workspaceSharedAccess.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
 import type {
   CompetitorTracking,
@@ -537,8 +538,10 @@ export async function listCompetitors(req: Request, res: Response) {
         ct.screenshot_url, ct.auto_discovered,
         ct.created_at, ct.updated_at
        FROM competitor_tracking ct
-       WHERE ct.user_id = $1
-         AND ct.workspace_id IS NOT DISTINCT FROM $2
+       WHERE (
+         ($2::uuid IS NULL AND ct.user_id = $1 AND ct.workspace_id IS NULL)
+         OR ($2::uuid IS NOT NULL AND ct.workspace_id = $2 AND ${workspaceMemberCondition(1, 2)})
+       )
        ORDER BY ct.created_at DESC`,
       [userId, workspaceId]
     );

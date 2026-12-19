@@ -259,7 +259,7 @@ import { authRequired } from "./middleware/authRequired.js";
 import { bindTenantRls } from "./services/requestContext.js";
 import { bindTraceContext, enrichTraceContext, getTraceString, getTraceContext, runWithTraceContext } from "./services/traceContext.js";
 import { requireFeature, attachEntitlements } from "./middleware/featureGate.js";
-import { loadAccessibleAudit, loadAccessibleAuditWithColumns, userCanDeleteAudit } from "./services/auditAccess.js";
+import { loadAccessibleAudit, loadAccessibleAuditWithColumns, personalWorkspaceAuditCondition, userCanDeleteAudit } from "./services/auditAccess.js";
 import { workspaceRequired } from "./middleware/workspaceRequired.js";
 import { requireWorkspacePermission } from "./middleware/workspacePermission.js";
 import { usageGate } from "./middleware/usageGate.js";
@@ -13569,6 +13569,26 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     }
     const teamView = req.query.team === "true" && workspaceId;
 
+    // Personal history is limited to the workspace being viewed (header, or
+    // the user's default workspace). A workspace id the user is not a member
+    // of gets 403 WORKSPACE_ACCESS_DENIED; the client then retries without it.
+    let personalWorkspace: { id: string; isDefault: boolean } | null = null;
+    if (!teamView) {
+      const ctx = await resolveWorkspaceForUser(
+        userId,
+        req.workspace?.id || rawWsHeader || undefined,
+      );
+      if (!ctx && (req.workspace?.id || rawWsHeader)) {
+        return res.status(403).json({
+          error: "You do not have access to this workspace",
+          code: "WORKSPACE_ACCESS_DENIED",
+        });
+      }
+      if (ctx) {
+        personalWorkspace = { id: ctx.workspaceId, isDefault: ctx.isDefaultWorkspace };
+      }
+    }
+
     const pool = getPool();
     const slowQueryThresholdMs = 250;
 
@@ -13598,7 +13618,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
       } else {
         checklistParams.push(checklistStatus);
         checklistConditions.push(
-          `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length}`,
+          `a.google_ai_optimization_checklist->>'checklist_status' = $${checklistParams.length + 1}`,
         );
       }
     }
@@ -13606,17 +13626,19 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
     if (hasChecklistColumn && Number.isFinite(minChecklistScore)) {
       checklistParams.push(minChecklistScore);
       checklistConditions.push(
-        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric >= $${checklistParams.length}`,
+        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric >= $${checklistParams.length + 1}`,
       );
     }
 
     if (hasChecklistColumn && Number.isFinite(maxChecklistScore)) {
       checklistParams.push(maxChecklistScore);
       checklistConditions.push(
-        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric <= $${checklistParams.length}`,
+        `(a.google_ai_optimization_checklist->>'checklist_score')::numeric <= $${checklistParams.length + 1}`,
       );
     }
 
+    // Placeholders: the queries below pass [userId, ...checklistParams], so
+    // $1 is the user id and the last pushed param is $(checklistParams.length + 1).
     // Per-site scope: ?site_id=<workspace site id>. Ownership is checked
     // against workspace membership; without it the list stays user-wide.
     const siteScope = await siteScopeFromRequest(pool, req, res);
@@ -13630,9 +13652,17 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
         });
       }
       checklistParams.push(siteScope.site.siteId);
-      checklistConditions.push(`a.site_id = $${checklistParams.length}`);
+      checklistConditions.push(`a.site_id = $${checklistParams.length + 1}`);
     }
     const siteColumnSql = hasSiteColumn ? "a.site_id" : "NULL::uuid AS site_id";
+
+    if (personalWorkspace) {
+      checklistParams.push(personalWorkspace.id, personalWorkspace.isDefault);
+      // $1 is the user id, so checklistParams[i] is $(i + 2).
+      checklistConditions.push(
+        personalWorkspaceAuditCondition(checklistParams.length, checklistParams.length + 1),
+      );
+    }
 
     const checklistWhereSql = checklistConditions.length
       ? ` AND ${checklistConditions.join(" AND ")}`

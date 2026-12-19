@@ -4,6 +4,7 @@
  * when audits complete. Signal-tier only.
  */
 import { randomBytes, createHmac } from 'crypto';
+import { workspaceManageCondition, workspaceMemberCondition } from './workspaceSharedAccess.js';
 import httpFetch from '../lib/httpClient.js';
 import { getPool } from './postgresql.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
@@ -444,7 +445,7 @@ export async function updateWebhook(
   const pool = getPool();
 
   const existingRows = await pool.query(
-    `SELECT * FROM webhooks WHERE id = $1 AND user_id = $2 AND workspace_id = $3 LIMIT 1`,
+    `SELECT * FROM webhooks WHERE id = $1 AND workspace_id = $3 AND ${workspaceMemberCondition(2, 3)} LIMIT 1`,
     [id, userId, workspaceId]
   );
   const existing = existingRows.rows[0] as Webhook | undefined;
@@ -479,27 +480,32 @@ export async function updateWebhook(
          events = $4,
          enabled = $5,
          updated_at = NOW()
-     WHERE id = $6 AND user_id = $7 AND workspace_id = $8
+     WHERE id = $6 AND workspace_id = $8 AND ${workspaceManageCondition(7, 8)}
      RETURNING *`,
     [nextProvider, displayName, nextUrl, nextEvents, enabled, id, userId, workspaceId]
   );
 
-  return rows[0] || null;
+  const row = rows[0] as Webhook | undefined;
+  if (!row) return null;
+  // Only the creator sees the signing secret.
+  return row.user_id === userId ? row : { ...row, secret: '' };
 }
 
 export async function listWebhooks(userId: string, workspaceId: string): Promise<Webhook[]> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM webhooks WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC`,
+    `SELECT * FROM webhooks WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)} ORDER BY created_at DESC`,
     [userId, workspaceId]
   );
-  return rows;
+  // Teammates see the workspace's webhooks, but only the creator sees the
+  // signing secret.
+  return rows.map((row: Webhook) => (row.user_id === userId ? row : { ...row, secret: '' }));
 }
 
 export async function deleteWebhook(id: string, userId: string, workspaceId: string): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
-    `DELETE FROM webhooks WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+    `DELETE FROM webhooks WHERE id = $1 AND workspace_id = $3 AND ${workspaceManageCondition(2, 3)}`,
     [id, userId, workspaceId]
   );
   return (rowCount ?? 0) > 0;
@@ -602,7 +608,7 @@ export async function testWebhook(
   const pool = getPool();
 
   const { rows } = await pool.query(
-    `SELECT * FROM webhooks WHERE id = $1 AND user_id = $2 AND workspace_id = $3 LIMIT 1`,
+    `SELECT * FROM webhooks WHERE id = $1 AND workspace_id = $3 AND ${workspaceMemberCondition(2, 3)} LIMIT 1`,
     [id, userId, workspaceId]
   );
 

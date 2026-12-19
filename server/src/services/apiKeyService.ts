@@ -4,6 +4,7 @@
  * Keys are stored as SHA-256 hashes; the plaintext key is only returned once at creation.
  */
 import { randomBytes, createHmac } from 'crypto';
+import { workspaceManageCondition, workspaceMemberCondition } from './workspaceSharedAccess.js';
 import { getPool } from './postgresql.js';
 import { logApiKeyEvent } from './securityAuditService.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
@@ -130,7 +131,7 @@ export async function listApiKeys(userId: string, workspaceId: string): Promise<
   const pool = getPool();
   const { rows } = await pool.query(
     `SELECT id, user_id, workspace_id, key_prefix, name, scopes, last_used_at, expires_at, enabled, created_at
-     FROM api_keys WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC`,
+     FROM api_keys WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)} ORDER BY created_at DESC`,
     [userId, workspaceId]
   );
   return rows;
@@ -140,7 +141,7 @@ export async function listApiKeys(userId: string, workspaceId: string): Promise<
 export async function revokeApiKey(id: string, userId: string, workspaceId: string): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
-    `DELETE FROM api_keys WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+    `DELETE FROM api_keys WHERE id = $1 AND workspace_id = $3 AND ${workspaceManageCondition(2, 3)}`,
     [id, userId, workspaceId]
   );
   const deleted = (rowCount ?? 0) > 0;
@@ -154,7 +155,7 @@ export async function revokeApiKey(id: string, userId: string, workspaceId: stri
 export async function toggleApiKey(id: string, userId: string, workspaceId: string, enabled: boolean): Promise<ApiKey | null> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `UPDATE api_keys SET enabled = $1 WHERE id = $2 AND user_id = $3 AND workspace_id = $4
+    `UPDATE api_keys SET enabled = $1 WHERE id = $2 AND workspace_id = $4 AND ${workspaceManageCondition(3, 4)}
      RETURNING id, user_id, workspace_id, key_prefix, name, scopes, last_used_at, expires_at, enabled, created_at`,
     [enabled, id, userId, workspaceId]
   );

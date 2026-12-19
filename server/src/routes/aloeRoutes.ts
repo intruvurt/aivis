@@ -370,7 +370,9 @@ router.post('/autofix/run-all', async (req: Request, res: Response) => {
   if (!url) return res.status(400).json({ success: false, error: 'No URL provided and no prior audit found' });
 
   const encodedUrl = encodeURIComponent(url);
-  const wizardPath = `/fixes/wizard?source=aloe-autofix&mode=${mode}&url=${encodedUrl}`;
+  // The client has no /fixes/wizard route, so this used to land on a blank
+  // page. The remediation wizard lives on Score Fix and opens with wizard=1.
+  const wizardPath = `/app/score-fix?wizard=1&source=aloe-autofix&mode=${mode}&url=${encodedUrl}`;
 
   return res.status(200).json({
     success: true,

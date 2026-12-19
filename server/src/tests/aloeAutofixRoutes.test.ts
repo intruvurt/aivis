@@ -47,7 +47,11 @@ describe('ALOE autofix routes', () => {
       .send({ mode: 'safe' });
     expect(res.status).toBe(200);
     expect(res.body.status).toBe('wizard_required');
-    expect(res.body.remediation_wizard.path).toContain('/fixes/wizard?source=aloe-autofix');
+    // A route the client actually has (App.tsx: /app/score-fix), with the wizard open.
+    expect(res.body.remediation_wizard.path).toMatch(
+      /^\/app\/score-fix\?wizard=1&source=aloe-autofix&mode=safe&url=https%3A%2F%2Fexample\.com%2F$/,
+    );
+    expect(res.body.remediation_wizard.path).not.toContain('/fixes/wizard');
     expect(res.body.url).toBe('https://example.com/');
   });
 

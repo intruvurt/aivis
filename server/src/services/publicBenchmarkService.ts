@@ -255,7 +255,7 @@ export async function getPublicBenchmarkPayload(
       }];
     });
 
-    // Build IQA-compliant fix outcome study
+    // Build the fix outcome study (n, methodology and date range per stat)
     const fixRow = fixOutcomeResult?.rows?.[0] ?? null;
     const exampleRows: Array<{ domain: string; score_before: number; score_after: number; delta: number; days_to_result: number }> =
       (fixExamplesResult?.rows ?? []).map((r: any) => ({
@@ -328,7 +328,7 @@ export async function getPublicBenchmarkPayload(
         },
         examples: exampleRows.slice(0, 5),
         latest_job_at: latest,
-        methodology: methodologyBase + ' Meets OMB M-19-15 §3 standards for influential statistical information: sample size, methodology, date range, and reproducibility criteria are all documented.',
+        methodology: methodologyBase + ' Sample size, methodology and date range are listed with every figure.',
       };
     }
 
@@ -361,7 +361,7 @@ export async function getPublicBenchmarkPayload(
         },
         latest_audit_at: source.latest_audit_at ? new Date(source.latest_audit_at).toISOString() : null,
         methodology:
-          'Scores aggregated from completed audits, cache-only snapshots (URLs not yet persisted as audits), and benchmark_corpus_imports. Legacy rows normalized through the same evidence reliability contract. Meets OMB M-19-15 §3 pre-dissemination review criteria: sample provenance, methodology, and date range documented.',
+          'Scores aggregated from completed audits, cache-only snapshots (URLs not yet persisted as audits), and benchmark_corpus_imports. Legacy rows normalized through the same evidence reliability contract.',
         reliability: {
           avg_drift: Number((reliabilityDriftSum / Math.max(1, reliabilityRows)).toFixed(4)),
           high_drift_rows: highDriftRows,

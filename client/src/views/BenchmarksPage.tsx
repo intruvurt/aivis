@@ -2,8 +2,9 @@
  * BenchmarksPage
  *
  * Platform-wide benchmark data — real aggregate stats from completed audits
- * and ScoreFix jobs. Every stat exposed here is IQA-compliant (OMB M-19-15):
- * sample size, methodology, and date range are displayed alongside each claim.
+ * and ScoreFix jobs. Every stat shows its sample size, methodology and date
+ * range. We make no claim of compliance with any government data-quality
+ * standard: none has been reviewed.
  */
 import { useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -34,13 +35,13 @@ function IQABadge({ stat, label }: { stat: IQAStat; label?: string }) {
       <button
         onClick={() => setOpen((v) => !v)}
         className="text-white/25 hover:text-white/50 transition-colors"
-        title="Data quality info (OMB M-19-15)"
+        title="How this number was measured"
       >
         <Info className="h-3 w-3" />
       </button>
       {open && (
         <div className="absolute bottom-full left-0 z-50 mb-2 w-72 rounded-xl border border-white/10 bg-[#0d1321] p-3 text-xs shadow-xl">
-          <p className="font-semibold text-white/80 mb-1">Data quality (OMB M-19-15)</p>
+          <p className="font-semibold text-white/80 mb-1">How this was measured</p>
           <p className="text-white/55 leading-relaxed">
             <strong className="text-white/70">n =</strong> {stat.n.toLocaleString()} samples
           </p>
@@ -113,15 +114,7 @@ function FixOutcomePanel({ study }: { study: FixOutcomeStudy }) {
             Real user outcomes — ScoreFix before/after
           </h2>
           <p className="mt-1 text-xs text-white/50">
-            {study.sample_n.toLocaleString()} completed ScoreFix jobs with verified rescans.{' '}
-            <a
-              href="https://trumpwhitehouse.archives.gov/wp-content/uploads/2019/04/M-19-15.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-white/35 underline hover:text-white/60"
-            >
-              IQA-compliant (OMB M-19-15)
-            </a>
+            {study.sample_n.toLocaleString()} completed ScoreFix jobs with verified rescans.
           </p>
         </div>
         <TrendingUp className="h-6 w-6 text-emerald-400 shrink-0 mt-1" />

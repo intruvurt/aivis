@@ -180,6 +180,32 @@ async function upsertNotificationPreferences(
   );
 }
 
+// Business Type (Settings > Profile). Stored in users.business_type (patch
+// 076). Read and written on their own, guarded, so a database that has not run
+// the patch yet keeps every other profile field working.
+async function readBusinessType(userId: string): Promise<string | null> {
+  try {
+    const { rows } = await getPool().query(
+      `SELECT business_type FROM users WHERE id = $1 LIMIT 1`,
+      [userId]
+    );
+    const value = rows[0]?.business_type;
+    return typeof value === 'string' && value.trim() ? value : null;
+  } catch {
+    return null;
+  }
+}
+
+async function writeBusinessType(userId: string, value: string | null): Promise<boolean> {
+  try {
+    await getPool().query(`UPDATE users SET business_type = $2 WHERE id = $1`, [userId, value]);
+    return true;
+  } catch (err: any) {
+    console.warn('[Profile] business_type not saved:', err?.message);
+    return false;
+  }
+}
+
 /**
  * REGISTER - Create new user with email verification
  */
@@ -716,11 +742,13 @@ export const getMe = async (req: Request, res: Response) => {
     }
 
     const prefs = await getNotificationPreferences((req.user as User).id);
+    const businessType = await readBusinessType((req.user as User).id);
 
     return res.json({
       success: true,
       data: {
         ...pickSafeUser(req.user as User),
+        business_type: businessType,
         email_notifications: prefs.emailNotifications,
         share_link_expiration_days: prefs.shareLinkExpirationDays,
       },
@@ -906,6 +934,11 @@ export const updateProfile = async (req: Request, res: Response) => {
       });
     }
 
+    if (Object.prototype.hasOwnProperty.call(req.body || {}, 'business_type')) {
+      await writeBusinessType((req.user as User).id, textOrNull(req.body?.business_type, 120));
+    }
+    const businessType = await readBusinessType((req.user as User).id);
+
     const prefs = await getNotificationPreferences((req.user as User).id);
 
     // Auto-discover competitors if website changed and user is alignment+ tier
@@ -926,6 +959,7 @@ export const updateProfile = async (req: Request, res: Response) => {
       success: true,
       data: {
         ...pickSafeUser(updated),
+        business_type: businessType,
         email_notifications: prefs.emailNotifications,
         share_link_expiration_days: prefs.shareLinkExpirationDays,
         enrichment: enrichment

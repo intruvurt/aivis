@@ -7191,6 +7191,22 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 074 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 076: users.business_type (Settings > Profile) ──
+          // Business Type was sent on profile save but had no column, so it
+          // lived only in the browser. Additive, nullable column.
+          try {
+            const inc076Hash = 'inc076:users_business_type';
+            if (await isPatchVersionApplied(client, inc076Hash)) {
+              console.log(`[DB] Incremental patch 076 skipped, already applied`);
+            } else {
+              await queryInSavepoint(client, `ALTER TABLE users ADD COLUMN IF NOT EXISTS business_type VARCHAR(120)`);
+              await recordPatchVersion(client, inc076Hash);
+              console.log(`[DB] Incremental patch 076 complete`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 076 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           // ── Patch 075: per-site isolation for audits (audits.site_id) ──
           // Ties every audit to the workspace site it was run against, via a
           // trigger, so per-site views stop using the user's last audited URL.

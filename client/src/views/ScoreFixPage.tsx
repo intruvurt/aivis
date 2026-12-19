@@ -691,14 +691,9 @@ export default function ScoreFixPage() {
   }, [liveRecommendations, liveEvidenceById]);
 
   const scoreFixPipelineReady = Boolean(scoreFixStatus?.pipeline?.pr_worker_ready);
-  const activeCodeGenModel = String(
-    scoreFixStatus?.ai_generation?.active_codegen_model || 'not-resolved'
-  );
-  const requestedModelIncluded = scoreFixStatus?.ai_generation?.includes_requested_model !== false;
+  // Model routing is internal. Users see whether fixes are checked, not which
+  // vendor models run them (and the old labels did not match the models).
   const crossReferenceEnabled = scoreFixStatus?.ai_generation?.cross_reference_enabled !== false;
-  const crossReferenceModels = (scoreFixStatus?.ai_generation?.cross_reference_models || []).join(
-    ' • '
-  );
   const scoreFixReadinessText = scoreFixPipelineReady
     ? 'Automatic PR creation is ready on this server.'
     : 'Remediation plans are ready. Automatic PR creation is not available on this server yet.';
@@ -930,14 +925,9 @@ export default function ScoreFixPage() {
               >
                 {scoreFixReadinessText}
                 <div className="mt-2 text-xs leading-5 text-slate-300/90">
-                  Code fix model: {activeCodeGenModel}
-                </div>
-                <div className="text-xs leading-5 text-slate-300/90">
-                  Cohere North Mini Code included: {requestedModelIncluded ? 'yes' : 'no'}
-                </div>
-                <div className="text-xs leading-5 text-slate-300/90">
-                  Cross-reference validators:{' '}
-                  {crossReferenceEnabled ? crossReferenceModels || 'enabled' : 'disabled'}
+                  {crossReferenceEnabled
+                    ? 'Generated fixes are cross-checked by a second model when one is available.'
+                    : 'Generated fixes are not cross-checked by a second model on this server.'}
                 </div>
               </div>
 

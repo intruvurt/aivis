@@ -1049,7 +1049,9 @@ export const getCurrentSubscription = async (req: Request, res: Response) => {
         | 'past_due'
         | 'canceled'
         | 'incomplete',
-      currentPeriodEnd: payment.current_period_end || payment.updated_at,
+      // Only the real period end. updated_at is when the row last changed, and
+      // showing it as the renewal date gave users a date in the past.
+      currentPeriodEnd: payment.current_period_end || null,
       packCreditsRemaining: packCredits,
       referralCreditsEarnedTotal,
       totalAuditCreditsAvailable,

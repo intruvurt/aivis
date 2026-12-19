@@ -1163,7 +1163,7 @@ export default function Landing() {
                   <div className="ac-dot" style={{ background: '#f59e0b', opacity: 0.6 }} />
                   <div className="ac-dot" style={{ background: '#10b981', opacity: 0.6 }} />
                 </div>
-                <div className="ac-url-bar">yoursite.com – Interpretation Checks</div>
+                <div className="ac-url-bar">Sample result · yoursite.com – Interpretation Checks</div>
               </div>
               <div className="ac-body">
                 <div className="ac-score-row">

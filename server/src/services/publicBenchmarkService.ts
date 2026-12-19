@@ -219,6 +219,10 @@ export async function getPublicBenchmarkPayload(
     let reliabilityRows = 0;
     let highDriftRows = 0;
     let legacyNormalizedRows = 0;
+    // Scoring coverage is only present on audits made after coverage tracking shipped.
+    let coverageSum = 0;
+    let coverageRows = 0;
+    let fullCoverageRows = 0;
 
     for (const record of categoryRowsResult.rows || []) {
       const normalized = normalizeAuditResult(record?.result);
@@ -226,6 +230,12 @@ export async function getPublicBenchmarkPayload(
       reliabilityRows += 1;
       if (normalized.reliabilityDrift >= 0.35) highDriftRows += 1;
       if (normalized.normalizedFromLegacy) legacyNormalizedRows += 1;
+      const coveragePct = Number(record?.result?.scoring_coverage?.coverage_pct);
+      if (Number.isFinite(coveragePct)) {
+        coverageSum += coveragePct;
+        coverageRows += 1;
+        if (coveragePct >= 100) fullCoverageRows += 1;
+      }
 
       for (const grade of normalized.categoryGrades) {
         const current = categoryAggregate.get(grade.label) || { sum: 0, count: 0 };
@@ -337,6 +347,12 @@ export async function getPublicBenchmarkPayload(
           '70+': Number(row.bucket_70_plus || 0),
         },
         category_averages: categoryAverages,
+        // Raw means are sent; the client rounds for display.
+        scoring_coverage: {
+          audits_reporting: coverageRows,
+          avg_coverage_pct: coverageRows > 0 ? coverageSum / coverageRows : null,
+          fully_evaluated_share: coverageRows > 0 ? (fullCoverageRows / coverageRows) * 100 : null,
+        },
         generated_at: generatedAt,
         source_breakdown: {
           audits_rows: Number(source.audits_rows || 0),

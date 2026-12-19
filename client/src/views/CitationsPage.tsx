@@ -461,7 +461,7 @@ export default function CitationsPage() {
           <div className="text-center">
             <div className="inline-flex items-center gap-2 rounded-full border border-teal-400/25 bg-teal-500/10 px-4 py-1.5 text-[10px] uppercase tracking-[0.18em] text-teal-300">
               <Sparkles className="h-3.5 w-3.5" />
-              Live citation readiness demo
+              Live citation test
             </div>
             <h2 className="mt-5 text-4xl font-bold leading-tight text-white sm:text-6xl">
               See exactly when AI cites your page

@@ -13683,6 +13683,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 a.result->'ai_platform_scores' AS ai_platform_scores,
                 a.result->'seo_diagnostics' AS seo_diagnostics,
                 a.result->'recommendations' AS recommendations,
+                a.result->'scoring_coverage' AS scoring_coverage,
         ${hasChecklistColumn ? 'a.google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 a.created_at,
                 u.email AS author_email,
@@ -13719,6 +13720,7 @@ app.get("/api/audits", authRequired, async (req: Request, res: Response) => {
                 result->'ai_platform_scores' AS ai_platform_scores,
                 result->'seo_diagnostics' AS seo_diagnostics,
                 result->'recommendations' AS recommendations,
+                result->'scoring_coverage' AS scoring_coverage,
         ${hasChecklistColumn ? 'google_ai_optimization_checklist' : 'NULL::jsonb AS google_ai_optimization_checklist'},
                 created_at
          FROM audits a

@@ -93,6 +93,7 @@ interface BenchmarkData {
   max_score: number;
   distribution: Record<string, number>;
   category_averages?: Array<{ label: string; avg_score: number; sample_count: number }>;
+  scoring_coverage?: { audits_reporting: number; avg_coverage_pct: number | null; fully_evaluated_share: number | null };
   generated_at?: string;
   latest_audit_at?: string | null;
   source_breakdown?: { audits_rows: number; cache_only_rows: number; imported_rows?: number };
@@ -350,6 +351,16 @@ export default function AiVisibilityBenchmark() {
                 <span className="text-white/30 text-2xl font-medium"> / 100</span>
               </div>
               <div className="text-white/70 font-semibold mb-1">Average Site Score</div>
+              {live?.scoring_coverage && live.scoring_coverage.avg_coverage_pct !== null && (
+                <div className="text-white/55 text-sm mt-2 tabular-nums">
+                  Checks cover {Math.round(live.scoring_coverage.avg_coverage_pct)}% of the score on average
+                  {' '}across {live.scoring_coverage.audits_reporting} audits that recorded coverage
+                  {live.scoring_coverage.fully_evaluated_share !== null && (
+                    <> ({Math.round(live.scoring_coverage.fully_evaluated_share)}% fully evaluated)</>
+                  )}.
+                  Unchecked dimensions are not counted as passed.
+                </div>
+              )}
               <div className="text-xs text-white/50">Aggregated platform baseline</div>
             </motion.div>
 

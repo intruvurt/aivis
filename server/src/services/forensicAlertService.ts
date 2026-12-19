@@ -180,7 +180,7 @@ async function buildCitationSourceDeltaReason(
   if (currentKeys.length || priorKeys.length) {
     const gained = currentKeys.filter((d) => !priorDomains.has(d));
     const lost = priorKeys.filter((d) => !currentDomains.has(d));
-    return `Citation source delta from ledger: cited domains ${priorKeys.length} -> ${currentKeys.length}; gained [${formatList(gained)}], lost [${formatList(lost)}].`;
+    return describeCitedSourceDelta(priorKeys.length, currentKeys.length, gained, lost);
   }
 
   const [legacyCurrentCount, legacyPriorCount] = await Promise.all([
@@ -188,7 +188,62 @@ async function buildCitationSourceDeltaReason(
     getLegacyLedgerRowCount(priorAuditRunId),
   ]);
 
-  return `Ledger delta fallback: cite_ledger rows ${legacyPriorCount} -> ${legacyCurrentCount}; citation_ledger source domains unavailable for this audit pair.`;
+  return describeCitationRecordDelta(legacyPriorCount, legacyCurrentCount);
+}
+
+/**
+ * Alert reasons are shown to customers in Notifications and on Home, so they
+ * use plain words, not table names ("cite_ledger", "citation_ledger") or
+ * arrows.
+ */
+export function describeCitedSourceDelta(
+  priorCount: number,
+  currentCount: number,
+  gained: string[],
+  lost: string[],
+): string {
+  const newPart = gained.length ? `New sources: ${formatList(gained)}.` : 'No new sources.';
+  const lostPart = lost.length ? `No longer cited: ${formatList(lost)}.` : 'None dropped.';
+  return `AI answers cited ${plural(priorCount, 'source')} in the previous audit and ${plural(currentCount, 'source')} in this one. ${newPart} ${lostPart}`;
+}
+
+const TRIGGER_TITLES: Record<string, string> = {
+  SCORE_DRIFT: 'Visibility score dropped',
+  SCHEMA_INVALIDATION: 'Structured data no longer detected',
+  CITATION_LOSS: 'Citation signals dropped',
+};
+
+/** Notification title: what happened, in plain words, marked urgent only when critical. */
+export function forensicAlertTitle(triggerType: string, severity: string): string {
+  const base = TRIGGER_TITLES[triggerType] ?? 'Score change detected';
+  return severity === 'CRITICAL' ? `Urgent: ${base.toLowerCase()}` : base;
+}
+
+/**
+ * Notification body. It names the page, because alerts cover every audited
+ * URL and a score here can differ from the one site Home shows.
+ */
+export function forensicAlertMessage(
+  payload: { module: string; previous_score: number; new_score: number },
+  url: string,
+): string {
+  let where = url;
+  try {
+    const u = new URL(url);
+    where = `${u.hostname.replace(/^www\./, '')}${u.pathname === '/' ? '' : u.pathname}`;
+  } catch {
+    /* keep the raw value */
+  }
+  const fmt = (n: number) => (Number.isInteger(n) ? String(n) : n.toFixed(1));
+  return `${payload.module} for ${where} went from ${fmt(payload.previous_score)} to ${fmt(payload.new_score)}.`;
+}
+
+export function describeCitationRecordDelta(priorCount: number, currentCount: number): string {
+  return `Citation records: ${priorCount} in the previous audit, ${currentCount} in this one. Which sites were cited is not recorded for this pair of audits.`;
+}
+
+function plural(n: number, word: string): string {
+  return `${n} ${word}${n === 1 ? '' : 's'}`;
 }
 
 async function ensureForensicAlertsRealtimeReadiness(): Promise<void> {
@@ -607,10 +662,10 @@ export async function evaluateAndCreateForensicAlerts(args: {
       severity: toSeverityFromDrop(overallDrop),
       triggerType: 'SCORE_DRIFT',
       payload: {
-        module: 'Overall Visibility',
+        module: 'Overall visibility',
         previous_score: previousFinal,
         new_score: newFinal,
-        diff_reason: `Composite score regressed by ${overallDrop.toFixed(1)} points. ${sourceDeltaReason}`,
+        diff_reason: `Overall visibility score fell ${overallDrop.toFixed(1)} points since the previous audit. ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousFinal, newFinal),
       },
     });
@@ -621,10 +676,10 @@ export async function evaluateAndCreateForensicAlerts(args: {
       severity: 'CRITICAL',
       triggerType: 'SCHEMA_INVALIDATION',
       payload: {
-        module: 'Schema_Structured_Data',
+        module: 'Structured data',
         previous_score: previousSchema,
         new_score: newSchema,
-        diff_reason: `Schema score dropped to 0. High probability of missing or invalid structured data (for example missing sameAs or Organization graph integrity). ${sourceDeltaReason}`,
+        diff_reason: `Structured data score fell to 0. The page's schema markup is likely missing or invalid, for example a missing sameAs link or Organization block. ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousSchema, newSchema),
       },
     });
@@ -636,10 +691,10 @@ export async function evaluateAndCreateForensicAlerts(args: {
       severity: citationDrop >= 35 ? 'CRITICAL' : 'WARNING',
       triggerType: 'CITATION_LOSS',
       payload: {
-        module: 'Citation Signals',
+        module: 'Citation signals',
         previous_score: previousCitation,
         new_score: newCitation,
-        diff_reason: `Citation signal score regressed by ${citationDrop.toFixed(1)} points. ${sourceDeltaReason}`,
+        diff_reason: `Citation signals score fell ${citationDrop.toFixed(1)} points since the previous audit. ${sourceDeltaReason}`,
         citation_probability_delta_estimate: estimateCitationProbabilityDelta(previousCitation, newCitation),
       },
     });
@@ -695,8 +750,8 @@ export async function evaluateAndCreateForensicAlerts(args: {
     await createUserNotification({
       userId: args.userId,
       eventType: 'forensic_alert',
-      title: `${candidate.severity}: ${candidate.triggerType.replace(/_/g, ' ')}`,
-      message: `${candidate.payload.module} moved from ${candidate.payload.previous_score.toFixed(1)} to ${candidate.payload.new_score.toFixed(1)}.`,
+      title: forensicAlertTitle(candidate.triggerType, candidate.severity),
+      message: forensicAlertMessage(candidate.payload, args.normalizedUrl),
       metadata: {
         alertId: alert.alert_id,
         scanId: args.auditRunId,

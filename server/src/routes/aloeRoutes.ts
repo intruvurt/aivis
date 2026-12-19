@@ -30,7 +30,11 @@ import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
-import { classifyAuditGaps, hostOfAuditUrl } from '../services/aloeGapClassifier.js';
+import {
+  classifyAuditGaps,
+  hostOfAuditUrl,
+  type AloeGapGroup,
+} from '../services/aloeGapClassifier.js';
 import { CANONICAL_WEIGHTS_BY_LABEL } from '../services/scoring/avsV3Registry.js';
 
 const router = Router();
@@ -420,92 +424,46 @@ router.get('/gaps', async (req: Request, res: Response) => {
     const params: unknown[] = [uid];
     const siteSql = auditSiteSql(site, params);
 
-    // Pull recommendations from the latest complete audit of the picked site
+    // Recommendations from the latest complete audit of the picked site (or of
+    // the user when no site is picked). This is the same audit Home's hero
+    // score uses, and the same classifier, so the two pages agree.
     const auditRow = await tenantQuery(
-      `SELECT result FROM audits WHERE user_id = $1 AND status IN ('complete', 'completed')${siteSql} ORDER BY created_at DESC LIMIT 1`,
+      `SELECT id, url, created_at, result FROM audits WHERE user_id = $1 AND status IN ('complete', 'completed')${siteSql} ORDER BY created_at DESC LIMIT 1`,
       params,
     )
       .then((r: any) => r.rows[0] || null);
 
-    const recommendations: any[] = Array.isArray(auditRow?.result?.recommendations)
-      ? auditRow.result.recommendations
-      : [];
+    const gaps = classifyAuditGaps(auditRow?.result?.recommendations);
 
-    const structureIssues = recommendations.filter(
-      (r) =>
-        /structure|heading|h1|answer.?block|tldr|summary/i.test(r.title + r.description),
-    );
-    const weakClaims = recommendations.filter((r) =>
-      /claim|evidence|specificity|proof|vague|weak/i.test(r.title + r.description),
-    );
-    const missingSchema = recommendations.filter((r) =>
-      /schema|json-ld|faq|structured.?data/i.test(r.title + r.description),
-    );
-    const entityConfusion = recommendations.filter((r) =>
-      /entity|clarity|brand|identity|disambiguation/i.test(r.title + r.description),
-    );
-
-    const byType = [
-      {
-        gap_type: 'structure_missing',
-        label: 'Structure Issues',
-        count: structureIssues.length,
-        severity: 'high',
-        description: 'Pages lack answer-first structure that AI models can extract',
-        fix_strategy: 'inject_answer_block',
-        fix_label: 'Add Answer Block + Summary Bullets',
-        examples: structureIssues.slice(0, 3).map((r) => r.title),
-      },
-      {
-        gap_type: 'weak_claims',
-        label: 'Weak Claims',
-        count: weakClaims.length,
-        severity: 'medium',
-        description: 'Claims lack numbers, comparisons, or verifiable specifics',
-        fix_strategy: 'strengthen_claims',
-        fix_label: 'Add Quantified Evidence + Source Citations',
-        examples: weakClaims.slice(0, 3).map((r) => r.title),
-      },
-      {
-        gap_type: 'missing_schema',
-        label: 'Missing Schema',
-        count: missingSchema.length,
-        severity: 'high',
-        description: 'FAQPage, HowTo, and Article schema absent or incomplete',
-        fix_strategy: 'inject_faq_schema',
-        fix_label: 'Inject FAQPage + HowTo Schema',
-        examples: missingSchema.slice(0, 3).map((r) => r.title),
-      },
-      {
-        gap_type: 'entity_confusion',
-        label: 'Entity Confusion',
-        count: entityConfusion.length,
-        severity: 'medium',
-        description: 'AI cannot disambiguate brand entity from similar concepts',
-        fix_strategy: 'clarify_entity',
-        fix_label: 'Add Entity Clarity Block + Knowledge Graph Signals',
-        examples: entityConfusion.slice(0, 3).map((r) => r.title),
-      },
-    ];
-
-    const totalGaps = byType.reduce((sum, g) => sum + g.count, 0);
-
-    // Top actionable insights (highest severity first, most fixable)
-    const topInsights = buildTopInsights(byType, recommendations);
+    // Top actionable insights (highest severity first)
+    const topInsights = buildTopInsights(gaps.by_type);
 
     return res.json({
       success: true,
-      total_gaps: totalGaps,
-      scan_id: null,
-      evidence_status: recommendations.length > 0 ? 'ledger_derived' : 'no_completed_audit_recommendations',
-      breakdown: byType.map((g) => ({
+      total_gaps: gaps.total_gaps,
+      // Was always null, so the page could not say which audit it read.
+      scan_id: auditRow?.id ? String(auditRow.id) : null,
+      audit: auditRow
+        ? {
+            id: String(auditRow.id),
+            url: auditRow.url ? String(auditRow.url) : null,
+            domain: site ? site.domain : hostOfAuditUrl(auditRow.url),
+            created_at: auditRow.created_at ? new Date(auditRow.created_at).toISOString() : null,
+          }
+        : null,
+      evidence_status: gaps.evidence_status,
+      breakdown: gaps.by_type.map((g) => ({
         type: g.gap_type,
+        label: g.label,
         count: g.count,
         severity: g.severity,
         problem: g.description,
         impact: getGapImpact(g.gap_type),
         fix_preview: g.fix_label,
-        affected_pages: 0,
+        // Recommendation titles and evidence ids behind the count. Replaces
+        // affected_pages, which was hardcoded to 0 ("0 pages affected").
+        examples: g.examples,
+        evidence_ids: g.evidence_ids,
       })),
       top_insights: topInsights,
     });
@@ -935,19 +893,34 @@ function buildFixPanel(result: any): Array<{ type: string; label: string; estima
   });
 }
 
-function buildTopInsights(
-  byType: any[],
-  recommendations: any[],
-): Array<{ gap_type: string; problem: string; impact: string; fix: string; affected_count: number }> {
-  const highSeverity = byType.filter((g) => g.severity === 'high').slice(0, 3);
-
-  return highSeverity.map((gap) => ({
-    gap_type: gap.gap_type,
-    problem: getGapProblem(gap.gap_type),
-    impact: getGapImpact(gap.gap_type),
-    fix: gap.fix_label,
-    affected_count: gap.count,
-  }));
+/**
+ * Insights only for gap types the audit actually has. High severity first,
+ * then by count. This used to return an insight for every high-severity type
+ * even at a count of 0.
+ */
+export function buildTopInsights(byType: AloeGapGroup[]): Array<{
+  gap_type: string;
+  problem: string;
+  impact: string;
+  fix: string;
+  affected_count: number;
+  examples: string[];
+  evidence_ids: string[];
+}> {
+  const rank = (g: AloeGapGroup) => (g.severity === 'high' ? 1 : 0);
+  return byType
+    .filter((g) => g.count > 0)
+    .sort((a, b) => rank(b) - rank(a) || b.count - a.count)
+    .slice(0, 3)
+    .map((gap) => ({
+      gap_type: gap.gap_type,
+      problem: getGapProblem(gap.gap_type),
+      impact: getGapImpact(gap.gap_type),
+      fix: gap.fix_label,
+      affected_count: gap.count,
+      examples: gap.examples,
+      evidence_ids: gap.evidence_ids,
+    }));
 }
 
 function getGapProblem(gapType: string): string {

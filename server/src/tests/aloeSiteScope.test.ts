@@ -156,6 +156,60 @@ describe('ALOE routes scoped by site', () => {
     expect(res.body.gaps).toMatchObject({ total_gaps: 0, evidence_status: 'no_completed_audit_recommendations' });
   });
 
+  it('GET /gaps names the audit it read and only gives insights for gap types it found', async () => {
+    mockTenantQuery.mockImplementation(async (sql: string) => {
+      if (/FROM audits/.test(sql))
+        return {
+          rows: [
+            {
+              id: 'audit_9',
+              url: 'https://www.aivis.biz/pricing',
+              created_at: '2026-12-18T10:00:00Z',
+              result: {
+                recommendations: [
+                  { title: 'Add FAQPage schema', description: 'No JSON-LD on page', evidence_ids: ['EV-7'] },
+                  { title: 'Organization schema missing', description: 'Add JSON-LD' },
+                ],
+              },
+            },
+          ],
+        };
+      return { rows: [] };
+    });
+    const res = await request(makeApp()).get('/api/aloe/gaps');
+    expect(res.status).toBe(200);
+    expect(res.body.scan_id).toBe('audit_9');
+    expect(res.body.audit).toEqual({
+      id: 'audit_9',
+      url: 'https://www.aivis.biz/pricing',
+      domain: 'aivis.biz',
+      created_at: '2026-12-18T10:00:00.000Z',
+    });
+    expect(res.body.total_gaps).toBe(2);
+    const schema = res.body.breakdown.find((g: any) => g.type === 'missing_schema');
+    expect(schema).toMatchObject({ count: 2, evidence_ids: ['EV-7'] });
+    expect(schema).not.toHaveProperty('affected_pages');
+    expect(res.body.top_insights.map((i: any) => i.gap_type)).toEqual(['missing_schema']);
+  });
+
+  it('GET /gaps with no completed audit says so instead of inventing insights', async () => {
+    const res = await request(makeApp()).get('/api/aloe/gaps');
+    expect(res.status).toBe(200);
+    expect(res.body).toMatchObject({
+      total_gaps: 0,
+      scan_id: null,
+      audit: null,
+      evidence_status: 'no_completed_audit_recommendations',
+      top_insights: [],
+    });
+  });
+
+  it('GET /gaps is refused below Alignment', async () => {
+    const res = await request(makeApp()).get('/api/aloe/gaps').set('x-test-tier', 'starter');
+    expect(res.status).toBe(403);
+    expect(auditCalls()).toHaveLength(0);
+  });
+
   it("refuses a site from a workspace the user isn't in, before reading any audit", async () => {
     mockPoolQuery.mockResolvedValue({ rows: [] });
     for (const path of ['/dashboard', '/gaps', '/pages']) {

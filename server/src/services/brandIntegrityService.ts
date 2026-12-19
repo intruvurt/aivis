@@ -37,7 +37,7 @@ type BrandIntegrityLoopRow = {
 };
 
 export function clampInterval(raw: unknown): number {
-  const n = Math.round(Number(raw));
+  const n = Math.trunc(Number(raw)); // whole minutes; not a score
   if (!Number.isFinite(n)) return 60;
   return Math.min(1440, Math.max(15, n));
 }

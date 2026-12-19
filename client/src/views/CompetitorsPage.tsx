@@ -119,6 +119,9 @@ const SIGNAL_META: Record<string, { label: string; icon: React.ReactNode; color:
   },
 };
 
+/** Change types the competitor monitor can actually detect from a crawl. */
+const DETECTED_SIGNALS = ['pricing', 'feature', 'messaging', 'content'];
+
 const MATERIALITY_BADGE: Record<string, string> = {
   high: 'text-red-400 bg-red-400/10 border border-red-400/20',
   medium: 'text-amber-400 bg-amber-400/10 border border-amber-400/20',
@@ -214,7 +217,9 @@ function ChangeFeedEmpty() {
       <CheckCircle2 className="mx-auto h-10 w-10 text-white/20" />
       <p className="mt-3 text-sm font-medium text-white/60">No pending changes</p>
       <p className="mt-1 text-xs text-white/35">
-        Detected changes appear here as competitors update their pricing, features, and messaging.
+        Each time a monitored competitor is checked, real changes to its pricing, plans, feature claims,
+        title or content appear here with before and after. Turn monitoring on for a competitor in the
+        Competitors tab or on the Monitors page.
       </p>
     </div>
   );
@@ -240,7 +245,7 @@ function ChangeFeed({
       {/* Filter row */}
       <div className="flex flex-wrap items-center gap-2">
         <Filter className="h-3.5 w-3.5 text-white/40" />
-        {['all', ...Object.keys(SIGNAL_META)].map((type) => (
+        {['all', ...DETECTED_SIGNALS].map((type) => (
           <button
             key={type}
             onClick={() => onFilterSignal(type)}
@@ -404,11 +409,11 @@ function AlertSettingsPanel({
   onChange: (patch: Partial<AlertRules>) => void;
   onSave: () => void;
 }) {
-  const ALL_SIGNALS = Object.keys(SIGNAL_META);
+  const ALL_SIGNALS = DETECTED_SIGNALS;
   const validMats = [
-    { value: 'high', label: 'High only', desc: 'Pricing changes, funding rounds, major launches' },
-    { value: 'medium', label: 'Medium and above', desc: 'Most meaningful competitive moves' },
-    { value: 'all', label: 'All signals', desc: 'Every detected change including minor edits' },
+    { value: 'high', label: 'High only', desc: 'Price or plan changes' },
+    { value: 'medium', label: 'Medium and above', desc: 'Also feature claims, new page titles and large content changes' },
+    { value: 'all', label: 'All changes', desc: 'Also small edits: description text, wording, links, structured data' },
   ];
 
   return (
@@ -417,7 +422,7 @@ function AlertSettingsPanel({
       <div>
         <h3 className="text-sm font-medium text-white">Signal types to watch</h3>
         <p className="mt-0.5 text-xs text-white/45">
-          Only these signal types will create alert events.
+          Every change is recorded in the Change feed. Only these types send you an alert.
         </p>
         <div className="mt-3 flex flex-wrap gap-2">
           {ALL_SIGNALS.map((type) => {
@@ -479,51 +484,23 @@ function AlertSettingsPanel({
 
       {/* Delivery */}
       <div>
-        <h3 className="text-sm font-medium text-white">Delivery channels</h3>
-        <div className="mt-3 space-y-3">
-          <label className="flex cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={rules.email_enabled}
-              onChange={(e) => onChange({ email_enabled: e.target.checked })}
-              className="accent-white"
-            />
-            <div>
-              <div className="text-sm text-white">Email notifications</div>
-              <div className="text-xs text-white/40">
-                Sent to your account email for high-priority changes
-              </div>
-            </div>
-          </label>
-          <label className="flex cursor-pointer items-center gap-3">
-            <input
-              type="checkbox"
-              checked={rules.slack_enabled}
-              onChange={(e) => onChange({ slack_enabled: e.target.checked })}
-              className="accent-white"
-            />
-            <div>
-              <div className="text-sm text-white">Slack webhook</div>
-              <div className="text-xs text-white/40">Post alerts to a Slack channel</div>
-            </div>
-          </label>
-          {rules.slack_enabled && (
-            <input
-              type="url"
-              placeholder="https://hooks.slack.com/services/..."
-              value={rules.slack_webhook_url ?? ''}
-              onChange={(e) => onChange({ slack_webhook_url: e.target.value })}
-              className="w-full rounded-lg border border-white/10 bg-white/5 px-3 py-2 text-sm text-white placeholder:text-white/30 focus:outline-none focus:ring-1 focus:ring-white/20"
-            />
-          )}
-        </div>
+        <h3 className="text-sm font-medium text-white">Where alerts go</h3>
+        <p className="mt-0.5 text-xs text-white/45">
+          Competitor alerts use the channels you pick for competitor monitors (email, in-app, Slack or webhook) on
+          the{' '}
+          <a href="/app/monitors" className="text-white/80 underline hover:text-white">
+            Monitors page
+          </a>
+          .
+        </p>
       </div>
 
       {/* Quiet hours */}
       <div>
         <h3 className="text-sm font-medium text-white">Quiet hours</h3>
         <p className="mt-0.5 text-xs text-white/45">
-          Suppress notifications during these hours (24h clock, UTC).
+          During these hours alerts only appear in-app, with no email, Slack or webhook. Hours are UTC on a
+          24h clock, for example 22 to 7.
         </p>
         <div className="mt-3 flex items-center gap-3">
           <input
@@ -620,7 +597,7 @@ export default function CompetitorsPage() {
   const [eventStatus, setEventStatus] = useState<'pending' | 'all'>('pending');
   const [filterSignal, setFilterSignal] = useState('all');
   const [alertRules, setAlertRules] = useState<AlertRules>({
-    signal_types: ['pricing', 'feature', 'company'],
+    signal_types: ['pricing', 'feature', 'messaging'],
     materiality_threshold: 'medium',
     email_enabled: true,
     slack_enabled: false,

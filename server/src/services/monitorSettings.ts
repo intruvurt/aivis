@@ -235,6 +235,8 @@ export type MonitorEvent = {
   important?: boolean;
   /** Optional richer email for this event (e.g. the branded score-drop email). */
   emailOverride?: (to: string) => Promise<void>;
+  /** Restrict delivery to these channels (still only those the user has on), e.g. in-app only during quiet hours. */
+  onlyChannels?: MonitorChannel[];
 };
 
 export type MonitorDelivery = Partial<Record<MonitorChannel, 'sent' | 'skipped' | 'failed'>>;
@@ -307,7 +309,12 @@ export async function notifyMonitorEvent(
       channels: mergeChannels({}),
     };
   }
-  const prefs = settings.channels[ev.monitorType] || DEFAULT_CHANNELS;
+  const basePrefs = settings.channels[ev.monitorType] || DEFAULT_CHANNELS;
+  const prefs = ev.onlyChannels
+    ? (Object.fromEntries(
+        (Object.keys(basePrefs) as MonitorChannel[]).map((c) => [c, basePrefs[c] && ev.onlyChannels!.includes(c)]),
+      ) as typeof basePrefs)
+    : basePrefs;
 
   if (prefs.in_app) {
     try {

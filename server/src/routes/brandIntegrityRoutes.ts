@@ -20,6 +20,11 @@ import {
 import { registerCanonicalFacts, getCanonicalFacts } from '../agents/brandIntegrity/factsRegistry.js';
 import type { BrandThreat, CanonicalFact, CanonicalTier } from '@aivis/shared-types';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
+import {
+  ensureMonitorSettingsSchema,
+  getMonitorSettings,
+  updateMonitorSettings,
+} from '../services/monitorSettings.js';
 
 type BrandIntegrityConfigResponse = {
   monitoringEnabled: boolean;
@@ -27,6 +32,8 @@ type BrandIntegrityConfigResponse = {
   nextCheckAt: string | null;
   alertChannels: string[];
   canonicalFacts: CanonicalFact[];
+  brandName: string | null;
+  brandDomain: string | null;
 };
 
 function isAllowedBrandIntegrityTier(tier: unknown): boolean {
@@ -36,7 +43,7 @@ function isAllowedBrandIntegrityTier(tier: unknown): boolean {
 function normalizeAlertChannels(value: unknown): string[] {
   if (!Array.isArray(value)) return ['email'];
 
-  const allowed = new Set(['email', 'webhook']);
+  const allowed = new Set(['email', 'webhook', 'in_app', 'slack']);
   const channels = value
     .map((item) => String(item || '').trim().toLowerCase())
     .filter((item): item is string => allowed.has(item));
@@ -52,37 +59,39 @@ function areCanonicalFactsValid(facts: CanonicalFact[]): boolean {
 
 async function readBrandIntegrityConfig(userId: string): Promise<BrandIntegrityConfigResponse> {
   const pool = getPool();
+  await ensureMonitorSettingsSchema();
   const { rows } = await pool.query(
-    `SELECT monitoring_enabled, check_interval_minutes, next_check_at, alert_channels, canonical_facts
+    `SELECT monitoring_enabled, check_interval_minutes, next_check_at, canonical_facts, brand_name, brand_domain
      FROM brand_integrity_configs
      WHERE user_id = $1`,
     [userId],
   );
 
-  if (!rows.length) {
-    return {
-      monitoringEnabled: false,
-      checkIntervalMinutes: 60,
-      nextCheckAt: null,
-      alertChannels: ['email'],
-      canonicalFacts: [],
-    };
-  }
+  // Alert channels live in the user's monitor settings (one place for every
+  // monitor), so the Brand Check page and the Monitors page always agree.
+  const settings = await getMonitorSettings(userId);
+  const prefs = settings.channels.brand_check;
+  const alertChannels = (['email', 'in_app', 'slack', 'webhook'] as const).filter((c) => prefs[c]);
 
-  const row = rows[0] as {
-    monitoring_enabled: boolean;
-    check_interval_minutes: number;
-    next_check_at: string | null;
-    alert_channels: string[] | null;
-    canonical_facts: CanonicalFact[] | null;
-  };
+  const row = rows[0] as
+    | {
+        monitoring_enabled: boolean;
+        check_interval_minutes: number;
+        next_check_at: string | null;
+        canonical_facts: CanonicalFact[] | null;
+        brand_name: string | null;
+        brand_domain: string | null;
+      }
+    | undefined;
 
   return {
-    monitoringEnabled: Boolean(row.monitoring_enabled),
-    checkIntervalMinutes: Number(row.check_interval_minutes || 60),
-    nextCheckAt: row.next_check_at || null,
-    alertChannels: Array.isArray(row.alert_channels) && row.alert_channels.length > 0 ? row.alert_channels : ['email'],
-    canonicalFacts: Array.isArray(row.canonical_facts) ? row.canonical_facts : [],
+    monitoringEnabled: Boolean(row?.monitoring_enabled),
+    checkIntervalMinutes: Number(row?.check_interval_minutes || 60),
+    nextCheckAt: row?.next_check_at || null,
+    alertChannels,
+    canonicalFacts: Array.isArray(row?.canonical_facts) ? row!.canonical_facts! : [],
+    brandName: row?.brand_name || null,
+    brandDomain: row?.brand_domain || null,
   };
 }
 
@@ -127,11 +136,15 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
       checkIntervalMinutes,
       alertChannels,
       canonicalFacts,
+      brandName,
+      brandDomain,
     } = req.body as {
       monitoringEnabled?: boolean;
       checkIntervalMinutes?: number;
       alertChannels?: unknown;
       canonicalFacts?: CanonicalFact[];
+      brandName?: unknown;
+      brandDomain?: unknown;
     };
 
     if (typeof monitoringEnabled !== 'boolean') {
@@ -151,7 +164,18 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
     }
 
     const normalizedChannels = normalizeAlertChannels(alertChannels);
+    const cleanBrand = typeof brandName === 'string' ? brandName.trim().slice(0, 100) : null;
+    const cleanDomain =
+      typeof brandDomain === 'string'
+        ? brandDomain.trim().slice(0, 200).replace(/^https?:\/\//, '').replace(/\/.*$/, '')
+        : null;
+    if (monitoringEnabled && (!cleanBrand || cleanBrand.length < 2)) {
+      return res.status(400).json({
+        error: 'Type your brand name in step 1 before turning on automatic checks',
+      });
+    }
     const pool = getPool();
+    await ensureMonitorSettingsSchema();
 
     await pool.query(
       `INSERT INTO brand_integrity_configs (
@@ -161,6 +185,8 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
          next_check_at,
          alert_channels,
          canonical_facts,
+         brand_name,
+         brand_domain,
          updated_at
        )
        VALUES (
@@ -170,6 +196,8 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
          CASE WHEN $2 THEN NOW() ELSE NOW() + ($3::text || ' minutes')::interval END,
          $4::text[],
          $5::jsonb,
+         $6,
+         $7,
          NOW()
        )
        ON CONFLICT (user_id)
@@ -181,9 +209,24 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
                      END,
                      alert_channels = EXCLUDED.alert_channels,
                      canonical_facts = EXCLUDED.canonical_facts,
+                     brand_name = COALESCE(EXCLUDED.brand_name, brand_integrity_configs.brand_name),
+                     brand_domain = COALESCE(EXCLUDED.brand_domain, brand_integrity_configs.brand_domain),
                      updated_at = NOW()`,
-      [userId, monitoringEnabled, intervalMinutes, normalizedChannels, JSON.stringify(facts)],
+      [userId, monitoringEnabled, intervalMinutes, normalizedChannels, JSON.stringify(facts), cleanBrand || null, cleanDomain || null],
     );
+
+    if (alertChannels !== undefined) {
+      await updateMonitorSettings(userId, {
+        channels: {
+          brand_check: {
+            email: normalizedChannels.includes('email'),
+            webhook: normalizedChannels.includes('webhook'),
+            ...(Array.isArray(alertChannels) && alertChannels.includes('in_app') ? { in_app: true } : {}),
+            ...(Array.isArray(alertChannels) && alertChannels.includes('slack') ? { slack: true } : {}),
+          },
+        },
+      });
+    }
 
     const config = await readBrandIntegrityConfig(userId);
     return res.json({ saved: true, config });

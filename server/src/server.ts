@@ -187,6 +187,7 @@ import {
 import { chargeAuditPackCredit, PACK_CREDIT_GONE_RESPONSE } from "./services/auditPackCharge.js";
 import { auditChargeFor } from "./services/auditChargeRefund.js";
 import { createUserNotification } from "./services/notificationService.js";
+import { notifyMonitorEvent } from "./services/monitorSettings.js";
 import {
   buildAuditReportHtml,
   renderPdfFromHtml,
@@ -303,6 +304,7 @@ import {
 import { getPublicBenchmarkData } from "./services/benchmarkService.js";
 import { extractContactsFromHtml } from "./lib/contactUtils.js";
 import featureRoutes from "./routes/featureRoutes.js";
+import monitorRoutes from "./routes/monitorRoutes.js";
 import workspaceRoutes from "./routes/workspaceRoutes.js";
 import teamFeatureRoutes from "./routes/teamFeatureRoutes.js";
 import { startTeamDigestLoop } from "./services/teamFeaturesService.js";
@@ -4090,6 +4092,8 @@ app.post(
   heavyActionLimiter,
   handleAssistantMessage,
 );
+// Monitors page API (mounted before featureRoutes so /api/features/monitors is handled here).
+app.use("/api/features/monitors", authRequired, workspaceRequired, monitorRoutes);
 app.use("/api/features", featureRoutes);
 app.use("/api/workspaces", workspaceRoutes);
 app.use("/api/team", teamFeatureRoutes);
@@ -25445,7 +25449,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
       // with no change in actual output quality. User-initiated audits go through
       // the full /analyze pipeline, not this path.
       const persistDeterministicFallback = async (
-        fallbackMode: 'ai_unavailable' | 'ai_schema_invalid',
+        fallbackMode: 'quick_check' | 'ai_unavailable' | 'ai_schema_invalid',
         detail?: string,
       ): Promise<string | null> => {
         try {
@@ -25467,25 +25471,19 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
           const detScore = clampScore(Math.round(ruleSnapshot.finalScore));
           const detResult: Record<string, unknown> = {
             visibility_score: detScore,
-            ai_platform_scores: {
-              chatgpt: detScore,
-              perplexity: detScore,
-              google_ai: detScore,
-              claude: detScore,
-            },
-            summary: `Deterministic evidence-based score for ${targetUrl}. ${fallbackMode === 'ai_schema_invalid'
-              ? 'AI scoring returned an off-contract response'
-              : 'AI scoring models were unavailable'
-              } at scan time, so this score is derived solely from rule-engine evidence extraction.`,
+            // A quick check runs no AI model, so it reports no per-platform
+            // scores rather than copying one number into every platform.
+            summary: `Quick check of ${targetUrl}: a fresh crawl scored by the rule engine from on-page evidence. No AI models were run, so there are no per-platform AI scores. A full audit adds them.`,
             recommendations: [],
             evidence_count: evidenceLedger.items.length,
             analysis_integrity: {
               mode: 'deterministic-fallback',
               fallback_mode: fallbackMode,
+              check_depth: 'quick',
               warnings: [
                 detail
-                  ? `Score derived from the deterministic rule engine only. Reason: ${detail}`
-                  : 'Score derived from the deterministic rule engine only.',
+                  ? `Quick check: rule engine only, no AI models. ${detail}`
+                  : 'Quick check: rule engine only, no AI models.',
               ],
               normalized_target_url: targetUrl,
             },
@@ -25507,7 +25505,7 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
         }
       };
 
-      const auditId = await persistDeterministicFallback('ai_unavailable');
+      const auditId = await persistDeterministicFallback('quick_check');
 
       if (auditId) {
         const { rows: _scoreRows } = await getPool().query(
@@ -25647,18 +25645,15 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             url,
             source: "scheduled_rescan",
           }).catch(() => { });
-          await createUserNotification({
+          await notifyMonitorEvent({
             userId,
+            monitorType: "scheduled_rescan",
             eventType: "scheduled_rescan_completed",
             title: "Scheduled rescan completed",
-            message: `Scheduled scan finished for ${url}`,
-            metadata: {
-              workspaceId,
-              scheduleId,
-              auditId,
-              url,
-            },
-          }).catch(() => { });
+            message: `Quick check finished for ${url}`,
+            url,
+            metadata: { workspaceId, scheduleId, auditId },
+          });
 
           // ── Trend alert: detect score drops ──────────────────────────────
           try {
@@ -25674,18 +25669,20 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
               const previousScore = recentAudits[1].visibility_score;
               const drop = previousScore - currentScore;
               if (drop >= 5) {
-                const user = await getUserById(userId);
-                if (user?.email) {
-                  const { sendScoreDropAlert } =
-                    await import("./services/trendAlertEmails.js");
-                  await sendScoreDropAlert({
-                    to: user.email,
-                    url,
-                    previousScore,
-                    currentScore,
-                    drop,
-                  });
-                }
+                const { sendScoreDropAlert } =
+                  await import("./services/trendAlertEmails.js");
+                await notifyMonitorEvent({
+                  userId,
+                  monitorType: "scheduled_rescan",
+                  eventType: "scheduled_rescan_score_drop",
+                  title: `Score dropped ${drop} points`,
+                  message: `${url} went from ${previousScore} to ${currentScore} on its scheduled check.`,
+                  url,
+                  important: true,
+                  metadata: { workspaceId, scheduleId, auditId, previousScore, currentScore, drop },
+                  emailOverride: (to) =>
+                    sendScoreDropAlert({ to, url, previousScore, currentScore, drop }),
+                });
               }
             }
           } catch (trendErr: any) {
@@ -25737,18 +25734,16 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             source: "scheduled_rescan",
             reason,
           }).catch(() => { });
-          await createUserNotification({
+          await notifyMonitorEvent({
             userId,
+            monitorType: "scheduled_rescan",
             eventType: "scheduled_rescan_failed",
             title: "Scheduled rescan failed",
-            message: `Scheduled scan failed for ${url}`,
-            metadata: {
-              workspaceId,
-              scheduleId,
-              url,
-              reason,
-            },
-          }).catch(() => { });
+            message: `Scheduled check failed for ${url}: ${String(reason || "unknown reason").slice(0, 200)}`,
+            url,
+            important: true,
+            metadata: { workspaceId, scheduleId, reason },
+          });
         },
         onSkipped: async ({ userId, workspaceId, url, scheduleId, reason }) => {
           await settleScheduledAuditTasks({
@@ -25765,18 +25760,26 @@ app.get("/api/admin/logs/stats", adminLimiter, async (req, res) => {
             source: "scheduled_rescan",
             reason: `skipped_no_substantial_change:${reason}`,
           }).catch(() => { });
-          await createUserNotification({
+          await notifyMonitorEvent({
             userId,
+            monitorType: "scheduled_rescan",
             eventType: "scheduled_rescan_skipped",
             title: "Scheduled rescan skipped",
-            message: `No substantial change detected for ${url}`,
-            metadata: {
-              workspaceId,
-              scheduleId,
-              url,
-              reason,
-            },
-          }).catch(() => { });
+            message: `No substantial change detected for ${url}, so nothing was re-scored.`,
+            url,
+            metadata: { workspaceId, scheduleId, reason },
+          });
+        },
+        onFullAuditQueued: async ({ userId, workspaceId, url, scheduleId, jobId, via }) => {
+          await notifyMonitorEvent({
+            userId,
+            monitorType: "scheduled_rescan",
+            eventType: "scheduled_rescan_full_audit_queued",
+            title: "Scheduled full audit started",
+            message: `A full audit of ${url} is running. It used ${via === "pack_credit" ? "one pack credit" : "one monthly audit"}. You will be told when it finishes.`,
+            url,
+            metadata: { workspaceId, scheduleId, jobId, via },
+          });
         },
       });
       await bootstrapInfrastructureOrchestrator({ streamGroups: [] });

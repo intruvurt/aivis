@@ -11,6 +11,14 @@ import { getUserById } from '../models/User.js';
 import { buildScoreChangeReason, detectSubstantialChange } from './changeDetectionService.js';
 import { normalizePublicHttpUrl } from '../lib/urlSafety.js';
 import { createUserNotification } from './notificationService.js';
+import { queueFullMonitorAudit } from './monitorFullAudit.js';
+import {
+  autoAddAllowedSql,
+  canAutoAddMonitors,
+  ensureMonitorSettingsSchema,
+  normalizeCheckDepth,
+  notifyMonitorEvent,
+} from './monitorSettings.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
 import type { CanonicalTier, LegacyTier } from '@aivis/shared-types';
 import { computeFrontierPriority, getFrontierQueue } from '../infra/queues/frontierQueue.js';
@@ -71,6 +79,15 @@ export type RescanLifecycleHooks = {
     url: string;
     scheduleId: string;
     reason: string;
+  }) => Promise<void> | void;
+  /** Full-depth monitor: a full audit was queued (it reports its own result). */
+  onFullAuditQueued?: (payload: {
+    userId: string;
+    workspaceId: string;
+    url: string;
+    scheduleId: string;
+    jobId: string;
+    via: 'monthly' | 'pack_credit';
   }) => Promise<void> | void;
 };
 
@@ -138,6 +155,7 @@ async function enqueueFrontierCandidate(
 
 async function fetchDueCompetitorCandidates(pool: ReturnType<typeof getPool>): Promise<any[]> {
   await ensureMonitoringPauseSchema();
+  await ensureMonitorSettingsSchema();
   const { rows } = await pool.query(
     `SELECT ct.*, u.tier
      FROM competitor_tracking ct
@@ -154,6 +172,7 @@ async function fetchDueCompetitorCandidates(pool: ReturnType<typeof getPool>): P
 
 async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promise<number> {
   await ensureMonitoringPauseSchema();
+  await ensureMonitorSettingsSchema();
   let inserted = 0;
   const seedDomains = parseDiscoverySeedDomains();
 
@@ -170,6 +189,7 @@ async function bootstrapCompetitorSeeds(pool: ReturnType<typeof getPool>): Promi
       AND u.tier IN ('alignment','signal','agency','scorefix')
       AND w.id IS NOT NULL
       AND ${notPausedSql('u.id')}
+      AND ${autoAddAllowedSql('u.id')}
     LIMIT 50
   `);
 
@@ -332,6 +352,17 @@ export async function autoSeedScheduledRescans(params: {
     };
   }
 
+  // Owner decision (18 Dec 2026): audits only add monitors when the user opted in.
+  if (!(await canAutoAddMonitors(userId))) {
+    return {
+      attempted: 0,
+      inserted: 0,
+      skipped: 0,
+      reason: 'auto_add_monitors_off',
+      scheduledUrls: [],
+    };
+  }
+
   if (!limits.hasScheduledRescans) {
     return {
       attempted: 0,
@@ -490,6 +521,7 @@ export async function processDueRescans(
 
   try {
     await ensureMonitoringPauseSchema();
+    await ensureMonitorSettingsSchema();
     const { rows: dueRows } = await pool.query(
       `SELECT sr.*, u.tier
        FROM scheduled_rescans sr
@@ -604,6 +636,54 @@ export async function processDueRescans(
               reason: String(changeCheck.evidence.reason || 'no_material_change'),
             });
           }
+          continue;
+        }
+
+        // Full depth: run the normal audit pipeline (uses one monthly audit).
+        if (normalizeCheckDepth(row.check_depth) === 'full') {
+          const isOnceFull = row.frequency === 'once';
+          const nextRunFull = isOnceFull
+            ? new Date().toISOString()
+            : new Date(Date.now() + (FREQUENCY_MS[row.frequency] || FREQUENCY_MS.weekly)).toISOString();
+          const queued = await queueFullMonitorAudit({
+            userId: String(row.user_id),
+            workspaceId: String(row.workspace_id),
+            url: effectiveUrl,
+            tier: String(row.tier || 'observer'),
+            runKey: `rescan:${row.id}:${String(row.next_run_at instanceof Date ? row.next_run_at.toISOString() : row.next_run_at)}`,
+          });
+          if (!queued.queued) throw new Error(queued.reason);
+          await pool.query(
+            `UPDATE scheduled_rescans
+             SET last_run_at = NOW(),
+                 last_checked_at = NOW(),
+                 next_run_at = $1,
+                 enabled = $2,
+                 last_change_fingerprint = $3,
+                 last_change_snapshot = $4,
+                 last_change_evidence = $5,
+                 updated_at = NOW()
+             WHERE id = $6`,
+            [
+              nextRunFull,
+              !isOnceFull,
+              changeCheck.fingerprint,
+              JSON.stringify(changeCheck.snapshot),
+              JSON.stringify(changeCheck.evidence),
+              row.id,
+            ]
+          );
+          if (hooks?.onFullAuditQueued) {
+            await hooks.onFullAuditQueued({
+              userId: row.user_id,
+              workspaceId: row.workspace_id,
+              url: effectiveUrl,
+              scheduleId: row.id,
+              jobId: queued.jobId,
+              via: queued.via,
+            });
+          }
+          processed++;
           continue;
         }
 
@@ -780,7 +860,22 @@ export async function processDueCompetitorAutopilot(
         }
 
         const previousScore = Number(row.latest_score);
-        const auditId = await analyzeInternally(row.user_id, row.workspace_id, row.competitor_url);
+        // Depth is the user's choice per competitor: quick (no AI) or full audit.
+        let fullAuditJobId: string | null = null;
+        let auditId: string | null = null;
+        if (normalizeCheckDepth(row.check_depth) === 'full') {
+          const queued = await queueFullMonitorAudit({
+            userId: String(row.user_id),
+            workspaceId: String(row.workspace_id),
+            url: String(row.competitor_url),
+            tier,
+            runKey: `competitor:${row.id}:${String(row.next_monitor_at instanceof Date ? row.next_monitor_at.toISOString() : row.next_monitor_at)}`,
+          });
+          if (!queued.queued) throw new Error(queued.reason);
+          fullAuditJobId = queued.jobId;
+        } else {
+          auditId = await analyzeInternally(row.user_id, row.workspace_id, row.competitor_url);
+        }
 
         let newScore: number | null = null;
         if (auditId) {
@@ -824,21 +919,29 @@ export async function processDueCompetitorAutopilot(
         );
 
         // Surface actionable competitor movement in-app so this is not console-only automation.
-        await createUserNotification({
+        await notifyMonitorEvent({
           userId: String(row.user_id),
+          monitorType: 'competitor',
           eventType: 'competitor_monitoring_change',
           title: 'Competitor movement detected',
-          message: `Change detected for ${row.competitor_url}. ${auditId ? 'A new comparison scan was generated.' : 'Monitoring evidence was updated.'}`,
+          message: `Change detected for ${row.competitor_url}. ${
+            fullAuditJobId
+              ? 'A full audit was queued (uses one monthly audit).'
+              : auditId
+                ? 'A quick check scored the new version.'
+                : 'Monitoring evidence was updated.'
+          }`,
+          url: String(row.competitor_url),
+          important: true,
           metadata: {
             competitor_url: row.competitor_url,
             competitor_id: row.id,
             workspace_id: row.workspace_id,
             audit_id: auditId,
+            full_audit_job_id: fullAuditJobId,
             changed_signals: check.evidence.changed_signals || [],
             score_change_reason: scoreReason || null,
           },
-        }).catch((notifyErr: any) => {
-          console.warn(`[competitor-autopilot] notification failed for ${row.competitor_url}: ${notifyErr?.message || notifyErr}`);
         });
 
         processed++;
@@ -878,6 +981,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
 
   try {
     await ensureMonitoringPauseSchema();
+    await ensureMonitorSettingsSchema();
     // Find eligible users: alignment+ tier, have a website, have audits with keywords
     const { rows: users } = await pool.query(`
       SELECT DISTINCT
@@ -891,6 +995,7 @@ export async function processCompetitorAutoDiscovery(): Promise<number> {
         AND u.website != ''
         AND u.tier IN ('alignment','signal','agency','scorefix')
         AND ${notPausedSql('u.id')}
+        AND ${autoAddAllowedSql('u.id')}
         AND EXISTS (
           SELECT 1 FROM audits a
           WHERE a.user_id = u.id

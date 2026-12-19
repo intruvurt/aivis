@@ -11,6 +11,15 @@ import { BrandIntegrityMonitorAgent } from '../agents/brandIntegrity/monitorAgen
 import { canAutoRemediate } from '../agents/brandIntegrity/threatClassifier.js';
 import type { BrandConfig, BrandThreat, CanonicalFact } from '@aivis/shared-types';
 import { workerRetryBackoff } from './workerRetryBackoff.js';
+import { ensureMonitorSettingsSchema, notifyMonitorEvent } from './monitorSettings.js';
+import { getToolUsageThisMonth, incrementToolUsage } from './toolCreditGate.js';
+import { persistMentionScan, trackBrandMentions } from './mentionTracker.js';
+import { TOOL_CREDIT_COSTS, uiTierFromCanonical } from '@aivis/shared-types';
+
+const FRONTEND_URL = (process.env.FRONTEND_URL || process.env.VITE_FRONTEND_URL || 'https://aivis.biz')
+  .split(',')[0]
+  .trim()
+  .replace(/\/+$/, '');
 
 let loopRunning = false;
 let loopIntervalId: ReturnType<typeof setInterval> | null = null;
@@ -22,7 +31,128 @@ type BrandIntegrityLoopRow = {
   canonical_facts: CanonicalFact[] | null;
   last_report: unknown;
   next_check_at: string;
+  check_interval_minutes?: number | null;
+  brand_name?: string | null;
+  brand_domain?: string | null;
 };
+
+export function clampInterval(raw: unknown): number {
+  const n = Math.round(Number(raw));
+  if (!Number.isFinite(n)) return 60;
+  return Math.min(1440, Math.max(15, n));
+}
+
+export type ScheduledMentionOutcome =
+  | { ran: true; found: number; newMentions: number; sourcesChecked: number }
+  | { ran: false; reason: 'no_brand_name' | 'free_scans_used' };
+
+/**
+ * One automatic mention search for Brand Check monitoring.
+ * Uses only the plan's free monthly mention scans and never spends credits:
+ * when they are used up, the user is told once and the scan is skipped.
+ */
+export async function runScheduledMentionScan(
+  row: Pick<BrandIntegrityLoopRow, 'id' | 'tier' | 'brand_name' | 'brand_domain'>,
+  deps: {
+    usage?: typeof getToolUsageThisMonth;
+    increment?: typeof incrementToolUsage;
+    track?: typeof trackBrandMentions;
+    persist?: typeof persistMentionScan;
+    existingUrls?: (userId: string, brand: string) => Promise<Set<string>>;
+    notify?: typeof notifyMonitorEvent;
+  } = {},
+): Promise<ScheduledMentionOutcome> {
+  const userId = String(row.id);
+  const brand = String(row.brand_name || '').trim().slice(0, 100);
+  const notify = deps.notify || notifyMonitorEvent;
+  if (brand.length < 2) return { ran: false, reason: 'no_brand_name' };
+
+  const tier = uiTierFromCanonical((row.tier || 'observer') as any) as string;
+  const free = Number((TOOL_CREDIT_COSTS as any).mention_scan?.freeMonthly?.[tier] ?? 0);
+  const used = await (deps.usage || getToolUsageThisMonth)(userId, 'mention_scan' as any);
+  if (used >= free) {
+    await notify({
+      userId,
+      monitorType: 'brand_check',
+      eventType: 'brand_check_new_mentions',
+      title: 'Brand Check paused for this month',
+      message: `Automatic mention searches use your free monthly mention scans (${free} on your plan), and they are used up. Brand Check will search again next month. Manual searches on the Brand Check page still work.`,
+      link: `${FRONTEND_URL}/app/brand-integrity`,
+      important: true,
+      referenceId: `free-scans-used:${new Date().toISOString().slice(0, 7)}`,
+    });
+    return { ran: false, reason: 'free_scans_used' };
+  }
+  await (deps.increment || incrementToolUsage)(userId, 'mention_scan' as any);
+
+  const domain = String(row.brand_domain || '')
+    .trim()
+    .slice(0, 200)
+    .replace(/^https?:\/\//, '')
+    .replace(/\/+$/, '');
+  const result = await (deps.track || trackBrandMentions)(brand, domain);
+  const existing = await (deps.existingUrls || loadExistingMentionUrls)(userId, brand);
+  const fresh = result.mentions.filter((m) => !existing.has(m.url));
+  if (result.mentions.length > 0) {
+    await (deps.persist || persistMentionScan)(userId, brand, domain, result.mentions);
+  }
+  if (fresh.length > 0) {
+    const top = fresh
+      .slice(0, 3)
+      .map((m) => `${m.source}: ${m.title || m.url}`)
+      .join('; ');
+    await notify({
+      userId,
+      monitorType: 'brand_check',
+      eventType: 'brand_check_new_mentions',
+      title: `Brand Check found ${fresh.length} new mention${fresh.length === 1 ? '' : 's'} of ${brand}`,
+      message: top.slice(0, 450),
+      link: `${FRONTEND_URL}/app/brand-integrity`,
+      important: true,
+      metadata: { brand, newMentions: fresh.slice(0, 20).map((m) => ({ source: m.source, url: m.url })) },
+    });
+  }
+  return {
+    ran: true,
+    found: result.mentions.length,
+    newMentions: fresh.length,
+    sourcesChecked: result.sources_checked.length,
+  };
+}
+
+async function loadExistingMentionUrls(userId: string, brand: string): Promise<Set<string>> {
+  const { rows } = await getPool().query(
+    `SELECT url FROM brand_mentions WHERE user_id = $1 AND LOWER(brand) = LOWER($2)`,
+    [userId, brand],
+  );
+  return new Set(rows.map((r: any) => String(r.url)));
+}
+
+async function checkDecayForecast(userId: string, canonicalUrl: string): Promise<void> {
+  try {
+    const { checkAndTriggerPreemptiveAudit } = await import('./decayForecaster.js');
+    const { resolveEntity } = await import('./entityService.js');
+    const domain = new URL(canonicalUrl).hostname || '';
+    if (!domain) return;
+    const entityId = await resolveEntity(userId, domain);
+    const outcome = await checkAndTriggerPreemptiveAudit(entityId);
+    if (outcome && outcome.triggered) {
+      await notifyMonitorEvent({
+        userId,
+        monitorType: 'brand_check',
+        eventType: 'brand_check_decay_forecast',
+        title: 'Brand Check: visibility is forecast to drop',
+        message: String(outcome.reason || 'Your AI visibility trend points down.').slice(0, 400),
+        url: canonicalUrl,
+        link: `${FRONTEND_URL}/app/brand-integrity`,
+        important: true,
+        metadata: { entityId },
+      });
+    }
+  } catch (err) {
+    console.warn(`[BrandIntegrity] decay check failed for user ${userId}:`, (err as Error)?.message || err);
+  }
+}
 
 function buildBrandConfigFromRow(userRow: BrandIntegrityLoopRow): BrandConfig | null {
   const canonicalFacts = Array.isArray(userRow.canonical_facts) ? userRow.canonical_facts : [];
@@ -30,10 +160,10 @@ function buildBrandConfigFromRow(userRow: BrandIntegrityLoopRow): BrandConfig | 
 
   const brandTerms = new Set<string>();
 
-  const emailPrefix = String(userRow.email || '').split('@')[0]?.trim();
-  if (emailPrefix) {
-    brandTerms.add(emailPrefix);
-  }
+  // The brand the user typed on the Brand Check page. An email prefix is not a
+  // brand name, so it is no longer guessed from the account email.
+  const savedBrand = String(userRow.brand_name || '').trim();
+  if (savedBrand) brandTerms.add(savedBrand);
 
   for (const fact of canonicalFacts) {
     const claim = String(fact?.claim || '').trim();
@@ -99,13 +229,17 @@ export function startBrandIntegrityLoop(): void {
       const pool = getPool();
       await ensureMonitoringPauseSchema();
 
-      // Fetch all Signal+ tier users with brand integrity monitoring enabled
+      await ensureMonitorSettingsSchema();
+
+      // Users with Brand Check monitoring on whose next check is due. The tier
+      // list matches the Brand Check page, which lets Alignment and up turn it on.
       const { rows: userRows } = await pool.query(
         `SELECT u.id, u.email, u.tier, bic.canonical_facts,
-                bic.last_report, bic.next_check_at
+                bic.last_report, bic.next_check_at, bic.check_interval_minutes,
+                bic.brand_name, bic.brand_domain
          FROM users u
          JOIN brand_integrity_configs bic ON bic.user_id = u.id
-         WHERE u.tier IN ('signal', 'agency', 'scorefix')
+         WHERE u.tier IN ('alignment', 'signal', 'agency', 'scorefix')
            AND bic.monitoring_enabled = true
            AND bic.next_check_at <= NOW()
            AND ${notPausedSql('u.id')}
@@ -118,106 +252,51 @@ export function startBrandIntegrityLoop(): void {
 
       for (const userRow of userRows as BrandIntegrityLoopRow[]) {
         const userId = String(userRow.id);
+        const intervalMinutes = clampInterval(userRow.check_interval_minutes);
 
         try {
+          // 1. Real work: search public sources for new mentions of the brand.
+          const mentionOutcome = await runScheduledMentionScan(userRow);
+
+          // 2. Check the saved facts against stored citation evidence.
           const config = buildBrandConfigFromRow(userRow);
-          if (!config) {
-            console.warn(
-              `[BrandIntegrity] Missing canonical facts or source URL for user ${userId}, skipping monitoring cycle`,
-            );
-
-            await pool.query(
-              `UPDATE brand_integrity_configs
-               SET next_check_at = NOW() + INTERVAL '1 hour',
-                   updated_at = NOW()
-               WHERE user_id = $1`,
-              [userId],
-            );
-            continue;
+          let report: { threats: BrandThreat[]; timestamp: string } | null = null;
+          if (config) {
+            const agent = new BrandIntegrityMonitorAgent();
+            report = await agent.runCycle(userId, config);
+            await checkDecayForecast(userId, config.canonicalUrl);
           }
 
-          // Run monitoring cycle
-          const agent = new BrandIntegrityMonitorAgent();
-          const report = await agent.runCycle(userId, config);
-
-          // Phase 4: Check decay forecast for preemptive audit trigger
-          try {
-            const { checkAndTriggerPreemptiveAudit } = await import('./decayForecaster.js');
-            const { resolveEntity } = await import('./entityService.js');
-
-            // Extract domain from canonical URL and resolve entity
-            let urlObj: URL;
-            try {
-              urlObj = new URL(config.canonicalUrl);
-            } catch {
-              console.warn(`[BrandIntegrity] Invalid canonical URL: ${config.canonicalUrl}`);
-              throw new Error('Invalid canonical URL');
-            }
-
-            const domain = urlObj.hostname || '';
-            if (!domain) {
-              console.warn(`[BrandIntegrity] Cannot extract domain from: ${config.canonicalUrl}`);
-              throw new Error('Cannot extract domain from URL');
-            }
-
-            // Resolve entity using domain (ensures consistent ent-{domain} ID)
-            const entityId = await resolveEntity(userId, domain);
-
-            const shouldTrigger = await checkAndTriggerPreemptiveAudit(entityId);
-            if (shouldTrigger && shouldTrigger.triggered) {
-              console.log(
-                `[BrandIntegrity] Phase 4 Decay Alert: Preemptive audit triggered for ${entityId} (${config.canonicalUrl}): ${shouldTrigger.reason}`,
-              );
-              // Insert decay alert into notifications for user visibility
-              await pool.query(
-                `INSERT INTO notifications (user_id, type, payload, priority, created_at)
-                 VALUES ($1, $2, $3, $4, NOW())`,
-                [
-                  userId,
-                  'BRAND_DECAY_FORECAST',
-                  JSON.stringify({
-                    url: config.canonicalUrl,
-                    entityId,
-                    message: shouldTrigger.reason,
-                    actionRequired: 'Review preemptive audit results',
-                    timestamp: new Date().toISOString(),
-                  }),
-                  'high',
-                ],
-              );
-            }
-          } catch (decayErr) {
-            console.warn(`[BrandIntegrity] Phase 4 decay check failed for user ${userId}:`, decayErr);
-          }
-
-          // Extract critical threats
-          const critical = report.threats.filter((t) => t.severity === 'CRITICAL');
+          const critical = (report?.threats || []).filter((t) => t.severity === 'CRITICAL');
           if (critical.length > 0) {
             await escalateCriticalThreats(userId, critical);
           }
 
-          // Auto-remediate where possible
-          const autoFix = report.threats.filter((t) => t.autoRemediable);
-          if (autoFix.length > 0) {
-            console.log(
-              `[BrandIntegrity] Triggering auto-remediation for ${autoFix.length} threats for user ${userId}`,
-            );
-            await triggerAutoRemediation(userId, autoFix);
-          }
-
-          // Update next check time based on threat level
-          const checkInterval = critical.length > 0 ? '15 minutes' : '1 hour';
+          // Next check follows the "How often" the user picked on the Brand Check page.
           await pool.query(
             `UPDATE brand_integrity_configs
-             SET next_check_at = NOW() + $1::interval,
-                 last_report = $2,
+             SET next_check_at = NOW() + ($1::text || ' minutes')::interval,
+                 last_report = COALESCE($2::jsonb, last_report),
                  updated_at = NOW()
              WHERE user_id = $3`,
-            [checkInterval, JSON.stringify(report), userId],
+            [
+              String(intervalMinutes),
+              report || mentionOutcome
+                ? JSON.stringify({ ...(report || {}), mentions: mentionOutcome, checkedAt: new Date().toISOString() })
+                : null,
+              userId,
+            ],
           );
         } catch (userErr) {
           console.error(`[BrandIntegrity] Cycle failed for user ${userId}:`, userErr);
-          // Continue to next user instead of crashing the loop
+          await pool
+            .query(
+              `UPDATE brand_integrity_configs
+               SET next_check_at = NOW() + ($1::text || ' minutes')::interval, updated_at = NOW()
+               WHERE user_id = $2`,
+              [String(intervalMinutes), userId],
+            )
+            .catch(() => undefined);
         }
       }
       // Success: reset backoff on completion of full cycle
@@ -250,38 +329,24 @@ export function stopBrandIntegrityLoop(): void {
  * Escalate critical threats to user notifications.
  */
 async function escalateCriticalThreats(userId: string, threats: BrandThreat[]): Promise<void> {
-  const pool = getPool();
-
-  try {
-    // Insert into notifications table (already in schema)
-    for (const threat of threats) {
-      await pool.query(
-        `INSERT INTO notifications (user_id, type, payload, priority, created_at)
-         VALUES ($1, $2, $3, $4, NOW())`,
-        [
-          userId,
-          'BRAND_INTEGRITY_CRITICAL',
-          JSON.stringify({
-            threat: threat.type,
-            severity: threat.severity,
-            evidence: threat.evidence,
-            remediationPath: threat.remediationPath,
-            timestamp: new Date().toISOString(),
-          }),
-          'urgent',
-        ],
-      );
-    }
-
-    console.log(
-      `[BrandIntegrity] Escalated ${threats.length} critical threats for user ${userId}`,
-    );
-  } catch (err) {
-    console.error(
-      `[BrandIntegrity] Failed to escalate threats for user ${userId}:`,
-      err,
-    );
+  for (const threat of threats) {
+    await notifyMonitorEvent({
+      userId,
+      monitorType: 'brand_check',
+      eventType: 'brand_check_threat',
+      title: `Brand Check: ${String(threat.type).replace(/_/g, ' ').toLowerCase()}`,
+      message: String(threat.evidence || 'A critical brand issue was found in AI answers.').slice(0, 400),
+      link: `${FRONTEND_URL}/app/brand-integrity`,
+      important: true,
+      metadata: {
+        threat: threat.type,
+        severity: threat.severity,
+        affectedModels: threat.affectedModels,
+        remediationPath: threat.remediationPath,
+      },
+    });
   }
+  console.log(`[BrandIntegrity] Sent ${threats.length} critical threat alerts for user ${userId}`);
 }
 
 /**

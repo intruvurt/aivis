@@ -4,6 +4,7 @@
  * Signal-tier only.
  */
 import { getPool } from './postgresql.js';
+import { workspaceManageCondition, workspaceMemberCondition } from './workspaceSharedAccess.js';
 
 // ── Types ────────────────────────────────────────────────────────────────────
 
@@ -29,7 +30,7 @@ export interface UserBranding {
 export async function getBranding(userId: string, workspaceId: string): Promise<UserBranding | null> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM user_branding WHERE user_id = $1 AND workspace_id = $2`,
+    `SELECT * FROM user_branding WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)}`,
     [userId, workspaceId]
   );
   return rows[0] || null;
@@ -104,7 +105,7 @@ export async function upsertBranding(
 export async function deleteBranding(userId: string, workspaceId: string): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
-    `DELETE FROM user_branding WHERE user_id = $1 AND workspace_id = $2`,
+    `DELETE FROM user_branding WHERE workspace_id = $2 AND ${workspaceManageCondition(1, 2)}`,
     [userId, workspaceId]
   );
   return (rowCount ?? 0) > 0;

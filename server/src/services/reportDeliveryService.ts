@@ -1,4 +1,5 @@
 import { getPool } from './postgresql.js';
+import { workspaceManageCondition, workspaceMemberCondition } from './workspaceSharedAccess.js';
 import httpFetch from '../lib/httpClient.js';
 import { IS_PRODUCTION } from '../config/runtime.js';
 import { TIER_LIMITS, uiTierFromCanonical } from '@aivis/shared-types/server';
@@ -97,7 +98,7 @@ export async function listReportDeliveries(userId: string, workspaceId: string):
   const { rows } = await pool.query(
     `SELECT *
      FROM report_delivery_targets
-     WHERE user_id = $1 AND workspace_id = $2
+     WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)}
      ORDER BY created_at DESC`,
     [userId, workspaceId]
   );
@@ -169,7 +170,7 @@ export async function updateReportDelivery(
 ): Promise<ReportDeliveryTarget | null> {
   const pool = getPool();
   const { rows: existingRows } = await pool.query(
-    `SELECT * FROM report_delivery_targets WHERE id = $1 AND user_id = $2 AND workspace_id = $3 LIMIT 1`,
+    `SELECT * FROM report_delivery_targets WHERE id = $1 AND workspace_id = $3 AND ${workspaceMemberCondition(2, 3)} LIMIT 1`,
     [id, userId, workspaceId]
   );
   const existing = existingRows[0] as ReportDeliveryTarget | undefined;
@@ -196,7 +197,7 @@ export async function updateReportDelivery(
          include_share_link = $8,
          enabled = $9,
          updated_at = NOW()
-     WHERE id = $1 AND user_id = $2 AND workspace_id = $3
+     WHERE id = $1 AND workspace_id = $3 AND ${workspaceManageCondition(2, 3)}
      RETURNING *`,
     [id, userId, workspaceId, nextDisplayName, nextTarget, nextBranded, nextIncludePdf, nextIncludeShareLink, nextEnabled]
   );
@@ -206,7 +207,7 @@ export async function updateReportDelivery(
 export async function deleteReportDelivery(id: string, userId: string, workspaceId: string): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
-    `DELETE FROM report_delivery_targets WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+    `DELETE FROM report_delivery_targets WHERE id = $1 AND workspace_id = $3 AND ${workspaceManageCondition(2, 3)}`,
     [id, userId, workspaceId]
   );
   return (rowCount || 0) > 0;

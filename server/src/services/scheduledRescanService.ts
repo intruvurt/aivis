@@ -4,6 +4,7 @@
  * Runs a check loop every 5 minutes, executing due rescans against /api/analyze.
  */
 import { ensureMonitoringPauseSchema, notPausedSql } from './monitoringPause.js';
+import { workspaceManageCondition, workspaceMemberCondition } from './workspaceSharedAccess.js';
 import { getPool } from './postgresql.js';
 import { randomInt } from 'node:crypto';
 import { hasFeatureAccess } from '../middleware/featureGate.js';
@@ -275,7 +276,7 @@ export async function createScheduledRescan(
 export async function getScheduledRescans(userId: string, workspaceId: string): Promise<ScheduledRescan[]> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM scheduled_rescans WHERE user_id = $1 AND workspace_id = $2 ORDER BY created_at DESC`,
+    `SELECT * FROM scheduled_rescans WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)} ORDER BY created_at DESC`,
     [userId, workspaceId]
   );
   return rows;
@@ -286,7 +287,7 @@ export async function listScheduledRescanSummaries(userId: string, workspaceId: 
   const { rows } = await pool.query(
     `SELECT id, user_id, url, frequency, next_run_at, last_run_at, enabled, created_at, updated_at
        FROM scheduled_rescans
-      WHERE user_id = $1 AND workspace_id = $2
+      WHERE workspace_id = $2 AND ${workspaceMemberCondition(1, 2)}
       ORDER BY created_at DESC`,
     [userId, workspaceId]
   );
@@ -423,7 +424,7 @@ export async function autoSeedScheduledRescans(params: {
 export async function getScheduledRescanById(id: string, userId: string, workspaceId: string): Promise<ScheduledRescan | null> {
   const pool = getPool();
   const { rows } = await pool.query(
-    `SELECT * FROM scheduled_rescans WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+    `SELECT * FROM scheduled_rescans WHERE id = $1 AND workspace_id = $3 AND ${workspaceMemberCondition(2, 3)}`,
     [id, userId, workspaceId]
   );
   return rows[0] || null;
@@ -458,7 +459,7 @@ export async function updateScheduledRescan(
 
   vals.push(id, userId, workspaceId);
   const { rows } = await pool.query(
-    `UPDATE scheduled_rescans SET ${sets.join(', ')} WHERE id = $${paramIndex} AND user_id = $${paramIndex + 1} AND workspace_id = $${paramIndex + 2} RETURNING *`,
+    `UPDATE scheduled_rescans SET ${sets.join(', ')} WHERE id = $${paramIndex} AND workspace_id = $${paramIndex + 2} AND ${workspaceManageCondition(paramIndex + 1, paramIndex + 2)} RETURNING *`,
     vals
   );
   return rows[0] || null;
@@ -467,7 +468,7 @@ export async function updateScheduledRescan(
 export async function deleteScheduledRescan(id: string, userId: string, workspaceId: string): Promise<boolean> {
   const pool = getPool();
   const { rowCount } = await pool.query(
-    `DELETE FROM scheduled_rescans WHERE id = $1 AND user_id = $2 AND workspace_id = $3`,
+    `DELETE FROM scheduled_rescans WHERE id = $1 AND workspace_id = $3 AND ${workspaceManageCondition(2, 3)}`,
     [id, userId, workspaceId]
   );
   return (rowCount ?? 0) > 0;

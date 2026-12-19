@@ -1376,7 +1376,7 @@ export default function TopNav() {
                 to="/auth?mode=signup"
                 className="cta-border-highlight text-xs sm:text-sm px-3 sm:px-4 py-2 rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition whitespace-nowrap max-[390px]:px-2.5 max-[390px]:text-[11px]"
               >
-                {t('nav.checkAiPresence', 'Check AI Presence')}
+                {t('nav.checkAiPresence', 'Run Free Audit')}
               </Link>
             </>
           )}
@@ -1665,7 +1665,7 @@ export default function TopNav() {
                   onClick={() => setMobileOpen(false)}
                   className="flex items-center justify-center gap-2 px-4 py-2.5 text-sm rounded-2xl bg-orange-400 text-slate-950 font-semibold hover:bg-orange-300 transition"
                 >
-                  {t('nav.checkAiPresence', 'Check AI Presence')}
+                  {t('nav.checkAiPresence', 'Run Free Audit')}
                 </Link>
                 <Link
                   to="/auth?mode=signin"

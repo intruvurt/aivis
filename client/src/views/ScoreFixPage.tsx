@@ -444,6 +444,7 @@ type ScoreFixStatus = {
   execution_mode?: string;
   screenshot_capture_eligible?: boolean;
   screenshot_mode_default?: 'off' | 'on' | 'auto';
+  model_picker?: { available: boolean; default: string; choices: Array<{ id: string; label: string }> };
   pipeline?: {
     redis_configured?: boolean;
     github_app_configured?: boolean;
@@ -836,6 +837,7 @@ export default function ScoreFixPage() {
                       scoreFixStatus?.screenshot_capture_eligible !== false
                     }
                     defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
+                    modelPicker={scoreFixStatus?.model_picker}
                   />
                 )}
               </>
@@ -1518,6 +1520,7 @@ export default function ScoreFixPage() {
               creditCost={10}
               screenshotCaptureEligible={scoreFixStatus?.screenshot_capture_eligible !== false}
               defaultScreenshotMode={scoreFixStatus?.screenshot_mode_default || 'auto'}
+              modelPicker={scoreFixStatus?.model_picker}
             />
           </div>
         </div>

@@ -1448,6 +1448,7 @@ export async function runMigrations(): Promise<void> {
               pr_body TEXT,
               fix_plan JSONB,
               evidence_snapshot JSONB,
+              codegen_model_choice VARCHAR(48),
               error_message TEXT,
               implementation_duration_minutes INTEGER,
               checks_status VARCHAR(32) NOT NULL DEFAULT 'unknown',
@@ -7208,6 +7209,25 @@ export async function runMigrations(): Promise<void> {
             console.warn(`[DB] Incremental patch 076 skipped due to error: ${err?.message || 'unknown error'}`);
           }
 
+          // ── Patch 077: Score Fix model picker choice per job ──
+          // Alignment+ users can pick the code-gen model; the choice id is
+          // stored on the job so the queued worker runs the same model.
+          try {
+            const inc077Hash = 'inc077:auto_score_fix_jobs_codegen_model_choice';
+            if (await isPatchVersionApplied(client, inc077Hash)) {
+              console.log(`[DB] Incremental patch 077 skipped, already applied`);
+            } else {
+              await queryInSavepoint(
+                client,
+                `ALTER TABLE auto_score_fix_jobs ADD COLUMN IF NOT EXISTS codegen_model_choice VARCHAR(48)`,
+              );
+              await recordPatchVersion(client, inc077Hash);
+              console.log(`[DB] Incremental patch 077 complete`);
+            }
+          } catch (err: any) {
+            console.warn(`[DB] Incremental patch 077 skipped due to error: ${err?.message || 'unknown error'}`);
+          }
+
           // ── Patch 075: per-site isolation for audits (audits.site_id) ──
           // Ties every audit to the workspace site it was run against, via a
           // trigger, so per-site views stop using the user's last audited URL.
@@ -9641,6 +9661,7 @@ export async function runMigrations(): Promise<void> {
         pr_body TEXT,
         fix_plan JSONB,
         evidence_snapshot JSONB,
+        codegen_model_choice VARCHAR(48),
         error_message TEXT,
         implementation_duration_minutes INTEGER,
         checks_status VARCHAR(32) NOT NULL DEFAULT 'unknown',

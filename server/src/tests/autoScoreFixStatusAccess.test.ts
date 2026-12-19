@@ -110,6 +110,20 @@ describe('GET /api/auto-score-fix/status', () => {
     expect(res.body.eligible).toBe(false);
   });
 
+  it('offers a Signal user the Alignment and Signal model choices, not Agency', async () => {
+    mockEntitlements.mockResolvedValue({ features: { githubAutofixPr: true } });
+    const res = await request(makeApp()).get('/api/auto-score-fix/status');
+    expect(res.status).toBe(200);
+    expect(res.body.model_picker).toEqual({
+      available: true,
+      default: 'auto',
+      choices: [
+        { id: 'claude-haiku-5.5', label: 'Claude Haiku 5.5' },
+        { id: 'gemini-3.1-pro', label: 'Gemini 3.1 Pro' },
+      ],
+    });
+  });
+
   it('keeps every other route behind the feature gate', async () => {
     const app = makeApp();
     expect((await request(app).get('/api/auto-score-fix/jobs')).status).toBe(403);

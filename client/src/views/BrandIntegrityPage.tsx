@@ -185,6 +185,8 @@ type BrandIntegrityConfigResponse = {
   nextCheckAt: string | null;
   alertChannels: string[];
   canonicalFacts: CanonicalFact[];
+  brandName?: string | null;
+  brandDomain?: string | null;
 };
 
 type EditableCanonicalFact = {
@@ -313,7 +315,7 @@ export default function BrandIntegrityPage() {
             /\s+(?:is|was|offers|provides|helps|builds|delivers|enables|allows)\s+/i
           )[0] || '';
       setUrlInput((current) => current || firstFactUrl);
-      setBrandInput((current) => current || firstFactBrand);
+      setBrandInput((current) => current || config.brandName || firstFactBrand);
     } catch (err: any) {
       setConfigError(err.message || 'We could not load your saved facts. Please try again.');
     } finally {
@@ -352,6 +354,8 @@ export default function BrandIntegrityPage() {
           checkIntervalMinutes,
           alertChannels,
           canonicalFacts: factsPayload,
+          brandName: brandInput.trim(),
+          brandDomain: urlInput.trim(),
         }),
       });
 
@@ -1064,6 +1068,8 @@ export default function BrandIntegrityPage() {
               <div className="flex flex-wrap gap-3">
                 {[
                   { value: 'email', label: 'Email' },
+                  { value: 'in_app', label: 'In-app' },
+                  { value: 'slack', label: 'Slack' },
                   { value: 'webhook', label: 'Webhook' },
                 ].map((channel) => {
                   const checked = alertChannels.includes(channel.value);
@@ -1089,6 +1095,13 @@ export default function BrandIntegrityPage() {
                   );
                 })}
               </div>
+              <p className="text-xs text-white/50">
+                Set the Slack and webhook addresses on the{' '}
+                <Link to="/app/monitors" className="text-cyan-200 underline">
+                  Monitors page
+                </Link>
+                . Automatic searches use your free monthly mention scans and never spend credits.
+              </p>
             </div>
           </div>
 

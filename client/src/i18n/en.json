@@ -444,7 +444,9 @@
     "community": "Community",
     "tip.community": "Find Reddit discussions, review drafts, and check AI citations.",
     "brandPrompts": "Brand prompts",
-    "tip.brandPrompts": "Confirm which of your AI questions are about your brand."
+    "tip.brandPrompts": "Confirm which of your AI questions are about your brand.",
+    "monitors": "Monitors",
+    "tip.monitors": "Turn monitors on or off, set how often they run, and choose where alerts go."
   },
   "settings": {
     "title": "Settings",

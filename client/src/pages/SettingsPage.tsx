@@ -990,6 +990,10 @@ const SettingsPage: React.FC = () => {
           {activeSection === 'usage' && (
             <>
               <MonitoringPausePanel />
+              <p className="text-xs text-white/60">
+                Add, edit or remove each monitor, choose quick check or full audit, and pick email, in-app, Slack or webhook alerts on the{' '}
+                <Link to="/app/monitors" className="text-cyan-200 underline">Monitors page</Link>.
+              </p>
               <SettingsPanel glow>
                 <SettingsSectionHeader
                   icon={Activity}
@@ -1859,6 +1863,11 @@ const SettingsPage: React.FC = () => {
               {/* GDPR Actions (legacy label kept for existing DOM structure) */}
               <div className="p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10 mb-6">
                 <div className="mb-5">
+                  <p className="mb-3 text-xs text-white/60">
+                    These are account-wide switches. Alerts from each monitor (rescans, competitors, citation checks,
+                    Brand Check) are chosen per monitor on the{' '}
+                    <Link to="/app/monitors" className="text-cyan-200 underline">Monitors page</Link>.
+                  </p>
                   <NotificationPreferencesPanel />
                 </div>
                 <div className="flex items-center gap-2 mb-3">
@@ -2025,6 +2034,10 @@ const SettingsPage: React.FC = () => {
                 title="Operator Mode"
                 description="Programmatic access to citation ledger and registry outputs: API keys, webhooks, scheduled rescans, and MCP connector."
               />
+              <p className="mb-4 text-xs text-white/60">
+                All monitors, including the scheduled rescans below, are also listed on the{' '}
+                <Link to="/app/monitors" className="text-cyan-200 underline">Monitors page</Link>.
+              </p>
               <AdvancedFeaturesPanel />
 
               <div className="mt-6 p-5 rounded-xl bg-gradient-to-r from-white/5 to-white/[0.02] border border-white/10">

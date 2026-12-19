@@ -11,7 +11,6 @@ import {
   Eye,
   Globe,
   Loader2,
-  Plus,
   RefreshCw,
   Settings,
   Sparkles,
@@ -905,35 +904,25 @@ export default function CompetitorsPage() {
                 )}
               </div>
 
-              {comparisonUrl ? (
-                <CompetitorManager
-                  token={token ?? undefined}
-                  comparisonUrl={comparisonUrl}
-                  onCompetitorsChange={() => {
-                    setRefreshKey((k) => k + 1);
-                    void loadStats();
-                  }}
-                  onScanComplete={(url) => {
-                    setComparisonUrl(url);
-                    setComparisonUrlInput(url);
-                    window.localStorage.setItem(COMPETITOR_TARGET_URL_KEY, url);
-                    setRefreshKey((k) => k + 1);
-                  }}
-                />
-              ) : (
-                <div className="rounded-xl border border-white/8 bg-charcoal p-8 text-center">
-                  <Plus className="mx-auto h-8 w-8 text-white/20" />
-                  <p className="mt-3 text-sm text-white/50">
-                    Set your baseline URL above to start tracking competitors
-                  </p>
-                  <button
-                    onClick={() => navigate('/app/analyze')}
-                    className="mt-4 inline-flex items-center gap-2 rounded-lg border border-white/10 px-4 py-2 text-sm text-white/70 hover:text-white"
-                  >
-                    Run an audit first
-                  </button>
-                </div>
+              {!comparisonUrl && (
+                <p className="rounded-lg border border-white/8 bg-charcoal px-4 py-3 text-xs text-white/55">
+                  Your tracked competitors are listed below. Set your own URL above to compare them against your site.
+                </p>
               )}
+              <CompetitorManager
+                token={token ?? undefined}
+                comparisonUrl={comparisonUrl}
+                onCompetitorsChange={() => {
+                  setRefreshKey((k) => k + 1);
+                  void loadStats();
+                }}
+                onScanComplete={(url) => {
+                  setComparisonUrl(url);
+                  setComparisonUrlInput(url);
+                  window.localStorage.setItem(COMPETITOR_TARGET_URL_KEY, url);
+                  setRefreshKey((k) => k + 1);
+                }}
+              />
             </section>
           )}
 

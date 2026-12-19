@@ -324,6 +324,12 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         tooltipKey: 'sidebar.tip.team',
       },
       {
+        to: '/app/monitors',
+        labelKey: 'sidebar.monitors',
+        iconName: 'Activity',
+        tooltipKey: 'sidebar.tip.monitors',
+      },
+      {
         to: '/app/settings',
         labelKey: 'sidebar.settings',
         iconName: 'Settings',
@@ -1307,6 +1313,23 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
       ],
       primaryActionPath: '/app/settings',
       primaryActionLabel: 'Tune Settings',
+    },
+  },
+  {
+    match: 'exact',
+    path: '/app/monitors',
+    guide: {
+      title: 'Monitors',
+      section: 'Account',
+      summary: 'Every scheduled rescan, competitor monitor, citation check and Brand Check in one list.',
+      nextStep: 'Switch off what you do not need, then pick where each monitor sends its alerts.',
+      instructions: [
+        'Turn each monitor on or off and set how often it runs.',
+        'Choose quick check (no AI) or full audit (uses one monthly audit).',
+        'Pick email, in-app, Slack or webhook alerts per monitor.',
+      ],
+      primaryActionPath: '/app/monitors',
+      primaryActionLabel: 'Manage monitors',
     },
   },
   {

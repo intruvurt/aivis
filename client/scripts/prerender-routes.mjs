@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url';
 import { build } from 'esbuild';
 import { htmlToMarkdown } from './lib/html-to-markdown.mjs';
 import { buildSearchIndex, SEARCH_INDEX_PATH } from './lib/agent-search.mjs';
+import { bootSpaOverTemplate } from './lib/boot-spa-template.mjs';
 
 // Canonical Organization facts shared with index.html and the React schema builders.
 const ENTITY_FACTS = JSON.parse(
@@ -3632,7 +3633,8 @@ function prerenderHtml(route) {
     const withInjectedHead = headInsert
       ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
       : templateHtml;
-    return withInjectedHead;
+    // Same crawler HTML, but people get the real app (header, sign-up, checkout).
+    return bootSpaOverTemplate(withInjectedHead, baseHtml);
   }
 
   if (route.path === '/methodology' && fs.existsSync(methodologyTemplatePath)) {
@@ -3648,7 +3650,8 @@ function prerenderHtml(route) {
     const withInjectedHead = headInsert
       ? templateHtml.replace('</head>', `${headInsert}\n</head>`)
       : templateHtml;
-    return withInjectedHead;
+    // Same crawler HTML, but people get the real app (header, sign-up, checkout).
+    return bootSpaOverTemplate(withInjectedHead, baseHtml);
   }
 
   const canonicalPath = resolveCanonicalPath(route.path);

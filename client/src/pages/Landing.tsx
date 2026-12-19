@@ -640,6 +640,7 @@ export default function Landing() {
     .hero-badge-dot{width:5px;height:5px;border-radius:50%;background:var(--amber);animation:pulse-a 2s ease infinite;flex-shrink:0}
     .pg-h1{font-family:var(--fd);font-size:clamp(36px,5vw,64px);font-weight:800;line-height:1.04;letter-spacing:-.032em;color:var(--text);margin-bottom:22px;animation:slideUp .6s .08s ease both}
     .pg-h1 .ac-cyan{color:var(--cyan)}
+.pg-h1 .pg-h1-sub{display:block;font-size:.46em;line-height:1.3;letter-spacing:-.01em;font-weight:700;margin:12px 0;overflow-wrap:normal}
     .pg-h1 .ubar{position:relative;display:inline}
     .pg-h1 .ubar::after{content:'';position:absolute;bottom:3px;left:0;right:0;height:3px;background:linear-gradient(90deg,var(--cyan),var(--amber));border-radius:2px;animation:barReveal .55s .9s ease both;transform:scaleX(0);transform-origin:left}
     .hero-sub{font-size:clamp(15px,1.8vw,18px);line-height:1.68;color:var(--text-muted);max-width:500px;margin-bottom:34px;animation:slideUp .6s .16s ease both}
@@ -956,7 +957,11 @@ export default function Landing() {
               API
             </Link>
             <Link
-              to="/dashboard/scans/new"
+              to={
+                isSignedIn
+                  ? '/dashboard/scans/new'
+                  : '/auth?mode=signup&redirect=%2Fdashboard%2Fscans%2Fnew'
+              }
               className="pg-nav-cta"
               data-tip="Free · 60 seconds · no credit card"
             >
@@ -1036,19 +1041,20 @@ export default function Landing() {
               style={{ marginBottom: 12 }}
             >
               <p style={{ fontSize: 16, color: '#e6f6ff', lineHeight: 1.4, maxWidth: 720 }}>
-                TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool - not a
+                TL;DR: AiVIS Cite Ledger is an AI search citation readiness workflow tool, not an
                 SEO checker or generic reporting tool. It measures LLM visibility, explains why your
                 score is what it is, prioritizes the fixes that help you get cited and attributed,
-                verifies the outcome and tracks your brand progress vs competitors over time.
+                verifies the outcome and tracks your brand&apos;s progress against competitors over
+                time.
               </p>
             </div>
 
             <h1 className="pg-h1">
-              Measure AI Answers.
-              <br />
-              Understand why AI ignores your site. Fix the evidence-backed issues, then monitor
-              whether visibility improves.
-              <br />
+              Measure AI Answers.{' '}
+              <span className="pg-h1-sub">
+                Understand why AI ignores your site. Fix the evidence-backed issues, then monitor
+                whether visibility improves.
+              </span>{' '}
               <span className="ac-cyan ubar">Verify it worked.</span>
             </h1>
 
@@ -1231,7 +1237,7 @@ export default function Landing() {
           <p className="pg-sub">
             <strong>
               AiVIS.biz shows you why AI tools may not be citing your website and what to fix to
-              potentially improve citation lift, the score is just a visible guage that
+              potentially improve citation lift. The score is a visible gauge that
               strategically and semantically observes and measures what can be validated across the
               web and externally trusted as a grounded authority.
             </strong>{' '}

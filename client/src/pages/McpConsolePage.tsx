@@ -35,6 +35,7 @@ import { meetsMinimumTier, type CanonicalTier } from '@aivis/shared-types';
 import UpgradeWall from '../components/UpgradeWall.js';
 import FeatureInstruction from '../components/FeatureInstruction.js';
 import apiFetch from '../utils/api.js';
+import { countDistinctTools, mcpTierLabel } from '../utils/mcpTools.js';
 import Spinner from '../components/Spinner.js';
 import { API_URL } from '../config.js';
 
@@ -45,6 +46,10 @@ interface MCPTool {
   description: string;
   inputSchema: Record<string, unknown>;
   requiredScope?: string;
+  /** Minimum plan the server enforces for this tool (from /api/mcp/tools). */
+  min_tier?: string;
+  /** Set when this entry is another name for an existing tool. */
+  alias_of?: string | null;
 }
 
 interface MCPServerInfo {
@@ -89,18 +94,6 @@ const TOOL_ICONS: Record<string, React.ReactNode> = {
   run_citation_test: <Terminal className="h-4 w-4 text-indigo-400" />,
 };
 
-const TOOL_TIERS: Record<string, string> = {
-  run_audit: 'Starter+',
-  get_audit: 'Alignment+',
-  list_audits: 'Alignment+',
-  get_analytics: 'Alignment+',
-  get_evidence: 'Alignment+',
-  run_page_validation: 'Scorefix',
-  list_competitors: 'Signal+',
-  get_usage: 'Alignment+',
-  run_citation_test: 'Signal+',
-  validate_queries_evidence: 'Signal+',
-};
 
 const TOOL_DETAILS: Record<string, ToolDetail> = {
   run_audit: {
@@ -346,11 +339,10 @@ export default function McpConsolePage() {
 
       if (toolsRes.ok) {
         const data = await toolsRes.json();
-        setTools(Array.isArray(data) ? data : data.tools || []);
+        const list: MCPTool[] = Array.isArray(data) ? data : data.tools || [];
+        setTools(list);
         setConnectionStatus('connected');
-        setConnectionNote(
-          `Server reachable · ${(Array.isArray(data) ? data : data.tools || []).length} tools available`
-        );
+        setConnectionNote(`Server reachable · ${countDistinctTools(list)} tools available`);
       } else if (toolsRes.status === 401 || toolsRes.status === 403) {
         setConnectionStatus('failed');
         setConnectionNote('Authentication required. Add an API key to connect.');
@@ -1170,7 +1162,7 @@ export default function McpConsolePage() {
               <div className="grid gap-3 lg:grid-cols-2">
                 {group.items.map((tool) => {
                   const isExpanded = expandedTool === tool.name;
-                  const tierLabel = TOOL_TIERS[tool.name] || 'Signal+';
+                  const tierLabel = mcpTierLabel(tool);
                   const detail = getToolDetail(tool);
                   const icon = TOOL_ICONS[tool.name] || (
                     <Wrench className="h-4 w-4 text-white/40" />

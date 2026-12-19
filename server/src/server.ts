@@ -7483,7 +7483,7 @@ app.get(
 
 // ── Public fix outcomes study — real before/after from ScoreFix jobs ─────────
 // Dedicated endpoint for the benchmarks page "real user outcomes" section.
-// IQA-compliant: every stat carries n, methodology, date_range.
+// Every stat carries n, methodology and date_range.
 // In PUBLIC_ALLOWLIST so no auth needed.
 let fixOutcomeCache: { expiresAt: number; payload: FixOutcomeStudy } | null = null;
 const FIX_OUTCOME_CACHE_TTL_MS = 5 * 60_000;
@@ -7551,7 +7551,7 @@ app.get(
         to: r.latest_job ? new Date(r.latest_job).toISOString() : ts,
       };
       const positiveN = Number(r.positive_delta_count || 0);
-      const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}. Meets OMB M-19-15 §3 pre-dissemination review standards.`;
+      const methodBase = `n=${n} completed ScoreFix jobs with score_before and score_after. Date range: ${dateRange.from} – ${dateRange.to}.`;
 
       const study: FixOutcomeStudy = {
         sample_n: n,

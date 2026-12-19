@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-import { Download, Info, Loader2, ExternalLink } from 'lucide-react';
+import { Download, Info, Loader2 } from 'lucide-react';
 import { usePageMeta } from '../hooks/usePageMeta.js';
 import apiFetch from '../utils/api.js';
 import {
@@ -13,7 +13,7 @@ import {
 const PATH = '/research/ai-citation-patterns-2026';
 const TITLE = 'Original Research: AI Citation Readiness Outcomes 2026';
 const DESCRIPTION =
-  'AiVIS Cite Ledger original dataset: real before/after visibility scores from completed remediation jobs, score distribution across audited sites, and the structural blockers that most often prevent AI citation. Methodology documented to OMB M-19-15 standards.';
+  'AiVIS Cite Ledger original dataset: real before/after visibility scores from completed remediation jobs, score distribution across audited sites, and the structural blockers that most often prevent AI citation. Sample size and method are listed with every figure.';
 const BASE_URL = 'https://aivis.biz';
 
 // ─── Types (mirror server payloads) ───────────────────────────────────────────
@@ -94,7 +94,7 @@ const RESEARCH_FAQ = [
   {
     question: 'Can I cite this research?',
     answer:
-      'Yes. The dataset is published with a schema.org/Dataset descriptor and methodology documented to OMB M-19-15 §3 standards for influential statistical information. A CSV export is available for independent verification.',
+      'Yes. The dataset is published with a schema.org/Dataset descriptor, and every figure lists its sample size and computation method. A CSV export is available for independent verification.',
   },
 ];
 
@@ -286,15 +286,7 @@ export default function OriginalResearchCitationPatterns2026Page() {
             structures that most often determine whether AI answer engines cite or skip a source.
           </p>
           <p className="mt-3 text-xs text-white/40">
-            Every figure below carries its sample size and computation method.{' '}
-            <a
-              href="https://trumpwhitehouse.archives.gov/wp-content/uploads/2019/04/M-19-15.pdf"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="underline hover:text-white/70"
-            >
-              Documented to OMB M-19-15 standards <ExternalLink className="inline h-3 w-3" />
-            </a>
+            Every figure below carries its sample size and computation method.
           </p>
         </header>
 

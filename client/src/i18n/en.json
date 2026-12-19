@@ -309,7 +309,7 @@
     "queryGaps": "Query Gaps",
     "promptIntelligence": "Prompt Intelligence",
     "answerPresence": "AI Answer Check",
-    "llmTracker": "Live LLM Tracker",
+    "llmTracker": "LLM Tracker",
     "semanticQueries": "Semantic Query Library",
     "reverseEngineer": "Reverse Answers",
     "brandIntegrity": "Brand Check",

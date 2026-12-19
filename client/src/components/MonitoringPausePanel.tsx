@@ -100,9 +100,9 @@ export default function MonitoringPausePanel() {
             Background monitoring
           </h3>
           <p className="mt-1 text-xs text-white/60 leading-relaxed max-w-xl">
-            Monitoring re-scores your sites and competitors on a schedule, uses AI credits, and sends
-            email and in-app alerts. Pause it to stop all of that at once. Nothing is deleted, and
-            each monitor keeps its own setting for when you resume.
+            Monitoring re-checks your sites, competitors, citations and brand mentions on a schedule
+            and sends alerts. Full audits and citation checks use AI. Pause it to stop all of that at
+            once. Nothing is deleted, and each monitor keeps its own setting for when you resume.
           </p>
         </div>
         {loading ? (

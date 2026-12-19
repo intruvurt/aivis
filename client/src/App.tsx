@@ -151,6 +151,7 @@ const SampleReportsGalleryPage = React.lazy(() => import('./pages/SampleReportsG
 const GlossaryPage = React.lazy(() => import('./pages/GlossaryPage.js'));
 const AiVisibilityBenchmark = React.lazy(() => import('./pages/AiVisibilityBenchmark.js'));
 const NotificationsPage = React.lazy(() => import('./pages/NotificationsPage.js'));
+const MonitorsPage = React.lazy(() => import('./pages/MonitorsPage.js'));
 const Admin = React.lazy(() => import('./pages/Admin.js'));
 const TeamPage = React.lazy(() => import('./pages/TeamPage.js'));
 const ResetPassword = React.lazy(() => import('./pages/ResetPassword.js'));
@@ -1003,6 +1004,7 @@ export default function App() {
               <Route path="welcome" element={<TierWelcomePage />} />
               <Route path="compliance-dashboard" element={<ComplianceDashboardPage />} />
               <Route path="notifications" element={<NotificationsPage />} />
+              <Route path="monitors" element={<MonitorsPage />} />
               <Route path="admin" element={<AdminGuardedRoute />} />
               <Route path="team" element={<TeamPage />} />
               <Route path="agency" element={<AgencyPage />} />

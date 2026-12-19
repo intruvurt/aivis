@@ -220,9 +220,9 @@ brandIntegrityRoutes.put('/config', express.json(), async (req, res) => {
         channels: {
           brand_check: {
             email: normalizedChannels.includes('email'),
+            in_app: normalizedChannels.includes('in_app'),
+            slack: normalizedChannels.includes('slack'),
             webhook: normalizedChannels.includes('webhook'),
-            ...(Array.isArray(alertChannels) && alertChannels.includes('in_app') ? { in_app: true } : {}),
-            ...(Array.isArray(alertChannels) && alertChannels.includes('slack') ? { slack: true } : {}),
           },
         },
       });

@@ -31,6 +31,7 @@ const BANNED: RegExp[] = [
   /backend support queue/i,
   /24\/7 BI&P/,
   /framework"/,
+  /Live LLM Tracker/,
   /Redis/,
   /queue worker/i,
   /GitHub App configuration/,

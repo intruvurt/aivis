@@ -35,6 +35,7 @@ import { fetchGeekflareHTMLForCrossRef, fetchGeekflareMetaSignals, fetchScreensh
 import { persistRemoteScreenshot } from '../services/screenshotArtifactStore.js';
 import { evaluateRules, computeScore, persistRuleResults, persistScoreSnapshot, FAMILY_WEIGHT } from '../services/audit/ruleEngine.js';
 import { canonicalLabelsForFamilies } from '../services/scoring/avsV3Registry.js';
+import { evaluateSampleReportEligibility } from '../services/sampleReportEligibility.js';
 import type { RuleResult, ScoreSnapshot } from '../services/audit/ruleEngine.js';
 import {
   assertScoreIntegrity,
@@ -3384,6 +3385,11 @@ async function runSingleJobInner(
       });
       (finalResult as Record<string, unknown>).structural_score = structuralForGap;
       (finalResult as Record<string, unknown>).authority_score = scoreSnapshot?.authority_score ?? null;
+      // Publication eligibility for /sample-reports, recorded with the policy version.
+      (finalResult as Record<string, unknown>).sample_report_eligibility = evaluateSampleReportEligibility(
+        finalResult as Record<string, unknown>,
+        (finalResult as Record<string, unknown>).visibility_score ?? scoreSnapshot?.finalScore,
+      );
       // Coverage travels with the score so the UI can show how much was checked.
       (finalResult as Record<string, unknown>).scoring_coverage = scoreSnapshot?.scoring_coverage
         ? {

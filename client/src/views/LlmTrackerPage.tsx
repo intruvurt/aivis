@@ -84,7 +84,7 @@ export default function LlmTrackerPage() {
   return (
     <AppPageFrame
       icon={Activity}
-      title="Live LLM Tracker"
+      title="LLM Tracker"
       subtitle="Per-prompt citation tracking across ChatGPT, Perplexity, Claude, and Google AI — rank, sentiment, visibility, the brands each engine names, and the sources it cites. Built from your real citation tests."
     >
       <section className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 sm:p-5">

@@ -1,4 +1,5 @@
 import type { Request, Response } from 'express';
+import { DEFAULT_ALERT_RULES, DETECTABLE_SIGNAL_TYPES } from '../services/competitorChangeEvents.js';
 import { getPool } from '../services/postgresql.js';
 import { workspaceMemberCondition } from '../services/workspaceSharedAccess.js';
 import { callAIProvider, PROVIDERS } from '../services/aiProviders.js';
@@ -1540,7 +1541,7 @@ export async function getAlertRules(req: Request, res: Response) {
 
     if (rows.length === 0) {
       return res.json({
-        signal_types: ['pricing', 'feature', 'company'],
+        signal_types: [...DEFAULT_ALERT_RULES.signalTypes],
         materiality_threshold: 'medium',
         email_enabled: true,
         slack_enabled: false,
@@ -1572,10 +1573,16 @@ export async function upsertAlertRules(req: Request, res: Response) {
       quiet_hours_end,
     } = req.body as Record<string, unknown>;
 
-    const validSignals = new Set(['pricing', 'feature', 'messaging', 'company', 'content', 'hiring', 'social']);
+    // Only change types the competitor monitor can actually detect.
+    const validSignals = new Set<string>(DETECTABLE_SIGNAL_TYPES);
     const safeSignals = Array.isArray(signal_types)
       ? signal_types.filter((s) => validSignals.has(String(s)))
-      : ['pricing', 'feature', 'company'];
+      : [...DEFAULT_ALERT_RULES.signalTypes];
+    const safeHour = (v: unknown): number | null => {
+      if (v === null || v === undefined || v === '') return null;
+      const n = Number(v);
+      return Number.isInteger(n) && n >= 0 && n <= 23 ? n : null;
+    };
     const validMat = new Set(['high', 'medium', 'all']);
     const safeMat = validMat.has(String(materiality_threshold)) ? String(materiality_threshold) : 'medium';
 
@@ -1600,8 +1607,8 @@ export async function upsertAlertRules(req: Request, res: Response) {
         Boolean(email_enabled ?? true),
         Boolean(slack_enabled ?? false),
         slack_webhook_url ? String(slack_webhook_url).slice(0, 512) : null,
-        quiet_hours_start != null ? Number(quiet_hours_start) : null,
-        quiet_hours_end != null ? Number(quiet_hours_end) : null,
+        safeHour(quiet_hours_start),
+        safeHour(quiet_hours_end),
       ],
     );
     return res.json(rows[0]);

@@ -1,5 +1,6 @@
 import { getPool } from './postgresql.js';
 import { deriveAuditLifecycle, toAuditStorageStatus } from './auditLifecycle.js';
+import { evaluateSampleReportEligibility } from './sampleReportEligibility.js';
 
 const LIVE_CHECK_FIELDS = [
   'answer_presence',
@@ -49,6 +50,8 @@ export async function patchAuditResult(
     const merged: Record<string, unknown> = { ...current, ...patch };
     const lifecycle = deriveAuditLifecycle(merged);
     merged.audit_lifecycle = lifecycle;
+    // Re-evaluate public sample-report eligibility whenever the report state changes.
+    merged.sample_report_eligibility = evaluateSampleReportEligibility(merged, merged.visibility_score);
     await q.query(
       `UPDATE audits SET result = $1::jsonb, status = $2, updated_at = NOW() WHERE id = $3`,
       [JSON.stringify(merged), toAuditStorageStatus(lifecycle), auditId],

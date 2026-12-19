@@ -1,7 +1,7 @@
 import { createHash } from 'crypto';
 import { scrapeWebsite } from './scraper.js';
 
-type ChangeSnapshot = {
+export type ChangeSnapshot = {
   pageTitle: string;
   metaDescription: string;
   h1Count: number;

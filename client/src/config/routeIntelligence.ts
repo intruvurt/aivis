@@ -1010,7 +1010,7 @@ const ROUTE_GUIDES: RouteGuideRule[] = [
     match: 'exact',
     path: '/app/llm-tracker',
     guide: {
-      title: 'Live LLM Tracker',
+      title: 'LLM Tracker',
       section: 'Visibility',
       summary:
         'Per-prompt citation tracking across ChatGPT, Perplexity, Claude and Google AI: whether you are named, your rank, sentiment, and the sources each engine cites.',

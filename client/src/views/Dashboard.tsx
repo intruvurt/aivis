@@ -2,6 +2,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { EmptyStateDashboard, EmptyStateScanHistory } from '../components/EmptyState.js';
 import AeoContextPanel from '../components/AeoContextPanel.js';
 import ScoreRing from '../components/ScoreRing.js';
+import ScoringCoverageNote, { type ScoringCoverageInput } from '../components/scoring/ScoringCoverageNote.js';
 import CategoryBreakdown, { deriveCategoryGrades } from '../components/CategoryBreakdown.js';
 import { useAnalysisStore } from '../stores/analysisStore.js';
 import { Link } from 'react-router-dom';
@@ -108,6 +109,7 @@ type AuditRecord = {
   overallScore?: number;
   visibility_score?: number;
   visibilityStatus?: string;
+  scoring_coverage?: ScoringCoverageInput | null;
 };
 
 function normalizeAudits(payload: any): AuditRecord[] {
@@ -139,6 +141,7 @@ function normalizeAudits(payload: any): AuditRecord[] {
           ? item.overallScore
           : undefined,
     visibilityStatus: item?.visibilityStatus || item?.summary,
+    scoring_coverage: item?.scoring_coverage ?? null,
   }));
 }
 
@@ -595,6 +598,7 @@ export default function Dashboard() {
               Latest verdict{' '}
               <InfoTip text="Your most recent visibility score across ten weighted scoring families. Hard-blocker caps flag critical gaps that prevent AI citation." />
             </p>
+            <ScoringCoverageNote coverage={primaryAudit.scoring_coverage} />
 
             <div className="flex flex-col gap-6 sm:flex-row sm:items-start">
               {/* Score ring */}

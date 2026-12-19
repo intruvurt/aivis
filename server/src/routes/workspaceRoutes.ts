@@ -2,6 +2,7 @@ import { Router, Request, Response } from 'express';
 import { body, validationResult } from 'express-validator';
 import { authRequired } from '../middleware/authRequired.js';
 import { workspaceRequired } from '../middleware/workspaceRequired.js';
+import { workspaceParamGuard } from '../middleware/workspaceParamGuard.js';
 import { requireWorkspacePermission } from '../middleware/workspacePermission.js';
 import { normalizeSiteDomain } from '../utils/siteDomain.js';
 import { REASSIGN_AUDITS_FOR_SITE_SQL } from '../services/siteScopeSchema.js';
@@ -47,7 +48,8 @@ function getOwnerTierLimits(ownerTier: string) {
 }
 
 router.use(authRequired);
-router.use('/:workspaceId', workspaceRequired);
+// /sites and /invites are routes of their own; see workspaceParamGuard.
+router.use('/:workspaceId', workspaceParamGuard);
 
 router.get('/', async (req: Request, res: Response) => {
   try {

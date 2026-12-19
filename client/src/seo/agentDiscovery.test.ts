@@ -246,7 +246,8 @@ describe('public agent discovery files', () => {
   });
 
   it('_headers serves the new files with the right content types', () => {
-    const headers = fs.readFileSync(pub('_headers'), 'utf8');
+    // Normalize CRLF so the check also passes on Windows checkouts (core.autocrlf).
+    const headers = fs.readFileSync(pub('_headers'), 'utf8').replace(/\r\n/g, '\n');
     expect(headers).toMatch(/\/auth\.md\n\s+Content-Type: text\/markdown/);
     expect(headers).toMatch(/\/\.well-known\/ai-catalog\.json\n\s+Content-Type: application\/json/);
     expect(headers).toMatch(/\/\.well-known\/poppy\.json\n\s+Content-Type: application\/json/);

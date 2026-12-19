@@ -33,6 +33,7 @@
  */
 
 import { writeFileSync } from 'node:fs';
+import { isTokenExpired, requestWithRenewal } from './probe-auth.mjs';
 
 const BASE = (process.env.AIVIS_API_BASE || 'https://api.aivis.biz').replace(/\/+$/, '');
 const DELAY_MS = Number(process.env.PROBE_DELAY_MS || 800);
@@ -285,6 +286,7 @@ function leakedMarkers(text, owner, requestedId) {
 
 function judgeCross(res, owner, requestedId, opts = {}) {
   const text = res.text || '';
+  if (isTokenExpired(res)) return ['SKIP', 'login expired and could not be renewed'];
   if (res.status === 0) return ['WARN', 'network error'];
   if (res.status >= 500) return ['WARN', 'server error instead of a clean deny'];
   if ([400, 401, 403, 404, 405, 410, 422].includes(res.status)) return ['PASS', 'denied'];
@@ -297,6 +299,15 @@ function judgeCross(res, owner, requestedId, opts = {}) {
   if (empty) return ['PASS', `${res.status} but empty body`];
   return ['WARN', `${res.status} with a body but no known marker of the other account; review evidence`];
 }
+
+// Authenticated GET for a tenant. Signs in again once if the token has expired.
+const renewLogin = async (t) => {
+  if (!t.creds) return null;
+  const r = await http('POST', '/api/auth/login', { body: t.creds });
+  return r.json?.data?.token || r.json?.token || null;
+};
+const authed = (t, path, opts = {}) =>
+  requestWithRenewal(t, (token) => http('GET', path, { ...opts, token }), renewLogin);
 
 async function crossChecks(attacker, owner) {
   const dir = `${attacker.label}->${owner.label}`;
@@ -311,16 +322,16 @@ async function crossChecks(attacker, owner) {
     for (const id of ids) {
       const url = tpl.replace('{id}', encodeURIComponent(id));
       // Control: does the owner itself get the resource? If not, the cross test proves little.
-      const control = await http('GET', url, { token: owner.token });
+      const control = await authed(owner, url);
       const controlOk = control.status >= 200 && control.status < 300;
 
-      const r1 = await http('GET', url, { token: attacker.token });
+      const r1 = await authed(attacker, url);
       let [v1, why1] = judgeCross(r1, owner, id, opts);
       if (v1 === 'PASS' && !controlOk) why1 += `; inconclusive: owner itself got ${control.status}`;
       record({ check: 'cross-id', direction: dir, kind, url, status: r1.status, controlStatus: control.status, verdict: v1, reason: why1, evidence: snippet(r1.text) });
 
       if (ownerWs) {
-        const r2 = await http('GET', url, { token: attacker.token, headers: { 'X-Workspace-Id': ownerWs } });
+        const r2 = await authed(attacker, url, { headers: { 'X-Workspace-Id': ownerWs } });
         const [v2, why2] = judgeCross(r2, owner, id, opts);
         record({ check: 'cross-header', direction: dir, kind, url, header: `X-Workspace-Id=${ownerWs}`, status: r2.status, verdict: v2, reason: why2, evidence: snippet(r2.text) });
       }
@@ -350,7 +361,11 @@ async function listLeakChecks(attacker, owner) {
       variants.push({ name: 'list+foreign-query', url: `${p}${sep}workspaceId=${ownerWs}&workspace_id=${ownerWs}&team=true`, headers: { 'X-Workspace-Id': ownerWs } });
     }
     for (const v of variants) {
-      const r = await http('GET', v.url, { token: attacker.token, headers: v.headers });
+      const r = await authed(attacker, v.url, { headers: v.headers });
+      if (isTokenExpired(r)) {
+        record({ check: v.name, direction: dir, url: v.url, status: r.status, verdict: 'SKIP', reason: 'login expired and could not be renewed', evidence: snippet(r.text) });
+        continue;
+      }
       if (!(r.status >= 200 && r.status < 300)) {
         record({ check: v.name, direction: dir, url: v.url, status: r.status, verdict: r.status >= 500 ? 'WARN' : 'PASS', reason: r.status >= 500 ? 'server error' : 'not readable', evidence: snippet(r.text) });
         continue;
@@ -372,6 +387,7 @@ async function signIn(t, prefix) {
     const tok = r.json?.data?.token || r.json?.token;
     if (!tok) throw new Error(`login for account ${prefix} failed: HTTP ${r.status} ${snippet(r.text)}`);
     t.token = tok;
+    t.creds = { email, password };
   }
   const me = await http('GET', '/api/auth/me', { token: t.token });
   const u = me.json?.data?.user || me.json?.user || me.json?.data || me.json;
@@ -383,11 +399,11 @@ async function signIn(t, prefix) {
 
 async function collect(t) {
   for (const l of LISTS) {
-    const r = await http('GET', l.path, { token: t.token });
+    const r = await authed(t, l.path);
     t.lists[l.path] = r.status;
     if (r.status >= 200 && r.status < 300) harvest(t, l.kind, r.json);
   }
-  const me = await http('GET', '/api/auth/me', { token: t.token });
+  const me = await authed(t, '/api/auth/me');
   harvest(t, null, me.json);
 }
 

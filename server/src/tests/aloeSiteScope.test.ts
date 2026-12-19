@@ -82,6 +82,80 @@ describe('ALOE routes scoped by site', () => {
     expect(mockPoolQuery).not.toHaveBeenCalled();
   });
 
+  it('GET /dashboard without site_id describes only the latest audit domain, from that one audit', async () => {
+    const latest = {
+      id: 'audit_latest',
+      url: 'https://www.saashub.com/',
+      visibility_score: 91,
+      created_at: '2026-12-18T10:00:00Z',
+      result: {
+        category_grades: [
+          { label: 'Schema & Structured Data', score: 40, grade: 'D' },
+          { label: 'Authority & E-E-A-T', score: 88.4, grade: 'B+' },
+          { label: '', score: 10 },
+        ],
+        evidence_records: [
+          { evidence_id: 'EV-1', label: 'JSON-LD blocks', status: 'missing' },
+          { label: 'no id, left out' },
+        ],
+        recommendations: [{ title: 'Add FAQPage schema', description: 'No JSON-LD', evidence_ids: ['EV-1'] }],
+      },
+    };
+    mockTenantQuery.mockImplementation(async (sql: string) => {
+      if (/FROM audits/.test(sql) && /LIMIT 1/.test(sql) && /SELECT id, url/.test(sql)) return { rows: [latest] };
+      if (/SELECT visibility_score/.test(sql)) return { rows: [{ visibility_score: 85 }] };
+      return { rows: [] };
+    });
+
+    const res = await request(makeApp()).get('/api/aloe/dashboard');
+    expect(res.status).toBe(200);
+    expect(res.body.hero).toMatchObject({
+      visibility_score: 91,
+      previous_visibility_score: 85,
+      audit_id: 'audit_latest',
+      focus_domain: 'saashub.com',
+      site: null,
+    });
+    expect(res.body.families).toEqual([
+      { name: 'Schema & Structured Data', score: 40, weight: 18, grade: 'D' },
+      { name: 'Authority & E-E-A-T', score: 88, weight: 12, grade: 'B+' },
+    ]);
+    expect(res.body.evidence).toEqual([{ evidence_id: 'EV-1', label: 'JSON-LD blocks', status: 'missing' }]);
+    expect(res.body.gaps.total_gaps).toBe(1);
+    expect(res.body.gaps.by_type.find((g: any) => g.type === 'missing_schema').count).toBe(1);
+
+    // Everything after the latest-audit lookup is limited to that audit's domain.
+    const [, ...laterAudits] = auditCalls();
+    expect(laterAudits.length).toBeGreaterThan(0);
+    for (const [sql, params] of laterAudits) {
+      expect(sql).toMatch(/aivis_site_host\(url\)/);
+      expect(params.slice(0, 2)).toEqual(['user_1', 'saashub.com']);
+    }
+    const cts = citationCalls();
+    expect(cts.length).toBeGreaterThan(0);
+    for (const [sql, params] of cts) {
+      expect(sql).toMatch(/aivis_site_host\(ct\.url\)/);
+      expect(params).toEqual(['user_1', 'saashub.com']);
+    }
+    // The previous-score lookup excludes the latest audit itself.
+    const prev = laterAudits.find(([sql]) => /SELECT visibility_score/.test(sql))!;
+    expect(prev[1]).toContain('audit_latest');
+  });
+
+  it('GET /dashboard shows no delta and no families when the audit stored none', async () => {
+    mockTenantQuery.mockImplementation(async (sql: string) => {
+      if (/SELECT id, url/.test(sql))
+        return { rows: [{ id: 'a1', url: 'https://example.com', visibility_score: 50, created_at: '2026-12-01', result: {} }] };
+      return { rows: [] };
+    });
+    const res = await request(makeApp()).get('/api/aloe/dashboard');
+    expect(res.status).toBe(200);
+    expect(res.body.hero.previous_visibility_score).toBeNull();
+    expect(res.body.families).toEqual([]);
+    expect(res.body.evidence).toEqual([]);
+    expect(res.body.gaps).toMatchObject({ total_gaps: 0, evidence_status: 'no_completed_audit_recommendations' });
+  });
+
   it("refuses a site from a workspace the user isn't in, before reading any audit", async () => {
     mockPoolQuery.mockResolvedValue({ rows: [] });
     for (const path of ['/dashboard', '/gaps', '/pages']) {

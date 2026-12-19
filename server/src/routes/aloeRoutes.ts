@@ -30,6 +30,8 @@ import { resolveTenantContext } from '../middleware/tenantContext.js';
 import { loadAccessibleAuditWithColumns } from '../services/auditAccess.js';
 import { aloeAutofixRouter } from './aloe/autofix.js';
 import { meetsMinimumTier } from '@aivis/shared-types/server';
+import { classifyAuditGaps, hostOfAuditUrl } from '../services/aloeGapClassifier.js';
+import { CANONICAL_WEIGHTS_BY_LABEL } from '../services/scoring/avsV3Registry.js';
 
 const router = Router();
 // authRequired → workspaceRequired → resolveTenantContext binds workspace GUC for RLS
@@ -102,25 +104,93 @@ router.get('/dashboard', async (req: Request, res: Response) => {
   try {
     const site = await requestSite(req, res);
     if (site === undefined) return;
-    const auditParams: unknown[] = [uid];
-    const auditSite = auditSiteSql(site, auditParams);
-    const ctParams: unknown[] = [uid];
-    const ctSite = citationSiteSql(site, ctParams);
+    const latestParams: unknown[] = [uid];
+    const latestSite = auditSiteSql(site, latestParams);
 
     // Latest audit of the picked site (or of the user when no site is picked)
     const auditRow = await tenantQuery(
       `SELECT id, url, visibility_score, created_at, result
          FROM audits
          WHERE user_id = $1
-           AND status IN ('complete', 'completed')${auditSite}
+           AND status IN ('complete', 'completed')${latestSite}
          ORDER BY created_at DESC
          LIMIT 1`,
-      auditParams,
+      latestParams,
     )
       .then((r: any) => r.rows[0] || null);
 
+    // Every other number on Home describes the same site as the hero score.
+    // With no site picked that is the latest audit's domain: citation rate,
+    // missed prompts and the trend used to mix every domain the user ever
+    // audited (often competitors) under one "your site" heading.
+    const focusDomain: string | null = site ? site.domain : hostOfAuditUrl(auditRow?.url);
+    const focus: SiteScope | null =
+      site ?? (focusDomain ? { siteId: '', domain: focusDomain, workspaceId: '' } : null);
+
+    const auditParams: unknown[] = [uid];
+    let auditSite = '';
+    if (site) {
+      auditSite = auditSiteSql(site, auditParams);
+    } else if (focusDomain) {
+      auditParams.push(focusDomain);
+      auditSite = ` AND ${urlInSiteDomainSql('url', `$${auditParams.length}`)}`;
+    }
+    const ctParams: unknown[] = [uid];
+    const ctSite = citationSiteSql(focus, ctParams);
+
     const visScore = Number(auditRow?.visibility_score ?? 0);
     const result: any = auditRow?.result ?? {};
+
+    // Score of the audit before the latest one, same site, for a real delta.
+    let previousScore: number | null = null;
+    if (auditRow?.id) {
+      try {
+        const prevParams = [...auditParams, auditRow.id, auditRow.created_at];
+        const prevRow = await tenantQuery(
+          `SELECT visibility_score
+             FROM audits
+             WHERE user_id = $1
+               AND status IN ('complete', 'completed')
+               AND visibility_score IS NOT NULL${auditSite}
+               AND id <> $${prevParams.length - 1}
+               AND created_at <= $${prevParams.length}
+             ORDER BY created_at DESC
+             LIMIT 1`,
+          prevParams,
+        ).then((r: any) => r.rows[0] || null);
+        if (prevRow && Number.isFinite(Number(prevRow.visibility_score))) {
+          previousScore = Number(prevRow.visibility_score);
+        }
+      } catch {
+        // non-fatal: Home then shows no delta
+      }
+    }
+
+    // Scoring families and evidence come from the SAME audit row as the hero
+    // score. Home used to read them from /api/audits, which never returns
+    // evidence, so the breakdown sat at 0 under a 91 headline.
+    const families = (Array.isArray(result?.category_grades) ? result.category_grades : [])
+      .map((g: any) => {
+        const name = String(g?.label ?? g?.category ?? g?.name ?? '').trim();
+        const score = Number(g?.score);
+        if (!name || !Number.isFinite(score)) return null;
+        return {
+          name,
+          score: Math.max(0, Math.min(100, Math.round(score))),
+          weight: CANONICAL_WEIGHTS_BY_LABEL[name] ?? null,
+          grade: g?.grade ? String(g.grade) : null,
+        };
+      })
+      .filter(Boolean);
+    const evidence = (Array.isArray(result?.evidence_records) ? result.evidence_records : [])
+      .filter((e: any) => e && typeof e.evidence_id === 'string' && e.evidence_id)
+      .slice(0, 6)
+      .map((e: any) => ({
+        evidence_id: String(e.evidence_id),
+        label: String(e.label || e.key || e.category || '').slice(0, 160),
+        status: String(e.status || ''),
+      }));
+    const gaps = classifyAuditGaps(result?.recommendations);
 
     // Compute citation rate from cite_ledger if available
     let ledgerDbError = false;
@@ -230,12 +300,30 @@ router.get('/dashboard', async (req: Request, res: Response) => {
         citation_rate: citationRate,
         missed_prompts: missedPrompts,
         fixes_applied: fixesApplied,
+        previous_visibility_score: previousScore,
+        audit_id: auditRow?.id ? String(auditRow.id) : null,
         scanned_url: auditRow?.url ?? null,
+        focus_domain: focusDomain,
         site: site ? { id: site.siteId, domain: site.domain } : null,
         last_scan_at: auditRow?.created_at ? new Date(auditRow.created_at).toISOString() : null,
       },
       trend,
       opportunities,
+      families,
+      evidence,
+      gaps: {
+        total_gaps: gaps.total_gaps,
+        evidence_status: gaps.evidence_status,
+        by_type: gaps.by_type.map((g) => ({
+          type: g.gap_type,
+          label: g.label,
+          count: g.count,
+          severity: g.severity,
+          fix_preview: g.fix_label,
+          examples: g.examples,
+          evidence_ids: g.evidence_ids,
+        })),
+      },
       loop_status: 'idle' as const,
       ...(ledgerDbError ? { data_warning: 'citation_data_unavailable' } : {}),
     });

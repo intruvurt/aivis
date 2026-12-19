@@ -5,11 +5,14 @@
 // denial, so the probe must sign in again and retry, and must not count the
 // 401 as a PASS. If no live login is available the check is SKIP.
 
-export const EXPIRED_MARK = 'TOKEN_EXPIRED';
+export const EXPIRED_MARK = "TOKEN_EXPIRED";
 
 export function isTokenExpired(res) {
   if (!res || res.status !== 401) return false;
-  return res.json?.code === EXPIRED_MARK || String(res.text || '').includes(EXPIRED_MARK);
+  return (
+    res.json?.code === EXPIRED_MARK ||
+    String(res.text || "").includes(EXPIRED_MARK)
+  );
 }
 
 // `call(token)` performs one request. `renew(tenant)` signs in again and returns

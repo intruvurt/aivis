@@ -83,3 +83,25 @@ export function scoreDeltaLabel(
   if (diff === 0) return { text: 'No change vs last audit', up: true };
   return { text: `${diff > 0 ? '+' : ''}${diff} vs last audit`, up: diff > 0 };
 }
+
+/**
+ * Score Fix wizard for one audit (opens on ?audit=), or the wizard on its own
+ * when there is no audit yet.
+ */
+export function scoreFixPath(auditId: string | null | undefined, source: string): string {
+  const src = encodeURIComponent(source);
+  const id = String(auditId ?? '').trim();
+  return id
+    ? `/app/score-fix?audit=${encodeURIComponent(id)}&source=${src}`
+    : `/app/score-fix?wizard=1&source=${src}`;
+}
+
+/**
+ * A same-app path from an API response, or null. Only "/app/..." paths pass,
+ * so a response can never send the browser to another origin.
+ */
+export function safeAppPath(path: unknown): string | null {
+  const p = String(path ?? '').trim();
+  if (!p.startsWith('/app/') || p.startsWith('//') || /[\\\s]/.test(p)) return null;
+  return p;
+}

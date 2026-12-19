@@ -1,5 +1,5 @@
 import React, { useEffect, useMemo, useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 import {
   Zap,
   Brain,
@@ -40,7 +40,9 @@ import {
 import { hasPlanAccess } from '../utils/planAccess.js';
 import {
   promptRowsForDomain,
+  safeAppPath,
   scoreDeltaLabel,
+  scoreFixPath,
   urlInDomain,
   type LedgerPromptInput,
 } from '../utils/aloeDashboard.js';
@@ -119,10 +121,12 @@ interface DashboardData {
   loop_status: string;
 }
 
-interface RunAllJob {
-  pipeline_run_id: string;
-  stages: string[];
-  status: string;
+/** POST /api/aloe/autofix/run-all: it opens a wizard, it never starts a job. */
+interface RunAllResponse {
+  success?: boolean;
+  error?: string;
+  message?: string;
+  remediation_wizard?: { path?: string };
 }
 
 interface DashboardAlert {
@@ -399,8 +403,7 @@ export default function ALOEDashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [loading, setLoading] = useState(true);
   const [running, setRunning] = useState(false);
-  const [runJob, setRunJob] = useState<RunAllJob | null>(null);
-  const [fixingId, setFixingId] = useState<string | null>(null);
+  const navigate = useNavigate();
   const [error, setError] = useState<string | null>(null);
   const [ledgerPrompts, setLedgerPrompts] = useState<LedgerPromptInput[]>([]);
   const [liveNotifications, setLiveNotifications] = useState<LiveNotification[]>([]);
@@ -499,20 +502,22 @@ export default function ALOEDashboardPage() {
 
   const handleRunAll = async () => {
     setRunning(true);
-    setRunJob(null);
     try {
       const r = await apiFetch('/api/aloe/autofix/run-all', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({ mode: 'safe', ...(activeSiteId ? { site_id: activeSiteId } : {}) }),
       });
-      const job: RunAllJob & { remediation_wizard?: { path?: string } } = await r.json();
-      setRunJob(job);
-      const wizardPath = job?.remediation_wizard?.path;
-      if (wizardPath) {
-        window.location.assign(wizardPath);
-        return;
+      const job: RunAllResponse | null = await r.json().catch(() => null);
+      // An error body (403, 400 "no prior audit") used to be stored as a job
+      // and shown as "Pipeline started · run undefined".
+      if (!r.ok || !job || job.success === false) {
+        throw new Error(job?.error || job?.message || `Auto-fix could not start (${r.status})`);
       }
+      const wizardPath = safeAppPath(job.remediation_wizard?.path);
+      if (!wizardPath) throw new Error('Auto-fix did not return a next step.');
+      navigate(wizardPath);
+      return;
     } catch (err: any) {
       const msg = err?.message || 'Auto-fix pipeline failed to start';
       const isQueueDown = /503|queue unavailable|redis/i.test(msg);
@@ -524,28 +529,6 @@ export default function ALOEDashboardPage() {
     }
   };
 
-  const handleFix = async (promptId: string) => {
-    setFixingId(promptId);
-    try {
-      const r = await apiFetch(`/api/aloe/autofix/${promptId}`, { method: 'POST' });
-      if (!r.ok) {
-        const body = await r.json().catch(() => ({}));
-        const msg = body?.error || `Fix failed (${r.status})`;
-        if (r.status === 503) {
-          toast.error('Fixes are temporarily unavailable. Try again shortly.', {
-            duration: 6000,
-          });
-        } else {
-          toast.error(msg, { duration: 5000 });
-        }
-      }
-    } catch (err: any) {
-      toast.error(err?.message || 'Fix request failed', { duration: 5000 });
-    } finally {
-      setFixingId(null);
-    }
-  };
-
   const hero = data?.hero ?? {
     visibility_score: 0,
     citation_rate: 0,
@@ -554,6 +537,7 @@ export default function ALOEDashboardPage() {
   };
   const trend = data?.trend ?? [];
   const opportunities: OpportunityItem[] = data?.opportunities ?? [];
+  const scoreFixHref = scoreFixPath(hero.audit_id, 'aloe-home');
   // Domain every card on this page describes: the picked site, or the domain
   // of the latest audit. Rows from other domains are left out.
   const focusDomain = hero.focus_domain ?? null;
@@ -743,20 +727,6 @@ export default function ALOEDashboardPage() {
         </div>
       }
     >
-      {/* Pipeline job status */}
-      {runJob && (
-        <div className="mb-5 flex items-center gap-3 rounded-xl border border-[color:var(--signal-dim)] bg-[color:var(--signal-glow)] px-4 py-3">
-          <CheckCircle2 className="h-4 w-4 text-[color:var(--signal)] flex-shrink-0" />
-          <span className="text-sm text-[color:var(--text-dim)]">
-            Pipeline started · run{' '}
-            <code className="font-mono text-[color:var(--amber)]">{runJob.pipeline_run_id}</code>
-            {runJob.stages?.length > 0 && (
-              <span className="ml-1">· {runJob.stages.join(' → ')}</span>
-            )}
-          </span>
-        </div>
-      )}
-
       {/* Which site these numbers describe */}
       {focusDomain ? (
         <div
@@ -1095,18 +1065,19 @@ export default function ALOEDashboardPage() {
                             {op.fix_strategy}
                           </p>
                         </div>
-                        <button
-                          onClick={() => handleFix(op.prompt_id)}
-                          disabled={fixingId === op.prompt_id}
-                          className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--text-dim)] hover:text-[color:var(--text)] transition disabled:opacity-50"
+                        {/* Used to POST the citation test id to
+                            /api/aloe/autofix/:issueId, which only takes audit
+                            issue ids, so every click failed with
+                            "issue_not_found". Fixes start in the Score Fix
+                            wizard for the audit this page describes. */}
+                        <Link
+                          to={scoreFixHref}
+                          aria-label={`Fix: ${op.prompt_text}`}
+                          className="flex-shrink-0 inline-flex items-center gap-1.5 rounded-lg border border-[color:var(--border)] bg-[color:var(--bg-elevated)] px-2.5 py-1.5 text-xs font-medium text-[color:var(--text-dim)] hover:text-[color:var(--text)] transition"
                         >
-                          {fixingId === op.prompt_id ? (
-                            <Loader2 className="h-3 w-3 animate-spin" />
-                          ) : (
-                            <Zap className="h-3 w-3" />
-                          )}
+                          <Zap className="h-3 w-3" />
                           Fix
-                        </button>
+                        </Link>
                       </div>
                     </div>
                   );

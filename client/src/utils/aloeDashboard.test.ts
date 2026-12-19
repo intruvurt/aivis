@@ -1,5 +1,12 @@
 import { describe, expect, it } from 'vitest';
-import { hostOf, promptRowsForDomain, scoreDeltaLabel, urlInDomain } from './aloeDashboard';
+import {
+  hostOf,
+  promptRowsForDomain,
+  safeAppPath,
+  scoreDeltaLabel,
+  scoreFixPath,
+  urlInDomain,
+} from './aloeDashboard';
 
 describe('hostOf / urlInDomain', () => {
   it('normalises host like the server', () => {
@@ -74,5 +81,28 @@ describe('scoreDeltaLabel', () => {
   it('shows nothing when there is no earlier audit', () => {
     expect(scoreDeltaLabel(91, null)).toBeUndefined();
     expect(scoreDeltaLabel(91, undefined)).toBeUndefined();
+  });
+});
+
+describe('scoreFixPath', () => {
+  it('opens the Score Fix wizard on the audit when there is one', () => {
+    expect(scoreFixPath('a b', 'aloe-home')).toBe('/app/score-fix?audit=a%20b&source=aloe-home');
+  });
+  it('opens the wizard on its own without an audit', () => {
+    expect(scoreFixPath(null, 'aloe-home')).toBe('/app/score-fix?wizard=1&source=aloe-home');
+    expect(scoreFixPath('  ', 'aloe-home')).toBe('/app/score-fix?wizard=1&source=aloe-home');
+  });
+});
+
+describe('safeAppPath', () => {
+  it('accepts in-app paths', () => {
+    expect(safeAppPath('/app/score-fix?wizard=1&url=https%3A%2F%2Fx.com')).toBe(
+      '/app/score-fix?wizard=1&url=https%3A%2F%2Fx.com',
+    );
+  });
+  it('rejects anything that could leave the app or does not exist', () => {
+    for (const bad of ['//evil.com/app/x', 'https://evil.com/app/', '/fixes/wizard', '/app\\..', '', null, 42]) {
+      expect(safeAppPath(bad)).toBeNull();
+    }
   });
 });
